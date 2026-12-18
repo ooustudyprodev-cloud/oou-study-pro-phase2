@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OOU Study Pro — Admin</title>
+<link rel="icon" type="image/svg+xml" href="icons/icon-512.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════
+   OOU STUDY PRO — Admin Portal
+   Warm light theme | Responsive sidebar + tab system
+═══════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --a-cream:     #FAF7F2;
+  --a-warm:      #F2EDE4;
+  --a-warm2:     #E8E0D4;
+  --a-warm3:     #D9CFC0;
+  --a-navy:      #1E2D4A;
+  --a-navy2:     #243555;
+  --a-navy3:     #2D4068;
+  --a-gold:      #C8860A;
+  --a-gold2:     #E09B10;
+  --a-gold-bg:   rgba(200,134,10,0.10);
+  --a-gold-bdr:  rgba(200,134,10,0.25);
+  --a-blue:      #2563EB;
+  --a-blue-bg:   rgba(37,99,235,0.08);
+  --a-green:     #16A34A;
+  --a-green-bg:  rgba(22,163,74,0.10);
+  --a-red:       #DC2626;
+  --a-red-bg:    rgba(220,38,38,0.08);
+  --a-orange:    #D97706;
+  --a-surface:   #fff;
+  --a-text-1:    rgba(30,45,74,0.95);
+  --a-text-2:    rgba(30,45,74,0.80);   /* v2.9.6: was .65 */
+  --a-text-3:    rgba(30,45,74,0.72);   /* v2.9.6: was .40 (2.3:1 on white — too faint); now ~5:1 */
+  --a-border:    rgba(30,45,74,0.12);
+  --a-shadow:    0 1px 3px rgba(0,0,0,0.08),0 4px 16px rgba(0,0,0,0.06);
+  --a-shadow-lg: 0 4px 24px rgba(0,0,0,0.12),0 1px 4px rgba(0,0,0,0.06);
+  --a-glass-bg:     #FFFFFF;   /* v2.9.6: opaque — blur was removed in v2.9.4, so translucent panels let the page behind show through */
+  --a-glass-bg-2:   #FFFFFF;
+  --a-glass-border: rgba(255,255,255,0.5);
+  --a-glass-blur:   18px;
+  --r:           10px;
+  --r-sm:        7px;
+  --r-lg:        14px;
+  --sidebar-w:   240px;
+  --hdr-h:       58px;
+  --ease:        all 0.2s ease;
+}
+body.a-dark{
+  --a-cream:     #12161C;
+  --a-warm:      #181D25;
+  --a-warm2:     #1E2530;
+  --a-warm3:     #262E3B;
+  --a-navy:      #EDEFF3;
+  --a-navy2:     #C9CEDA;
+  --a-navy3:     #9AA3B5;
+  --a-gold:      #E0A526;
+  --a-gold2:     #F0B93A;
+  --a-gold-bg:   rgba(224,165,38,0.14);
+  --a-gold-bdr:  rgba(224,165,38,0.30);
+  --a-blue:      #5B9CF6;
+  --a-blue-bg:   rgba(91,156,246,0.14);
+  --a-green:     #3FBE72;
+  --a-green-bg:  rgba(63,190,114,0.14);
+  --a-red:       #F0554C;
+  --a-red-bg:    rgba(240,85,76,0.14);
+  --a-orange:    #E5992E;
+  --a-surface:   #1A1F28;
+  --a-text-1:    rgba(237,239,243,0.95);
+  --a-text-2:    rgba(237,239,243,0.68);
+  --a-text-3:    rgba(237,239,243,0.62);
+  --a-border:    rgba(237,239,243,0.14);
+  --a-shadow:    0 1px 3px rgba(0,0,0,0.35),0 4px 16px rgba(0,0,0,0.30);
+  --a-shadow-lg: 0 4px 24px rgba(0,0,0,0.45),0 1px 4px rgba(0,0,0,0.30);
+  --a-glass-bg:     #1A1F28;
+  --a-glass-bg-2:   #1A1F28;
+  --a-glass-border: rgba(255,255,255,0.10);
+  --a-glass-blur:   18px;
+}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:'Inter',sans-serif;color:var(--a-text-1);display:flex;flex-direction:column;
+  background:
+    radial-gradient(ellipse 900px 560px at 12% -8%, rgba(224,165,38,0.38), transparent 62%),
+    radial-gradient(ellipse 800px 600px at 100% 15%, rgba(37,99,235,0.28), transparent 58%),
+    radial-gradient(ellipse 700px 500px at 30% 100%, rgba(63,190,114,0.16), transparent 60%),
+    var(--a-cream);
+  background-attachment:fixed;
+}
+body.a-dark{
+  background:
+    radial-gradient(ellipse 900px 560px at 12% -8%, rgba(224,165,38,0.30), transparent 62%),
+    radial-gradient(ellipse 800px 600px at 100% 15%, rgba(91,156,246,0.26), transparent 58%),
+    radial-gradient(ellipse 700px 500px at 30% 100%, rgba(63,190,114,0.14), transparent 60%),
+    #10131A;
+  background-attachment:fixed;
+}
+
+/* ══ TOP HEADER ══ */
+html,body{overflow-x:hidden;max-width:100vw}
+.a-topbar{
+  height:var(--hdr-h);display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;
+  background:var(--a-glass-bg-2);
+  border-bottom:1px solid var(--a-glass-border);
+  box-shadow:0 1px 4px rgba(0,0,0,0.06);
+  position:fixed;top:0;left:0;right:0;z-index:500;flex-shrink:0;
+  max-width:100vw;
+}
+.a-topbar-left{display:flex;align-items:center;gap:12px;min-width:0}
+.a-logo{display:flex;align-items:center;gap:10px;text-decoration:none;min-width:0}
+.a-logo-seal{
+  width:34px;height:34px;background:linear-gradient(135deg,var(--a-navy),var(--a-navy3));
+  border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-family:'Sora',sans-serif;font-weight:800;font-size:12px;color:#fff;letter-spacing:-0.5px;flex-shrink:0;
+}
+.a-logo-name{font-family:'Sora',sans-serif;font-weight:800;font-size:15px;color:var(--a-navy);white-space:nowrap}
+.a-logo-name em{color:var(--a-gold);font-style:normal}
+.a-role-chip{
+  padding:3px 10px;background:var(--a-gold-bg);border:1px solid var(--a-gold-bdr);
+  border-radius:20px;font-size:11px;font-weight:700;color:var(--a-gold);white-space:nowrap;flex-shrink:0;
+}
+.a-topbar-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+/* On narrow phones, the topbar's fixed row (logo + title + role chip +
+   live clock + theme toggle + logout) is simply too much content to
+   fit — it was overflowing the viewport width, which is what caused
+   the sliver of cut-off content bleeding past the right edge on
+   mobile. The clock is the least essential item, so it's the one that
+   goes first; everything else also tightens up. */
+@media (max-width:480px){
+  .a-topbar{padding:0 10px}
+  .a-topbar-left{gap:6px}
+  .a-topbar-right{gap:5px}
+  .a-topbar-time{display:none}
+  .a-role-chip{padding:2px 7px;font-size:9.5px}
+  .a-logo-name{font-size:12.5px}
+  #a-theme-toggle{padding:5px 8px;font-size:11px}
+}
+@media (max-width:360px){
+  .a-logo-name{display:none} /* keep just the seal icon + role chip on the smallest phones */
+}
+.a-topbar-time{font-size:12px;color:var(--a-text-3);font-variant-numeric:tabular-nums}
+.a-ham{
+  display:none;flex-direction:column;gap:5px;padding:8px;
+  background:none;border:1px solid var(--a-border);border-radius:var(--r-sm);cursor:pointer;
+}
+.a-ham span{display:block;width:18px;height:2px;background:var(--a-text-1);border-radius:1px;transition:var(--ease)}
+.a-btn-back{
+  display:flex;align-items:center;gap:6px;padding:7px 14px;
+  background:var(--a-warm);border:1px solid var(--a-border);border-radius:var(--r-sm);
+  font-size:12px;font-weight:600;color:var(--a-text-2);cursor:pointer;text-decoration:none;transition:var(--ease);
+}
+.a-btn-back:hover{background:var(--a-warm2);color:var(--a-text-1)}
+
+/* ══ LAYOUT ══ */
+.a-layout{
+  display:flex;height:100%;padding-top:var(--hdr-h);overflow:hidden;
+}
+
+/* ══ SIDEBAR ══ */
+.a-sidebar{
+  width:var(--sidebar-w);flex-shrink:0;
+  background:var(--a-glass-bg);
+  border-right:1px solid var(--a-glass-border);
+  display:flex;flex-direction:column;overflow-y:auto;
+  position:fixed;top:var(--hdr-h);bottom:0;left:0;z-index:400;
+  transition:transform 0.28s cubic-bezier(0.4,0,0.2,1);
+}
+.a-sidebar-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:399;
+  opacity:0;transition:opacity 0.25s ease;pointer-events:none;
+}
+.a-sidebar-section{
+  padding:6px 12px 2px;
+  font-size:9.5px;font-weight:700;color:var(--a-text-3);
+  text-transform:uppercase;letter-spacing:1px;margin-top:8px;
+}
+.a-nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;margin:1px 8px;border-radius:var(--r-sm);
+  font-size:13px;font-weight:500;color:var(--a-text-2);
+  cursor:pointer;transition:var(--ease);border:none;background:none;width:calc(100% - 16px);text-align:left;
+  position:relative;
+}
+.a-nav-item:hover{background:var(--a-warm);color:var(--a-text-1)}
+.a-nav-item.active{background:var(--a-gold-bg);color:var(--a-gold);font-weight:600}
+.a-nav-item.active::before{content:'';position:absolute;left:-8px;top:50%;transform:translateY(-50%);
+  width:3px;height:60%;background:var(--a-gold);border-radius:0 2px 2px 0}
+.a-nav-icon{font-size:16px;width:20px;text-align:center;flex-shrink:0}
+.a-nav-badge{
+  margin-left:auto;font-size:10px;font-weight:700;
+  background:var(--a-red-bg);color:var(--a-red);
+  padding:2px 7px;border-radius:10px;
+}
+.a-sidebar-footer{
+  margin-top:auto;padding:14px;border-top:1px solid var(--a-border);
+  font-size:11px;color:var(--a-text-3);text-align:center;
+}
+
+/* ══ MAIN CONTENT ══ */
+.a-main{
+  flex:1;overflow-y:auto;overflow-x:hidden;
+  margin-left:var(--sidebar-w);padding:24px;
+  max-width:1600px;
+}
+.a-tab{display:none}
+.a-tab.active{display:block}
+
+/* ══ COMMON COMPONENTS ══ */
+.a-page-title{font-family:'Sora',sans-serif;font-size:20px;font-weight:800;color:var(--a-navy);margin-bottom:4px}
+.a-page-sub{font-size:13px;color:var(--a-text-2);margin-bottom:20px}
+.a-card{
+  background:var(--a-glass-bg-2);
+  border:1px solid var(--a-glass-border);border-radius:var(--r-lg);padding:20px;box-shadow:var(--a-shadow);margin-bottom:16px;
+}
+.a-card-title{font-family:'Sora',sans-serif;font-size:14px;font-weight:700;color:var(--a-navy);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.a-stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.a-stat-card{
+  background:var(--a-glass-bg-2);
+  border:1px solid var(--a-glass-border);border-radius:var(--r-lg);
+  padding:16px;box-shadow:var(--a-shadow);
+  display:flex;flex-direction:column;gap:4px;
+}
+.a-stat-label{font-size:11px;color:var(--a-text-3);font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
+.a-stat-value{font-family:'Sora',sans-serif;font-size:26px;font-weight:800;color:var(--a-navy)}
+.a-stat-sub{font-size:11px;color:var(--a-text-2)}
+.a-stat-card.gold .a-stat-value{color:var(--a-gold)}
+.a-stat-card.blue .a-stat-value{color:var(--a-blue)}
+.a-stat-card.green .a-stat-value{color:var(--a-green)}
+.a-stat-card.red .a-stat-value{color:var(--a-red)}
+.a-inp{
+  width:100%;padding:9px 12px;
+  background:var(--a-warm);border:1.5px solid var(--a-border);
+  border-radius:var(--r-sm);font-size:13px;color:var(--a-text-1);
+  font-family:'Inter',sans-serif;outline:none;transition:var(--ease);
+}
+.a-inp:focus{border-color:var(--a-gold);background:var(--a-surface);box-shadow:0 0 0 3px rgba(200,134,10,0.10)}
+.a-inp::placeholder{color:var(--a-text-3)}
+.a-sel{
+  width:100%;padding:9px 12px;
+  background:var(--a-warm);border:1.5px solid var(--a-border);
+  border-radius:var(--r-sm);font-size:13px;color:var(--a-text-1);
+  font-family:'Inter',sans-serif;outline:none;cursor:pointer;transition:var(--ease);
+}
+.a-sel:focus{border-color:var(--a-gold)}
+.a-form-group{display:flex;flex-direction:column;gap:5px;flex:1;min-width:120px}
+.a-form-label{font-size:11px;font-weight:700;color:var(--a-text-2);text-transform:uppercase;letter-spacing:0.5px}
+.a-form-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+/* Buttons */
+.a-btn{
+  padding:9px 18px;border-radius:var(--r-sm);font-family:'Sora',sans-serif;
+  font-size:12px;font-weight:700;cursor:pointer;border:none;transition:var(--ease);
+  display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+}
+.a-btn:disabled{opacity:0.4;cursor:not-allowed}
+.a-btn-gold{background:linear-gradient(135deg,var(--a-gold),var(--a-gold2));color:#fff}
+.a-btn-active{background:var(--a-gold-bg)!important;border-color:var(--a-gold)!important;color:var(--a-gold)!important}
+.a-btn-gold:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 14px rgba(200,134,10,0.3)}
+.a-btn-navy{background:var(--a-navy);color:#fff}
+.a-btn-navy:hover:not(:disabled){background:var(--a-navy2)}
+.a-btn-outline{background:transparent;border:1.5px solid var(--a-border)!important;color:var(--a-text-2)}
+.a-btn-outline:hover:not(:disabled){background:var(--a-warm);color:var(--a-text-1)}
+.a-btn-red{background:var(--a-red-bg);color:var(--a-red);border:1px solid rgba(220,38,38,0.2)!important}
+.a-btn-red:hover:not(:disabled){background:rgba(220,38,38,0.15)}
+.a-btn-green{background:var(--a-green-bg);color:var(--a-green);border:1px solid rgba(22,163,74,0.2)!important}
+.a-btn-sm{padding:6px 12px;font-size:11px}
+/* Table */
+.a-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.a-table th{text-align:left;padding:9px 10px;font-size:10px;font-weight:700;color:var(--a-text-3);text-transform:uppercase;letter-spacing:0.5px;border-bottom:1.5px solid var(--a-border)}
+.a-table td{padding:10px;border-bottom:1px solid rgba(30,45,74,0.07);vertical-align:middle}
+.a-table tr:hover td{background:var(--a-warm)}
+.a-table-wrap{overflow-x:auto;margin:-4px}
+.a-badge{
+  display:inline-block;padding:3px 9px;border-radius:20px;
+  font-size:10.5px;font-weight:700;
+}
+.a-badge-gold{background:var(--a-gold-bg);color:var(--a-gold);border:1px solid var(--a-gold-bdr)}
+.a-badge-green{background:var(--a-green-bg);color:var(--a-green)}
+.a-badge-red{background:var(--a-red-bg);color:var(--a-red)}
+.a-badge-blue{background:var(--a-blue-bg);color:var(--a-blue)}
+.a-badge-gray{background:var(--a-warm2);color:var(--a-text-2)}
+/* Search */
+.a-search-wrap{position:relative;margin-bottom:14px}
+.a-search-wrap input{padding-left:36px}
+.a-search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:14px;pointer-events:none;color:var(--a-text-3)}
+/* Section header */
+.a-section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+/* Toast */
+#a-toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--a-navy);color:#fff;padding:10px 20px;border-radius:var(--r);
+  font-size:13px;font-weight:600;z-index:9999;opacity:0;transition:all 0.3s ease;
+  pointer-events:none;white-space:nowrap;box-shadow:var(--a-shadow-lg);
+}
+#a-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* Slide panel */
+.a-slide-panel{
+  position:fixed;right:0;top:var(--hdr-h);bottom:0;
+  width:min(420px,95vw);
+  background:var(--a-glass-bg-2);
+  border-left:1px solid var(--a-glass-border);
+  box-shadow:-4px 0 24px rgba(0,0,0,0.10);
+  z-index:600;
+  transform:translateX(100%);
+  transition:transform 0.3s cubic-bezier(0.4,0,0.2,1);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.a-slide-panel.open{transform:translateX(0)}
+.a-slide-hdr{
+  padding:16px 20px;border-bottom:1px solid var(--a-border);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+}
+.a-slide-title{font-family:'Sora',sans-serif;font-weight:700;font-size:15px;color:var(--a-navy)}
+.a-slide-body{flex:1;overflow-y:auto;padding:20px}
+.a-slide-close{background:none;border:1px solid var(--a-border);border-radius:6px;width:28px;height:28px;font-size:14px;cursor:pointer;color:var(--a-text-2)}
+.a-slide-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,0.25);z-index:599;
+  opacity:0;transition:opacity 0.25s ease;pointer-events:none;
+}
+
+/* ══ TAB 1: OVERVIEW ══ */
+.a-quick-actions{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:20px}
+.a-qa-btn{
+  padding:14px 12px;
+  background:var(--a-glass-bg);
+  border:1.5px solid var(--a-glass-border);border-radius:var(--r-lg);
+  text-align:center;cursor:pointer;transition:var(--ease);
+  font-family:'Sora',sans-serif;font-size:12px;font-weight:700;color:var(--a-navy);
+}
+.a-qa-btn:hover{border-color:var(--a-gold);background:var(--a-gold-bg);color:var(--a-gold);transform:translateY(-2px);box-shadow:var(--a-shadow)}
+.a-qa-icon{font-size:22px;display:block;margin-bottom:6px}
+.a-two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.a-two-col{grid-template-columns:1fr}}
+/* Today's activity list */
+.a-activity-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(30,45,74,0.06)}
+.a-activity-item:last-child{border:none}
+.a-activity-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.a-activity-text{font-size:12.5px;color:var(--a-text-1)}
+.a-activity-time{font-size:11px;color:var(--a-text-3);margin-left:auto;white-space:nowrap}
+
+
+/* ══ TAB 2: STUDENTS ══ */
+.a-student-row{cursor:pointer}
+.a-student-row:hover td{background:var(--a-gold-bg)!important}
+.a-avatar{
+  width:30px;height:30px;border-radius:50%;
+  background:linear-gradient(135deg,var(--a-navy),var(--a-navy3));
+  display:inline-flex;align-items:center;justify-content:center;
+  font-family:'Sora',sans-serif;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;
+}
+.a-suspended{opacity:0.45;text-decoration:line-through}
+
+/* ══ TAB 3: COURSES ══ */
+.a-course-row{display:grid;grid-template-columns:70px 1fr 1fr 70px 80px 80px 100px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(30,45,74,0.06)}
+.a-course-row:last-child{border:none}
+.a-course-code{font-family:'Sora',sans-serif;font-weight:800;font-size:12px;color:var(--a-navy)}
+.a-course-inp{
+  padding:5px 8px;background:var(--a-warm);border:1px solid var(--a-border);
+  border-radius:6px;font-size:12px;color:var(--a-text-1);outline:none;
+  font-family:'Inter',sans-serif;width:100%;transition:border-color 0.2s ease;
+}
+.a-course-inp:focus{border-color:var(--a-gold);background:var(--a-surface)}
+
+/* ══ TAB 4: CONTENT EDITOR — VS Code feel ══ */
+.vsc-editor-wrap{
+  border:1px solid var(--a-border);border-radius:var(--r-lg);overflow:hidden;
+  box-shadow:var(--a-shadow);background:#1E1E1E;
+}
+.vsc-titlebar{
+  display:flex;align-items:center;justify-content:space-between;
+  background:#252526;padding:0 16px;height:35px;border-bottom:1px solid #333;
+}
+.vsc-tab{
+  display:flex;align-items:center;gap:6px;padding:0 14px;height:35px;
+  font-family:'JetBrains Mono',monospace;font-size:12px;
+  background:#1E1E1E;color:#CCC;border-right:1px solid #333;cursor:pointer;
+}
+.vsc-tab.active{background:#1E1E1E;color:#fff;border-top:1px solid #C8860A}
+.vsc-window-btns{display:flex;gap:0;margin-right:-6px}
+.vsc-wb{width:42px;height:35px;border:0;background:transparent;color:#CCC;font-size:14px;line-height:1;cursor:pointer;font-family:'Segoe UI Symbol','Segoe UI',system-ui,sans-serif;transition:background .12s,color .12s}
+.vsc-wb:hover{background:rgba(255,255,255,.14);color:#fff}
+.vsc-wb-close:hover{background:#E81123;color:#fff}
+
+.vsc-dot{width:12px;height:12px;border-radius:50%}
+.vsc-body{position:relative;display:flex;min-height:400px;max-height:60vh;height:60vh;overflow:hidden}
+.vsc-code-area{flex:1;position:relative;height:100%;min-width:0;overflow:hidden}
+#vsc-cm{height:100%}
+#vsc-cm .cm-editor{height:100%}
+.vsc-loading{padding:18px;color:#9d9d9d;font:12px 'JetBrains Mono',monospace}
+/* plain-textarea safety net, only used if the editor file cannot load */
+.vsc-fallback{width:100%;height:100%;box-sizing:border-box;border:none;outline:none;resize:none;background:#1E1E1E;color:#D4D4D4;
+  font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.6;padding:12px 16px;tab-size:2;white-space:pre-wrap;overflow-wrap:break-word}
+/* toolbar buttons in the title bar: undo / redo / find */
+.vsc-tools{display:flex;align-items:center;gap:2px;margin-left:8px}
+.vsc-tool{width:34px;height:28px;border:0;border-radius:5px;background:transparent;color:#CCC;font-size:15px;line-height:1;cursor:pointer}
+.vsc-tool:hover,.vsc-tool:active{background:rgba(255,255,255,.14);color:#fff}
+/* ⚠ problems button: floats over the editor, shows only when something is wrong — no space used */
+.vsc-prob-btn{display:none;position:absolute;top:8px;right:14px;z-index:6;align-items:center;gap:5px;height:32px;padding:0 11px;border:0;border-radius:16px;
+  background:#C42B2B;color:#fff;font:700 12px 'JetBrains Mono',monospace;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+.vsc-prob-btn span{font-size:14px;line-height:1}
+.vsc-prob-btn:active{transform:scale(.96)}
+.vsc-prob-pop{display:none;position:absolute;left:8px;right:8px;bottom:8px;z-index:7;max-height:55%;overflow:auto;background:#252526;border:1px solid #F44747;border-radius:10px;
+  box-shadow:0 8px 28px rgba(0,0,0,.6);font-family:'JetBrains Mono',monospace}
+.vsc-prob-head{position:sticky;top:0;display:flex;align-items:center;gap:8px;padding:8px 10px;background:#2D2D30;border-bottom:1px solid #3a3a3a;color:#FF8A8A;font-size:11.5px;font-weight:700}
+.vsc-prob-head #vsc-prob-title{flex:1;min-width:0}
+.vsc-prob-head button{border:0;border-radius:6px;cursor:pointer;font:700 11px 'JetBrains Mono',monospace}
+#vsc-prob-fix{background:#0E639C;color:#fff;padding:5px 9px}
+#vsc-prob-close{background:transparent;color:#ccc;width:26px;height:26px;font-size:13px}
+.vsc-err-item{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #333;color:#e6e6e6;font:inherit;font-size:11.5px;line-height:1.45;padding:8px 12px;cursor:pointer}
+.vsc-err-item span{color:#F44747;font-weight:700;margin-right:6px}
+.vsc-err-item:hover,.vsc-err-item:active{background:rgba(244,71,71,.12)}
+.vsc-err-more{padding:8px 12px;color:#999;font-size:11px}
+.vsc-statusbar{
+  display:flex;align-items:center;justify-content:space-between;
+  background:#007ACC;padding:2px 12px;
+  font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(255,255,255,0.85);
+}
+.vsc-statusbar-right{display:flex;gap:16px}
+
+/* ══ TAB: ICONS ══ */
+.a-icon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px}
+.a-icon-btn{
+  font-size:22px;padding:10px 0;text-align:center;border-radius:var(--r-sm);
+  border:1px solid var(--a-border);background:var(--a-surface);cursor:pointer;transition:var(--ease);
+}
+.a-icon-btn:hover{background:var(--a-gold-bg);border-color:var(--a-gold-bdr);transform:translateY(-1px)}
+
+/* ══ TAB 6: SETTINGS ══ */
+.a-settings-section{
+  background:var(--a-surface);border:1px solid var(--a-border);border-radius:var(--r-lg);
+  padding:20px;margin-bottom:14px;box-shadow:var(--a-shadow);
+}
+.a-settings-title{font-family:'Sora',sans-serif;font-size:13px;font-weight:700;color:var(--a-navy);margin-bottom:14px;
+  padding-bottom:10px;border-bottom:1px solid var(--a-border)}
+
+/* ══ RESPONSIVE ══ */
+@media(max-width:768px){
+  .a-sidebar{transform:translateX(-100%)}
+  .a-sidebar.mobile-open{transform:translateX(0)}
+  .a-sidebar-overlay{display:block}
+  .a-sidebar-overlay.visible{opacity:1;pointer-events:all}
+  .a-main{margin-left:0;padding:16px}
+  .a-ham{display:flex}
+  .a-stat-grid{grid-template-columns:repeat(2,1fr)}
+  .a-course-row{grid-template-columns:60px 1fr 1fr;gap:6px}
+  .a-course-row > *:nth-child(4),
+  .a-course-row > *:nth-child(5),
+  .a-course-row > *:nth-child(6){display:none}
+  .vsc-body{max-height:45vh}
+  .a-slide-panel{width:100vw}
+}
+
+/* ══ ADMIN LOGIN — secure gate ══ */
+#a-login-screen{
+  position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(224,165,38,0.08), transparent 55%),
+    repeating-linear-gradient(135deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 14px),
+    linear-gradient(160deg,#0A0D12,#151A22 60%,#0A0D12);
+  z-index:9000;padding:20px;
+}
+.a-login-card{
+  width:100%;max-width:380px;background:rgba(255,255,255,0.03);
+  border:1px solid rgba(224,165,38,0.25);
+  border-radius:16px;padding:40px 32px;
+  box-shadow:0 0 0 1px rgba(0,0,0,0.4),0 20px 60px rgba(0,0,0,0.5);
+  text-align:center;
+}
+.a-login-logo{
+  width:60px;height:60px;background:linear-gradient(135deg,#8A6A12,#E0A526);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:26px;margin:0 auto 16px;
+  box-shadow:0 0 0 4px rgba(224,165,38,0.12),0 0 24px rgba(224,165,38,0.25);
+}
+.a-login-eyebrow{font-size:10.5px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(224,165,38,0.75);margin-bottom:6px}
+.a-login-title{font-family:'Sora',sans-serif;font-size:20px;font-weight:800;color:#F1EFE9;margin-bottom:4px}
+.a-login-sub{font-size:12.5px;color:rgba(241,239,233,0.45);margin-bottom:26px;line-height:1.5}
+.a-login-inp{
+  width:100%;padding:13px 14px;
+  background:rgba(255,255,255,0.04);border:1.5px solid rgba(255,255,255,0.12);border-radius:10px;
+  font-size:14px;color:#F1EFE9;outline:none;font-family:'Inter',sans-serif;
+  text-align:center;letter-spacing:0.15em;transition:border-color 0.2s ease;margin-bottom:14px;
+}
+.a-login-inp:focus{border-color:#E0A526;background:rgba(224,165,38,0.06)}
+.a-login-inp::placeholder{color:rgba(241,239,233,0.3);letter-spacing:0.02em}
+.a-login-btn{
+  width:100%;padding:13px;background:linear-gradient(135deg,#8A6A12,#E0A526);
+  color:#14100A;border:none;border-radius:10px;font-family:'Sora',sans-serif;
+  font-size:15px;font-weight:800;cursor:pointer;transition:var(--ease);
+}
+.a-login-btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(224,165,38,0.3)}
+.a-login-err{color:#F0554C;font-size:12.5px;margin-top:8px;min-height:18px}
+.a-login-back{font-size:12px;color:rgba(241,239,233,0.35);margin-top:16px;display:block;cursor:pointer}
+.a-login-back:hover{color:rgba(241,239,233,0.6)}
+.a-login-step2-back{font-size:12px;color:rgba(241,239,233,0.45);margin-top:14px;display:block;cursor:pointer;background:none;border:none;width:100%}
+.a-login-step2-back:hover{color:rgba(241,239,233,0.7)}
+
+/* ════ VSC WINDOW BUTTONS ════ */
+.vsc-dot { cursor:pointer!important; transition:transform 0.15s ease; }
+.vsc-dot:hover { transform:scale(1.18); }
+.vsc-editor-wrap.minimized .vsc-body,
+.vsc-editor-wrap.minimized .vsc-statusbar { display:none!important; }
+.vsc-editor-wrap.maximized {
+  position:fixed; top:var(--hdr-h,58px);
+  left:0; right:0; bottom:0;
+  z-index:700; margin:0; border-radius:0;
+  display:flex; flex-direction:column;
+}
+.vsc-editor-wrap.maximized .vsc-body { max-height:calc(100vh - var(--hdr-h,58px) - 55px)!important; height:calc(100vh - var(--hdr-h,58px) - 55px)!important; flex:1; }
+@media(min-width:769px){ .vsc-editor-wrap.maximized { left:var(--sidebar-w,240px); } }
+
+
+/* ═══ v2.7 — ADMIN: header that never overlaps, blue sidebar rail, drawing-border cards, liquid buttons ═══ */
+.a-topbar{gap:8px}
+.a-topbar-left{flex:1 1 auto;min-width:0;overflow:hidden}
+.a-topbar-right{flex:0 0 auto;gap:8px}
+.a-role-chip{overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+@media (max-width:900px){
+  .a-logo-name,#a-netspeed,.a-topbar-time{display:none!important}
+  .a-lbl{display:none}
+  .a-topbar .a-btn,.a-topbar .a-btn-back{padding:7px 11px;min-width:38px;justify-content:center}
+}
+@media (max-width:420px){ .a-topbar{padding:0 8px} .a-topbar-left{gap:6px} }
+@media (max-width:768px){ .a-stat-grid > .a-stat-card:last-child:nth-child(odd){grid-column:1/-1} }
+
+.a-sidebar{background:linear-gradient(180deg,#1877f2 0%,#0d5bd8 100%)!important;border-right:none!important;border-radius:0 20px 20px 0;box-shadow:8px 0 30px rgba(0,0,0,.22)}
+.a-sidebar .a-sidebar-section{color:rgba(255,255,255,.7)}
+.a-sidebar .a-nav-item{color:#fff;border-bottom:1px solid rgba(255,255,255,.14);border-radius:12px;background:none}
+.a-sidebar .a-nav-item:hover{background:rgba(255,255,255,.17);color:#fff}
+.a-sidebar .a-nav-item.active{background:rgba(255,255,255,.26);color:#fff}
+.a-sidebar .a-nav-item.active::before{background:#fff}
+.a-sidebar .a-nav-badge{background:rgba(255,255,255,.26);color:#fff}
+.a-sidebar .a-sidebar-footer{color:rgba(255,255,255,.85);border-top:1px solid rgba(255,255,255,.22)}
+@media (min-width:1100px){
+  :root{--sidebar-w:68px}
+  .a-sidebar{width:68px;overflow-x:hidden;transition:width .55s cubic-bezier(.4,0,.2,1)}
+  .a-sidebar:hover,.a-sidebar:focus-within{width:240px;box-shadow:12px 0 36px rgba(0,0,0,.3)}
+  .a-sidebar .a-nav-item{white-space:nowrap;overflow:hidden}
+  .a-sidebar .a-sidebar-section,.a-sidebar .a-nav-badge,.a-sidebar .a-sidebar-footer{opacity:0;transition:opacity .3s}
+  .a-sidebar:hover .a-sidebar-section,.a-sidebar:hover .a-nav-badge,.a-sidebar:hover .a-sidebar-footer{opacity:1}
+}
+@media (min-width:1920px){ html{zoom:1.25} }
+@media (min-width:2560px){ html{zoom:1.7} }
+@media (min-width:3400px){ html{zoom:2.3} }
+
+@property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes cardSweep{to{--ang:360deg}}
+.a-stat-card{position:relative;isolation:isolate}
+.a-stat-card::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;opacity:0;transition:opacity .3s ease;
+  background:conic-gradient(from var(--ang),transparent 0 62%,#E09B10 82%,#fff 90%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.a-stat-card:hover::after,.a-stat-card:active::after{opacity:1;animation:cardSweep 2.4s linear infinite}
+
+.a-btn-gold{position:relative;overflow:hidden;border-radius:999px!important;border:none;color:#2b1a00!important;
+  background:linear-gradient(180deg,#ffe27a 0%,#ffc400 52%,#f09a00 100%)!important;
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.8),inset 0 -7px 14px rgba(150,80,0,.38),0 8px 18px rgba(255,170,0,.3)!important;
+  transition:transform .28s cubic-bezier(.3,1.6,.5,1),box-shadow .28s ease}
+.a-btn-gold::before{content:'';position:absolute;left:7%;right:7%;top:5%;height:46%;border-radius:999px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,0))}
+.a-btn-gold:hover{transform:translateY(-2px) scale(1.02)}
+.a-btn-gold:active{transform:translateY(1px) scale(.96,.94)}
+@media (prefers-reduced-motion:reduce){.a-stat-card:hover::after{animation:none}.a-btn-gold,.a-sidebar{transition:none!important}}
+
+/* ═══ KEEP-STYLE NOTES ═══ */
+</style>
+<style id="legibility-admin-v296">
+/* v2.9.6 — coloured text on its own pale tint was 2.7-3.0:1 in light mode; darker text colours, same look */
+body:not(.a-dark) .a-badge-gold,body:not(.a-dark) .a-role-chip{color:#7A4A00}
+body:not(.a-dark) .a-badge-green,body:not(.a-dark) .a-btn-green{color:#0B6B31}
+body:not(.a-dark) .a-badge-blue{color:#1D4ED8}
+body:not(.a-dark) .a-badge-red{color:#B42318}
+body:not(.a-dark) .a-badge-gray{color:#4B5563}
+body.a-dark .a-logo-seal,body.a-dark .a-avatar{color:#0A0D12}
+body:not(.a-dark) .a-btn-active{color:#6B4000!important}
+body:not(.a-dark) .a-logo-name em{color:#8A5A00}
+body:not(.a-dark) .a-btn-red,body:not(.a-dark) .a-btn-red-outline{color:#B42318}
+body.a-dark .a-badge-red,body.a-dark .a-btn-red{color:#FF9A92}
+</style>
+<style id="auto-ink-v298">
+/* ══ v2.9.8 — AUTO TEXT + GLASS ══════════════════════════════════════════════════
+   AUTO TEXT: every mode declares ONE surface colour (--a-surf). The text colour (--a-ink) is COMPUTED from it with relative
+   colour syntax, so it flips to dark or light by itself — switch mode, change a surface colour, or add a mode and the text
+   follows. All text tiers (text-1/2/3, borders) are tints of that one ink, and filled things (buttons, logo, avatars, toast)
+   compute their own ink from their OWN fill, exactly like currentColor does for the notes diagrams.
+   Browsers too old for relative colours keep the fixed colours above (nothing breaks).
+   GLASS: translucent panels + real blur are back (the see-through problem was the missing blur, not the translucency). */
+:root{--a-surf:#FFFFFF;
+  --a-glass-bg:rgba(255,255,255,.58);--a-glass-bg-2:rgba(255,255,255,.66);--a-panel-bg:rgba(255,255,255,.86);--a-glass-border:rgba(255,255,255,.60)}
+body.a-dark{--a-surf:#1A1F28;
+  --a-glass-bg:rgba(26,31,40,.58);--a-glass-bg-2:rgba(26,31,40,.66);--a-panel-bg:rgba(26,31,40,.88);--a-glass-border:rgba(255,255,255,.12)}
+@media (max-width:640px){:root,body.a-dark{--a-glass-blur:10px}}   /* lighter blur on phones */
+
+.a-topbar,.a-stat-card,.a-qa-btn,.a-slide-panel,.a-card:not(:has([class*="vsc"])){
+  -webkit-backdrop-filter:blur(var(--a-glass-blur)) saturate(160%);backdrop-filter:blur(var(--a-glass-blur)) saturate(160%)}
+.a-topbar,.a-slide-panel{background:var(--a-panel-bg)}      /* panels that sit over text get a denser glass so nothing bleeds through */
+
+@supports (color: oklch(from red l c h)){
+  :root,body.a-dark{
+    /* black/white decision at the crossover of equal contrast; keeps a faint blue tint */
+    --a-ink:oklch(from var(--a-surf) clamp(0.24, calc(0.24 + (0.60 - l) * 100), 0.96) 0.02 255);
+    --a-text-1:color-mix(in srgb,var(--a-ink) 95%,transparent);
+    --a-text-2:color-mix(in srgb,var(--a-ink) 80%,transparent);
+    --a-text-3:color-mix(in srgb,var(--a-ink) 72%,transparent);
+    --a-border:color-mix(in srgb,var(--a-ink) 14%,transparent);
+  }
+  body{color:var(--a-text-1)}
+  /* headings and titles that were hard-wired to navy now follow the ink */
+  .a-page-title,.a-card-title,.a-stat-value,.a-qa-btn{color:var(--a-ink)}
+  /* filled surfaces: the ink is computed from the fill itself */
+  .a-logo-seal,.a-avatar,.a-btn-navy,#a-toast{color:oklch(from var(--a-navy) clamp(0.20, calc(0.20 + (0.60 - l) * 100), 0.98) 0 0)}
+  .a-btn-gold{color:oklch(from var(--a-gold) clamp(0.20, calc(0.20 + (0.60 - l) * 100), 0.98) 0.02 255)}
+  /* gold figures: gold mixed with the ink, so it darkens on light glass and lightens on dark glass by itself */
+  .a-stat-card.gold .a-stat-value{color:color-mix(in oklab,var(--a-gold) 62%,var(--a-ink))}
+  body.a-dark .a-logo-seal,body.a-dark .a-avatar{color:oklch(from var(--a-navy) clamp(0.20, calc(0.20 + (0.60 - l) * 100), 0.98) 0 0)}
+}
+</style>
+</head>
+<body>
+
+<div id="a-cloud-loading" style="position:fixed;inset:0;z-index:9500;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#0A0D12,#151A22 60%,#0A0D12);color:rgba(241,239,233,0.75);font-family:'Inter',sans-serif;font-size:13px;flex-direction:column;gap:16px">
+  <div style="position:relative;width:72px;height:72px;display:flex;align-items:center;justify-content:center">
+    <div style="position:absolute;inset:0;border-radius:50%;border:3px solid rgba(224,165,38,0.15);border-top-color:#E0A526;animation:aCloudSpin 0.9s linear infinite"></div>
+    <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#8A6A12,#E0A526);display:flex;align-items:center;justify-content:center;font-size:20px">🛡️</div>
+  </div>
+  <div style="font-family:'Sora',sans-serif;font-weight:700;font-size:14px;color:rgba(241,239,233,0.9)">Study Pro Admin</div>
+</div>
+<style>@keyframes aCloudSpin{to{transform:rotate(360deg)}}</style>
+
+<!-- LOGIN SCREEN -->
+<div id="a-app" style="display:none;height:100%;display:none;flex-direction:column">
+
+<!-- TOP BAR -->
+<header class="a-topbar">
+  <div class="a-topbar-left">
+    <button class="a-ham" id="a-ham-btn" type="button">
+      <span></span><span></span><span></span>
+    </button>
+    <a href="index.html" class="a-logo">
+      <div class="a-logo-seal">OOU</div>
+      <div class="a-logo-name">Study <em>Pro</em> <span style="font-size:11px;font-weight:400;color:var(--a-text-3)">Admin</span></div>
+    </a>
+    <span class="a-role-chip" id="a-role-chip">Full Access</span>
+    <span id="a-netspeed" style="font-size:10.5px;color:var(--a-text-3);white-space:nowrap"></span>
+  </div>
+  <div class="a-topbar-right">
+    <span class="a-topbar-time" id="a-clock">—</span>
+    <button class="a-btn a-btn-outline a-btn-sm" id="a-theme-toggle" type="button" onclick="AdminTheme.toggle()" title="Switch Light/Dark">🌙<span class="a-lbl"> Dark</span></button>
+    <button class="a-btn a-btn-outline a-btn-sm" onclick="AdminApp.logout()" title="Log out">🚪<span class="a-lbl"> Logout</span></button>
+    <a href="index.html?preview=1" class="a-btn-back" title="Preview the student portal">←<span class="a-lbl"> Student Portal</span></a>
+  </div>
+</header>
+
+<!-- LAYOUT -->
+<div class="a-layout" id="a-layout">
+
+  <!-- SIDEBAR OVERLAY -->
+  <div class="a-sidebar-overlay" id="a-sidebar-overlay"></div>
+
+  <!-- SIDEBAR -->
+  <nav class="a-sidebar" id="a-sidebar">
+    <div style="padding:14px 12px 6px">
+      <div class="a-sidebar-section">Main</div>
+    </div>
+    <button class="a-nav-item active" data-tab="overview">
+      <span class="a-nav-icon">📊</span>Overview
+    </button>
+    <button class="a-nav-item" data-tab="students">
+      <span class="a-nav-icon">👥</span>Students
+      <span class="a-nav-badge" id="nav-student-count">0</span>
+    </button>
+    <button class="a-nav-item" data-tab="lifecycle">
+      <span class="a-nav-icon">🎓</span>Lifecycle
+    </button>
+    <div style="padding:10px 12px 2px">
+      <div class="a-sidebar-section">Content</div>
+    </div>
+    <button class="a-nav-item" data-tab="courses">
+      <span class="a-nav-icon">📚</span>Courses
+    </button>
+    <button class="a-nav-item" data-tab="departments">
+      <span class="a-nav-icon">🗂️</span>Departments
+    </button>
+     <button class="a-nav-item" data-tab="faculty">
+      <span class="a-nav-icon">🏢</span>Faculty
+    </button>
+    <button class="a-nav-item" data-tab="editor">
+      <span class="a-nav-icon">📝</span>Content Editor
+    </button>
+    <div style="padding:10px 12px 2px">
+      <div class="a-sidebar-section">Manage</div>
+    </div>
+    <button class="a-nav-item" data-tab="lookups">
+      <span class="a-nav-icon">🔎</span>Lookups
+      <span class="a-nav-badge" id="nav-lookup-count">0</span>
+    </button>
+    <button class="a-nav-item" data-tab="submissions">
+      <span class="a-nav-icon">📥</span>Submissions
+      <span class="a-nav-badge" id="nav-submission-count">0</span>
+    </button>
+    <button class="a-nav-item" data-tab="archive">
+      <span class="a-nav-icon">🗄️</span>Archive
+    </button>
+    <button class="a-nav-item" data-tab="settings">
+      <span class="a-nav-icon">⚙️</span>Settings
+    </button>
+    <div class="a-sidebar-footer">
+      OOU Study Pro v2.11.2<br>
+      <span id="a-sidebar-role">—</span>
+    </div>
+  </nav>
+
+  <!-- MAIN AREA -->
+  <main class="a-main" id="a-main">
+
+    <!-- ══════════ TAB: OVERVIEW ══════════ -->
+    <div class="a-tab active" id="tab-overview">
+      <div class="a-page-title">📊 Overview</div>
+      <div class="a-page-sub" id="overview-date">Loading…</div>
+
+      <div id="ov-lock-banner" style="display:none;margin-bottom:14px;padding:12px 14px;border-radius:12px;background:var(--a-red-bg);color:var(--a-red);font-size:13px;font-weight:600;cursor:pointer;border:1px solid rgba(220,38,38,0.25)" onclick="AdminApp.goTab('settings')">🔒 Student access is LOCKED — students cannot log in. Tap to manage.</div>
+      <div class="a-stat-grid" id="stat-grid">
+        <div class="a-stat-card blue" style="cursor:pointer" onclick="AdminApp.goStudents('all')" title="View Students">
+          <div class="a-stat-label">Registered Students</div>
+          <div class="a-stat-value" id="stat-students">—</div>
+          <div class="a-stat-sub">Total access codes</div>
+        </div>
+        <div class="a-stat-card green" style="cursor:pointer" onclick="AdminApp.goTab('submissions')" title="View Submissions">
+          <div class="a-stat-label">Pending Submissions</div>
+          <div class="a-stat-value" id="stat-today">—</div>
+          <div class="a-stat-sub">Awaiting review</div>
+        </div>
+        <div class="a-stat-card gold" style="cursor:pointer" onclick="AdminApp.goTab('courses')" title="View Courses">
+          <div class="a-stat-label">Courses Live</div>
+          <div class="a-stat-value" id="stat-courses">—</div>
+          <div class="a-stat-sub">With content uploaded</div>
+        </div>
+        <div class="a-stat-card" style="cursor:pointer" onclick="AdminApp.goStudents('suspended')" title="View suspended codes">
+          <div class="a-stat-label">Suspended</div>
+          <div class="a-stat-value" id="stat-suspended">—</div>
+          <div class="a-stat-sub">Blacklisted codes</div>
+        </div>
+        <div class="a-stat-card red" style="cursor:pointer" onclick="AdminApp.goStudents('expired')" title="View expired codes">
+          <div class="a-stat-label">Expired</div>
+          <div class="a-stat-value" id="stat-expired">—</div>
+          <div class="a-stat-sub">Codes past expiry date</div>
+        </div>
+      </div>
+
+      <div class="a-two-col">
+        <div class="a-card">
+          <div class="a-card-title">🕐 Today's Activity</div>
+          <div id="overview-activity"><div style="color:var(--a-text-3);font-size:13px">No activity recorded today.</div></div>
+        </div>
+        <div class="a-card">
+          <div class="a-card-title">📅 Exam Countdown</div>
+          <div id="overview-countdown" style="font-size:13px;color:var(--a-text-2)">No exam date set.</div>
+          <div style="margin-top:12px">
+            <div class="a-form-label" style="margin-bottom:6px">Quick: Set Exam Date</div>
+            <div class="a-form-row">
+              <input type="date" id="ov-exam-date" class="a-inp" style="flex:1">
+              <button class="a-btn a-btn-gold a-btn-sm" onclick="AdminApp.quickSetExam()">Save</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ TAB: STUDENTS ══════════ -->
+    <div class="a-tab" id="tab-students">
+      <div class="a-section-hdr">
+        <div><div class="a-page-title">👥 Students</div><div class="a-page-sub">Manage access codes, suspend, edit</div></div>
+        <button class="a-btn a-btn-gold" onclick="AdminApp.openAddStudent()">➕ Add Student</button>
+      </div>
+
+      <!-- Add student form -->
+      <div class="a-card" id="add-student-form" style="display:none;border-color:var(--a-gold-bdr);background:var(--a-gold-bg)">
+        <div class="a-card-title">➕ New Access Code</div>
+        <div class="a-form-row">
+          <div class="a-form-group" style="min-width:180px">
+            <label class="a-form-label">Dept Code</label>
+            <div style="display:flex;gap:6px">
+              <input id="ns-dept" class="a-inp" type="text" placeholder="e.g. ECO or ECO-EDU" style="text-transform:uppercase;flex:1" list="dept-code-suggestions" onfocus="AdminApp.fillDeptSuggestions()">
+              <button class="a-btn a-btn-navy a-btn-sm" onclick="AdminApp.generateRandCode()" title="Generate random 6-char code">⚡</button>
+            </div>
+          </div>
+          <div class="a-form-group">
+            <label class="a-form-label">Access Code (auto or manual)</label>
+            <input id="ns-code" class="a-inp" type="text" placeholder="Tap ⚡ for an automatic code">
+          </div>
+          <div class="a-form-group">
+            <label class="a-form-label">Student Name <span style="font-weight:400;color:var(--a-text-3)">(optional)</span></label>
+            <input id="ns-name" class="a-inp" type="text" placeholder="Leave blank — captured at first login">
+          </div>
+        </div>
+        <div class="a-form-row">
+          <div class="a-form-group">
+            <label class="a-form-label">Level</label>
+            <select id="ns-level" class="a-sel">
+              <option>100L</option><option>200L</option><option>300L</option><option>400L</option><option>500L</option><option>ALL</option>
+            </select>
+          </div>
+          <div class="a-form-group">
+            <label class="a-form-label">Entry type</label>
+            <select id="ns-entry" class="a-sel"><option value="UTME">Fresh (UTME)</option><option value="DE">Direct Entry (DE)</option></select>
+          </div>
+          <div class="a-form-group">
+            <label class="a-form-label">Programme</label>
+            <select id="ns-track" class="a-sel"><option value="MAIN">Main department</option><option value="EDU">Education (B.Sc.Ed. / B.A.Ed.)</option></select>
+          </div>
+          <div class="a-form-group">
+            <label class="a-form-label">Max Devices</label>
+            <select id="ns-devices" class="a-sel">
+              <option value="1">1 Device</option><option value="2">2 Devices</option><option value="3">3 Devices</option>
+            </select>
+          </div>
+          <div class="a-form-group">
+            <label class="a-form-label">Expiry Date</label>
+            <input id="ns-expiry" class="a-inp" type="date">
+          </div>
+          <div class="a-form-group">
+            <label class="a-form-label">Cohort <span style="font-weight:400;color:var(--a-text-3)">(session admitted)</span></label>
+            <input id="ns-cohort" class="a-inp" type="text" placeholder="e.g. 2025/2026" maxlength="20">
+          </div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="a-btn a-btn-gold" onclick="AdminApp.addStudent()">✓ Create Code</button>
+          <button class="a-btn a-btn-outline" onclick="AdminApp.closeAddStudent()">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="a-search-wrap">
+        <span class="a-search-icon">🔍</span>
+        <input id="student-search" class="a-inp" type="text" placeholder="Search by name, code, or department…" oninput="AdminApp.filterStudents()">
+      </div>
+      <div id="student-status-chips" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px">
+        <button class="a-btn a-btn-sm a-btn-outline a-btn-active" data-f="all" onclick="AdminApp.goStudents('all')">All</button>
+        <button class="a-btn a-btn-sm a-btn-outline" data-f="active" onclick="AdminApp.goStudents('active')">Active</button>
+        <button class="a-btn a-btn-sm a-btn-outline" data-f="suspended" onclick="AdminApp.goStudents('suspended')">Suspended</button>
+        <button class="a-btn a-btn-sm a-btn-outline" data-f="expired" onclick="AdminApp.goStudents('expired')">Expired</button>
+      </div>
+
+      <!-- Table -->
+      <div class="a-card" style="padding:0;overflow:hidden">
+        <div class="a-table-wrap">
+          <table class="a-table">
+            <thead>
+              <tr>
+                <th>Code</th><th>Name</th><th>Dept</th><th>Level</th>
+                <th>Expiry</th><th>Devices</th><th>Status</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="student-table-body">
+              <tr><td colspan="8" style="text-align:center;padding:24px;color:var(--a-text-3)">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ TAB: COURSES ══════════ -->
+    <!-- ══════════ TAB: LIFECYCLE ══════════ -->
+    <div class="a-tab" id="tab-lifecycle">
+      <div class="a-section-hdr">
+        <div><div class="a-page-title">🎓 Lifecycle</div><div class="a-page-sub">Retire graduated codes into the archive · restore · back up</div></div>
+        <button class="a-btn a-btn-outline" onclick="AdminApp.lcBackup()">⬇ Download backup</button>
+      </div>
+      <div id="lc-body"></div>
+    </div>
+
+    <div class="a-tab" id="tab-courses">
+      <div class="a-section-hdr">
+        <div><div class="a-page-title">📚 Course Catalogue</div><div class="a-page-sub" id="course-count-sub">Loading…</div></div>
+        <button class="a-btn a-btn-gold" onclick="AdminApp.openAddCourse()">➕ Add Course</button>
+      </div>
+
+      <!-- Add course form -->
+      <div class="a-card" id="add-course-form" style="display:none;border-color:var(--a-gold-bdr)">
+        <div class="a-card-title">➕ New Course</div>
+        <div class="a-form-row">
+          <div class="a-form-group" style="min-width:110px;max-width:140px">
+            <label class="a-form-label">Course Code</label>
+            <input id="nc-code" class="a-inp" type="text" placeholder="e.g. CRD210" style="text-transform:uppercase">
+          </div>
+          <div class="a-form-group" style="flex:2">
+            <label class="a-form-label">Course Name</label>
+            <input id="nc-name" class="a-inp" type="text" placeholder="e.g. Rural Sociology">
+          </div>
+          <div class="a-form-group" style="flex:1.5">
+            <label class="a-form-label">Departments (comma-separated)</label>
+            <input id="nc-depts" class="a-inp" type="text" placeholder="e.g. CRD, ECN" style="text-transform:uppercase">
+          </div>
+          <div class="a-form-group" style="max-width:120px">
+            <label class="a-form-label">Semester</label>
+            <select id="nc-semester" class="a-sel">
+              <option value="">Not set (I'll set it later)</option>
+              <option value="First">First</option>
+              <option value="Second">Second</option>
+            </select>
+          </div>
+          <div class="a-form-group" style="max-width:80px;position:relative">
+            <label class="a-form-label">Icon</label>
+            <input type="text" id="nc-icon-input" class="a-inp" maxlength="16" value="📚" placeholder="Paste an emoji" style="text-align:center" oninput="AdminApp._typeNcIcon(this.value)">
+          </div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="a-btn a-btn-gold" onclick="AdminApp.addCourse()">✓ Add Course</button>
+          <button class="a-btn a-btn-outline" onclick="AdminApp.closeAddCourse()">Cancel</button>
+        </div>
+      </div>
+
+      <input id="course-search" class="a-inp" type="text" placeholder="🔍 Search by code, name, or department…" style="margin-bottom:14px" oninput="AdminApp.courseSearchInput()">
+
+      <div class="a-card" style="padding:0;overflow:hidden">
+        <div style="padding:12px 16px;border-bottom:1px solid var(--a-border);background:var(--a-warm)">
+          <div style="display:grid;grid-template-columns:70px 1fr 1fr 70px 80px 80px 100px;gap:8px;font-size:10px;font-weight:700;color:var(--a-text-3);text-transform:uppercase;letter-spacing:0.5px">
+            <div>Code</div><div>Name</div><div>Departments</div><div>Level</div><div>Semester</div><div>Content</div><div>Actions</div>
+          </div>
+        </div>
+        <div id="course-list" style="max-height:60vh;overflow-y:auto;padding:0 16px"></div>
+      </div>
+    </div>
+
+    <!-- ══════════ TAB: CONTENT EDITOR ══════════ -->
+    <div class="a-tab" id="tab-editor">
+      <div class="a-page-title">📝 Content Editor</div>
+      <div class="a-page-sub">VS Code-style JSON editor — saves directly to IndexedDB. No redeploy ever.</div>
+
+      <div class="a-card">
+        <div class="a-form-row">
+          <div class="a-form-group" style="max-width:180px">
+            <label class="a-form-label">Course Code</label>
+            <input id="ed-code" class="a-inp" type="text" placeholder="e.g. ECO104" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()">
+          </div>
+          <button class="a-btn a-btn-navy" onclick="AdminApp.editorLoad()">📂 Load Existing</button>
+          <button class="a-btn a-btn-red a-btn-sm" onclick="AdminApp.editorClear()">🗑 Remove Content</button>
+          <button class="a-btn a-btn-outline a-btn-sm" onclick="AdminApp.openCourseContent()">📖 course_content</button>
+        </div>
+        <div id="ed-course-label" style="font-size:12px;color:var(--a-gold);font-weight:700;margin-bottom:10px;display:none"></div>
+      </div>
+
+      <style>
+        /* Minimal, scoped to just this modal — admin.html has no
+           existing .modal-overlay/.modal-box classes to reuse (that's
+           index.html's set, a different file/stylesheet entirely). */
+        #ai-content-gen-modal{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:999}
+        #ai-content-gen-modal .modal-box{background:var(--a-bg,#1a1a1a);border:1px solid var(--a-border,#333);border-radius:12px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,0.5)}
+      </style>
+
+      <!-- course_content modal: the handbook "Course Contents" text of one course (not the JSON study notes) -->
+      <div id="course-content-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:999;align-items:center;justify-content:center;padding:16px">
+        <div style="background:var(--a-bg,#1a1a1a);border:1px solid var(--a-border,#333);border-radius:12px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,0.5);width:min(720px,100%);max-height:90vh;overflow:auto">
+          <div style="font-weight:800;font-size:15px;margin-bottom:4px">📖 course_content</div>
+          <div id="cc-title" style="font-size:12px;color:var(--a-gold);font-weight:700;margin-bottom:10px"></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center">
+            <button class="a-btn a-btn-outline a-btn-sm" type="button" onclick="AdminApp.ccUndo()" title="Undo (Ctrl+Z)">↶ Undo</button>
+            <button class="a-btn a-btn-outline a-btn-sm" type="button" onclick="AdminApp.ccRedo()" title="Redo (Ctrl+Y)">↷ Redo</button>
+            <button class="a-btn a-btn-outline a-btn-sm" type="button" onclick="AdminApp.ccFindToggle()" title="Find (Ctrl+F)">🔍 Find</button>
+          </div>
+          <div id="cc-findbar" style="display:none;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
+            <input id="cc-find" class="a-inp" style="flex:1;min-width:140px;padding:6px 10px;font-size:12px" placeholder="Find…" oninput="AdminApp.ccFind(0,true)" onkeydown="if(event.key==='Enter'){event.preventDefault();AdminApp.ccFind(event.shiftKey?-1:1)}else if(event.key==='Escape'){AdminApp.ccFindToggle(false)}">
+            <button class="a-btn a-btn-outline a-btn-sm" type="button" onclick="AdminApp.ccFind(-1)">▲</button>
+            <button class="a-btn a-btn-outline a-btn-sm" type="button" onclick="AdminApp.ccFind(1)">▼</button>
+            <span id="cc-find-count" style="font-size:11px;color:var(--a-text-3)"></span>
+          </div>
+          <textarea id="cc-text" class="a-inp" rows="14" style="width:100%;resize:vertical" placeholder="Paste the course contents from the handbook (the syllabus paragraph for this course)…"></textarea>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap">
+            <button class="a-btn a-btn-red a-btn-sm" onclick="AdminApp.saveCourseContent(true)">🗑 Clear</button>
+            <button class="a-btn a-btn-outline a-btn-sm" onclick="AdminApp.closeCourseContent()">Close</button>
+            <button class="a-btn a-btn-gold" onclick="AdminApp.saveCourseContent()">💾 Save</button>
+          </div>
+        </div>
+      </div>
+
+
+
+      <!-- VS Code Editor -->
+      <div class="vsc-editor-wrap">
+        <div class="vsc-titlebar">
+          <div style="display:flex;align-items:center;gap:0">
+            <div class="vsc-tab active" id="vsc-tab-label">course.json</div>
+            <div class="vsc-tools">
+              <button type="button" class="vsc-tool" id="vsc-undo" title="Undo" aria-label="Undo">&#8630;</button>
+              <button type="button" class="vsc-tool" id="vsc-redo" title="Redo" aria-label="Redo">&#8631;</button>
+              <button type="button" class="vsc-tool" id="vsc-find" title="Find" aria-label="Find">&#128269;</button>
+            </div>
+          </div>
+          <div class="vsc-window-btns">
+            <button type="button" class="vsc-wb" data-act="min" title="Minimize" aria-label="Minimize editor">&#9472;</button>
+            <button type="button" class="vsc-wb" data-act="max" title="Maximize" aria-label="Maximize editor">&#9744;</button>
+            <button type="button" class="vsc-wb vsc-wb-close" data-act="close" title="Close (tap Load Existing to reopen)" aria-label="Close editor">&#10005;</button>
+          </div>
+        </div>
+        <div class="vsc-body">
+          <div class="vsc-code-area"><div id="vsc-cm"></div></div>
+          <button type="button" class="vsc-prob-btn" id="vsc-prob-btn" aria-label="Show problems"><span>&#9888;</span><b>0</b></button>
+          <div class="vsc-prob-pop" id="vsc-prob-pop" role="dialog" aria-label="Problems">
+            <div class="vsc-prob-head"><span id="vsc-prob-title">&#9888; Problems</span><button type="button" id="vsc-prob-fix">&#128295; Auto-fix</button><button type="button" id="vsc-prob-close" aria-label="Close">&#10005;</button></div>
+            <div id="vsc-prob-list"></div>
+          </div>
+        </div>
+        <div class="vsc-statusbar">
+          <div id="vsc-status-left">JSON — Ready</div>
+          <div class="vsc-statusbar-right">
+            <span id="vsc-char-count">0 chars</span>
+            <span id="vsc-line-count">1 line</span>
+            <span id="vsc-json-status">✓ Valid</span>
+          </div>
+        </div>
+        <!-- Moved inside .vsc-editor-wrap on purpose: when the wrap is
+             .maximized it becomes position:fixed and covers anything
+             positioned outside it. This row used to live outside the
+             wrap, which meant the green maximize dot buried these
+             buttons under the fixed overlay until you hit yellow
+             (minimize) to shrink it back down. Being part of the same
+             flex column now, it always stays visible and in-flow. -->
+        <div style="display:flex;gap:10px;padding:12px 14px;flex-wrap:wrap;border-top:1px solid var(--a-border)">
+          <button class="a-btn a-btn-gold" onclick="AdminApp.editorSave()" id="ed-save-btn">💾 Save — Goes Live Instantly</button>
+          <button class="a-btn a-btn-outline" onclick="AdminApp.editorFormat()">⚡ Format JSON</button>
+          <button class="a-btn a-btn-outline" onclick="AdminApp.editorCopy()">📋 Copy All</button>
+          <button class="a-btn a-btn-outline" onclick="AdminApp.openImageInsertModal()">📷 Insert Image</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ TAB: LOOKUPS ══════════ -->
+    <div class="a-tab" id="tab-lookups">
+      <div class="a-page-title">🔎 Course Lookups</div>
+      <div class="a-page-sub">Every time a visitor checks if a course is available before logging in, it's logged here — anonymous, not tied to any student account. This is your signal for which departments, faculties, or courses need to be added.</div>
+      <input id="lookup-search" class="a-inp" type="text" placeholder="🔍 Search by course code, department, or faculty…" style="margin-bottom:14px" oninput="AdminApp.renderLookups()">
+      <div style="display:flex;gap:8px;margin-bottom:14px">
+        <button class="a-btn a-btn-outline a-btn-sm" id="lookup-filter-all" onclick="AdminApp.setLookupFilter('all')">All</button>
+        <button class="a-btn a-btn-outline a-btn-sm" id="lookup-filter-missing" onclick="AdminApp.setLookupFilter('missing')">Not Available Yet</button>
+      </div>
+      <div id="lookup-list"></div>
+    </div>
+
+    <!-- ══════════ TAB: SUBMISSIONS ══════════ -->
+    <div class="a-tab" id="tab-submissions">
+      <div class="a-page-title">📥 Submissions</div>
+      <div class="a-page-sub">Courses & notes students have flagged as missing, submitted from the portal.</div>
+      <input id="submission-search" class="a-inp" type="text" placeholder="🔍 Search by code, name, or department…" style="margin-bottom:14px" oninput="AdminApp.renderSubmissions()">
+      <div id="submission-list"></div>
+    </div>
+
+    <!-- ══════════ TAB: ARCHIVE ══════════ -->
+    <div class="a-tab" id="tab-archive">
+      <div class="a-page-title">🗄️ Archive</div>
+      <div class="a-page-sub">Browse every course by Department → Level → Semester. Reuses the exact same course data as the Courses tab — nothing stored twice.</div>
+      <input id="archive-search" class="a-inp" type="text" placeholder="🔍 Search by department or course…" style="margin-bottom:14px" oninput="AdminApp.renderArchive()">
+      <div id="archive-list"></div>
+    </div>
+
+<!-- ══════════ TAB: SETTINGS ══════════ -->
+    <div class="a-tab" id="tab-settings">
+      <div class="a-page-title">⚙️ Settings</div>
+      <div class="a-page-sub">Semester, badges, system controls</div>
+      <div id="ss-admin-host"></div>
+
+      <!-- Direct Entry -->
+      <div class="a-settings-section">
+        <div class="a-settings-title">🎓 Direct Entry (DE) students</div>
+        <div style="font-size:12px;color:var(--a-text-3);margin-bottom:12px">
+          DE students join at 200L but take a few 100L-coded courses. Mark a student as <b>Direct Entry</b> (Students tab), and on a course set <b>"Direct Entry level"</b>
+          (Courses tab → open a course). DE students then see that course under their 200L tab; fresh students still see it under 100L.
+        </div>
+        <button class="a-btn a-btn-outline" onclick="AdminApp.applyEconomicsDE()">⚡ Apply Economics DE preset</button>
+        <div style="font-size:12px;color:var(--a-text-3);margin-top:8px">Sets GST 111, GST 112, ECO 103 and ECO 104 to show at 200L for Economics DE students (those courses must already exist).</div>
+      </div>
+
+      <!-- Website Access Control -->
+      <div class="a-settings-section" id="access-control-card">
+        <div class="a-settings-title">🔒 Website Access Control</div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:600;font-size:14px">
+            <input type="checkbox" id="ac-locked" style="width:20px;height:20px" onchange="AdminApp.refreshAccessBadge()"> Lock student login
+          </label>
+          <span id="ac-status" class="a-badge a-badge-gold">Open</span>
+        </div>
+        <div class="a-form-group">
+          <label class="a-form-label">Message shown to students while locked</label>
+          <input id="ac-message" class="a-inp" type="text" maxlength="200" placeholder="Student access is temporarily closed. Please check back closer to exam time.">
+        </div>
+        <button class="a-btn a-btn-gold" onclick="AdminApp.saveAccessControl()">💾 Save Access Control</button>
+        <div style="font-size:12px;color:var(--a-text-3);margin-top:10px">
+          While locked: students cannot log in or open any page that needs a login, and students already inside are signed out within seconds.
+          The course request form and other public features keep working, and admin login is never affected.
+        </div>
+      </div>
+
+      <!-- Semester -->
+      <div class="a-settings-section">
+        <div class="a-settings-title">📅 Semester & Exam</div>
+        <div style="font-size:12px;color:var(--a-text-3);margin:-4px 0 12px">Courses and notes stay from year to year. Each semester you only change <b>Session</b> and <b>Current Semester</b> here — students see that semester straight away.</div>
+        <div class="a-form-row">
+          <div class="a-form-group">
+            <label class="a-form-label">Academic Session</label>
+            <select id="s-session" class="a-sel"></select>
+          </div>
+          <div class="a-form-group">
+            <label class="a-form-label">Current Semester</label>
+            <select id="s-semester" class="a-sel">
+              <option>First Semester</option><option>Second Semester</option>
+            </select>
+          </div>
+          <div class="a-form-group">
+            <label class="a-form-label">Exam Start Date</label>
+            <input id="s-exam-date" class="a-inp" type="date">
+          </div>
+        </div>
+        <div class="a-form-group">
+          <label class="a-form-label">What students see on their course list</label>
+          <select id="s-sem-view" class="a-sel">
+            <option value="switch">Current semester first — the other semester stays 🔒 locked unless the student is marked "Both semesters paid"</option>
+            <option value="only">Current semester only</option>
+            <option value="all">Both semesters together</option>
+          </select>
+        </div>
+        <button class="a-btn a-btn-gold" onclick="AdminApp.saveSettings()">💾 Save Settings</button>
+      </div>
+
+      <!-- Activity Log — every change tied to which Admin ID made it -->
+      <div class="a-settings-section">
+        <div class="a-settings-title">🕓 Activity Log <span style="font-weight:400;color:var(--a-text-3);font-size:11px">— tied to your admin sign-in, not just a device</span></div>
+        <div id="activity-log-list" style="max-height:280px;overflow-y:auto"></div>
+      </div>
+
+      <!-- System -->
+      <div class="a-settings-section">
+        <div class="a-settings-title">🗄️ System Controls</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="a-btn a-btn-red" onclick="AdminApp.clearAllIDB()">🗑 Clear All Course Content</button>
+          <button class="a-btn a-btn-outline" onclick="AdminApp.exportData()">📤 Export All Data</button>
+          <button class="a-btn a-btn-outline" onclick="AdminApp.exportStudentsCsv()">👥 Students (CSV)</button>
+          <button class="a-btn a-btn-outline" onclick="document.getElementById('import-file').click()">📥 Restore from Export</button>
+          <input type="file" id="import-file" accept="application/json,.json" style="display:none" onchange="AdminApp.importData(this)">
+        </div>
+        <div style="font-size:12px;color:var(--a-text-3);margin-top:10px">
+          Clear course content forces fresh content to be uploaded via the Content Editor.<br>
+          <b>Export All Data</b> downloads ONE organized file with every table (students, courses, settings, submissions…) plus a summary page at the top — ready to load into any new database.
+          <b>Students (CSV)</b> is a spreadsheet of codes you can open in Excel/Google Sheets. <b>Restore</b> loads an export file back in.
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ══════════ TAB: DEPARTMENTS ══════════ -->
+    <div class="a-tab" id="tab-departments">
+      <div class="a-section-hdr">
+        <div>
+          <div class="a-page-title">🗂️ Departments</div>
+          <div class="a-page-sub">Manage which courses each department sees. All changes sync to students instantly — zero redeploy needed.</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="a-btn a-btn-outline" onclick="AdminApp.openShareCourses()">🔗 Share courses</button>
+          <button class="a-btn a-btn-gold" onclick="AdminApp.closeAddDept();AdminApp.openAddDept()">➕ New Department</button>
+        </div>
+      </div>
+      <datalist id="dept-code-suggestions"></datalist>
+      <!-- Share courses between two departments -->
+      <div class="a-card" id="share-courses-form" style="display:none;border-color:var(--a-gold-bdr);background:var(--a-gold-bg)">
+        <div class="a-card-title">🔗 Share courses with another department</div>
+        <div style="font-size:12px;color:var(--a-text-3);margin-bottom:10px">Example: Economics Education sits <i>some</i> Economics courses. Pick <b>Economics (ECO)</b> as the source, <b>Economics Education (ECO-ED)</b> as the target, tick only the courses they take, and press Share. The same course (same notes, same questions) then appears for both.</div>
+        <div class="a-form-row">
+          <div class="a-form-group"><label class="a-form-label">Take courses FROM</label><input id="sh-from" class="a-inp" type="text" placeholder="e.g. ECO" style="text-transform:uppercase" list="dept-code-suggestions"></div>
+          <div class="a-form-group"><label class="a-form-label">Share them WITH</label><input id="sh-to" class="a-inp" type="text" placeholder="e.g. ECO-ED" style="text-transform:uppercase" list="dept-code-suggestions"></div>
+          <div class="a-form-group" style="align-self:flex-end"><button class="a-btn a-btn-outline" onclick="AdminApp.loadShareList()">Show courses</button></div>
+        </div>
+        <div id="sh-list" style="margin:10px 0"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="a-btn a-btn-gold" onclick="AdminApp.applyShare()">✓ Share ticked courses</button>
+          <button class="a-btn a-btn-outline" onclick="AdminApp.shareTick(true)">Tick all</button>
+          <button class="a-btn a-btn-outline" onclick="AdminApp.shareTick(false)">Tick none</button>
+          <button class="a-btn a-btn-outline" onclick="AdminApp.closeShareCourses()">Close</button>
+        </div>
+      </div>
+      <!-- Add dept form -->
+      <div class="a-card" id="add-dept-form" style="display:none;border-color:var(--a-gold-bdr);background:var(--a-gold-bg)">
+        <div class="a-card-title" id="nd-title">➕ New Programme / Department</div>
+        <div class="a-form-row">
+          <div class="a-form-group" style="max-width:120px">
+            <label class="a-form-label">Dept Code</label>
+            <input id="nd-code" class="a-inp" type="text" placeholder="e.g. PSC" style="text-transform:uppercase">
+          </div>
+          <div class="a-form-group" style="flex:2">
+            <label class="a-form-label">Department Name</label>
+            <input id="nd-name" class="a-inp" type="text" placeholder="e.g. Political Science">
+          </div>
+          <div class="a-form-group" style="flex:2">
+            <label class="a-form-label">Faculty</label>
+            <input id="nd-faculty" class="a-inp" type="text" placeholder="e.g. Faculty of Social Sciences" list="faculty-suggestions">
+            <datalist id="faculty-suggestions"></datalist>
+          </div>
+          <div class="a-form-group" style="flex:1">
+            <label class="a-form-label">Belongs to (optional)</label>
+            <input id="nd-parent" class="a-inp" type="text" placeholder="e.g. ASSED" style="text-transform:uppercase" list="dept-code-suggestions">
+          </div>
+        </div>
+        <div class="a-form-row">
+          <div class="a-form-group" style="flex:1">
+            <label class="a-form-label">Degree (optional)</label>
+            <input id="nd-degree" class="a-inp" type="text" placeholder="e.g. B.Sc. Ed. (Hons)">
+          </div>
+          <div class="a-form-group" style="flex:2">
+            <label class="a-form-label">Academic department (optional)</label>
+            <input id="nd-acad" class="a-inp" type="text" placeholder="e.g. Department of Arts, Social Sciences and Education" list="acad-suggestions">
+            <datalist id="acad-suggestions"></datalist>
+          </div>
+        </div>
+        <div class="a-form-row">
+          <div class="a-form-group" style="flex:2">
+            <label class="a-form-label">Fields / options (optional, comma-separated)</label>
+            <input id="nd-options" class="a-inp" type="text" placeholder="e.g. Painting, Sculpture, Textile and Fashion Design">
+          </div>
+          <div class="a-form-group" style="flex:1">
+            <label class="a-form-label">Students choose from level</label>
+            <select id="nd-optlevel" class="a-sel"><option value="200">200L</option><option value="300">300L</option><option value="400">400L</option><option value="100">100L</option></select>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--a-text-3);margin:-4px 0 10px">Every <b>Faculty of Education</b> code should end in <b>-EDU</b> (e.g. ECO-EDU). <b>Belongs to</b> is optional: courses given to that code are also seen by this programme.</div>
+        <div style="display:flex;gap:8px">
+          <button class="a-btn a-btn-gold" id="nd-save" onclick="AdminApp.addDept()">✓ Create</button>
+          <button class="a-btn a-btn-outline" onclick="AdminApp.closeAddDept()">Cancel</button>
+        </div>
+      </div>
+      <input id="dept-search" class="a-inp" type="text" placeholder="🔍 Search by department code or name…" style="margin-bottom:14px" oninput="AdminApp.renderDepartments()">
+      <div id="dept-list"></div>
+    </div>
+
+    <!-- ══════════ TAB: FACULTY ══════════ -->
+    <div class="a-tab" id="tab-faculty">
+      <div class="a-section-hdr">
+        <div>
+          <div class="a-page-title">🏢 Faculty</div>
+          <div class="a-page-sub">Create faculties and group departments under them. Rename, delete, or reassign anytime — all changes sync to students instantly, zero redeploy needed.</div>
+        </div>
+        <button class="a-btn a-btn-gold" onclick="AdminApp.openAddFaculty()">➕ New Faculty</button>
+      </div>
+      <!-- Add faculty form -->
+      <div class="a-card" id="add-faculty-form" style="display:none;border-color:var(--a-gold-bdr);background:var(--a-gold-bg)">
+        <div class="a-card-title">➕ New Faculty</div>
+        <div class="a-form-row">
+          <div class="a-form-group" style="flex:2">
+            <label class="a-form-label">Faculty Name</label>
+            <input id="nf-name" class="a-inp" type="text" placeholder="e.g. Faculty of Social Sciences">
+          </div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="a-btn a-btn-gold" onclick="AdminApp.addFaculty()">✓ Create Faculty</button>
+          <button class="a-btn a-btn-outline" onclick="AdminApp.closeAddFaculty()">Cancel</button>
+        </div>
+      </div>
+      <input id="faculty-search" class="a-inp" type="text" placeholder="🔍 Search by faculty, department code, or name…" style="margin-bottom:14px" oninput="AdminApp.renderFaculty()">
+      <div id="fac-list"></div>
+    </div>
+
+
+  </main><!-- /a-main -->
+</div><!-- /a-layout -->
+</div><!-- /a-app -->
+
+<!-- STUDENT SLIDE PANEL -->
+<div class="a-slide-overlay" id="student-panel-overlay" onclick="AdminApp.closeStudentPanel()"></div>
+<div class="a-slide-panel" id="student-panel">
+  <div class="a-slide-hdr">
+    <div class="a-slide-title" id="sp-title">Student Details</div>
+    <button class="a-slide-close" onclick="AdminApp.closeStudentPanel()">✕</button>
+  </div>
+  <div class="a-slide-body" id="sp-body"></div>
+</div>
+
+<!-- INSERT IMAGE MODAL — lets the admin pick exactly which week's notes,
+     textbook chapter, or quiz question (or its explanation) the image
+     belongs to, instead of relying on blind cursor position in raw JSON. -->
+<div id="img-insert-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:900;align-items:center;justify-content:center" onclick="if(event.target===this) AdminApp.closeImageInsertModal()">
+  <div style="background:var(--a-surface);border:1px solid var(--a-border);border-radius:16px;padding:24px;width:92%;max-width:420px;max-height:85vh;overflow-y:auto">
+    <div style="font-family:'Sora',sans-serif;font-weight:800;font-size:16px;margin-bottom:4px">📷 Insert Image</div>
+    <div class="a-page-sub" style="margin-bottom:16px;font-size:12px">Pick exactly where this image should appear, then choose the file.</div>
+
+    <div class="a-form-group" style="margin-bottom:12px">
+      <label class="a-form-label">Insert into</label>
+      <select class="a-sel" id="img-target-sel" style="width:100%"></select>
+      <div class="a-page-sub" style="font-size:11px;margin-top:4px" id="img-target-warn"></div>
+    </div>
+    <div class="a-form-group" style="margin-bottom:12px">
+      <label class="a-form-label">Image file (JPG/PNG/WEBP, max 2MB)</label>
+      <input type="file" id="img-insert-file" accept="image/jpeg,image/png,image/webp" class="a-inp">
+    </div>
+    <div class="a-form-group" style="margin-bottom:18px">
+      <label class="a-form-label">Caption <span style="opacity:.6">(optional)</span></label>
+      <input type="text" id="img-insert-caption" class="a-inp" placeholder="e.g. Figure 3: Cell structure">
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="a-btn a-btn-outline" style="flex:1" onclick="AdminApp.closeImageInsertModal()">Cancel</button>
+      <button class="a-btn a-btn-gold" style="flex:1" id="img-insert-confirm-btn" onclick="AdminApp.confirmInsertImage()">Upload & Insert</button>
+    </div>
+  </div>
+</div>
+
+<!-- COURSE EDIT SLIDE PANEL -->
+<div class="a-slide-overlay" id="course-panel-overlay" onclick="AdminApp.closeCoursePanel()"></div>
+<div class="a-slide-panel" id="course-panel">
+  <div class="a-slide-hdr">
+    <div class="a-slide-title" id="cp-title">Course Details</div>
+    <button class="a-slide-close" onclick="AdminApp.closeCoursePanel()">✕</button>
+  </div>
+  <div class="a-slide-body" id="cp-body"></div>
+</div>
+
+<div id="a-toast"></div>
+<script src="cloud-sync.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="supabase-config.js"></script>
+<script src="admin.js"></script>
+<script src="features/admin-selfserve.js"></script>
+<script src="features/admin-editor.js"></script>
+<script src="vendor/cm6-json.min.js?v=2.9.1" defer></script>
+</body>
+</html>

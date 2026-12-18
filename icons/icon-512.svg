@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0E2242"/>
+      <stop offset="55%" stop-color="#071528"/>
+      <stop offset="100%" stop-color="#040D1A"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#1A3A66" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#1A3A66" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFDD66"/>
+      <stop offset="50%" stop-color="#FFC93C"/>
+      <stop offset="100%" stop-color="#E9A915"/>
+    </linearGradient>
+    <linearGradient id="goldDim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C98F12"/>
+      <stop offset="100%" stop-color="#9A6C0C"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Full-bleed background — no baked-in rounding, so the OS's own
+       maskable crop (circle / squircle / rounded-square) always has a
+       clean edge-to-edge fill to work with. -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect width="512" height="512" fill="url(#glow)"/>
+
+  <!-- Graduation cap mark — kept within the ~410px maskable safe zone
+       centered on the canvas, single bold shapes only (no thin
+       overlapping strokes) so it stays crisp down to 48px favicon. -->
+  <g transform="translate(256,238)">
+    <!-- board -->
+    <polygon points="0,-92 158,-18 0,56 -158,-18" fill="url(#gold)"/>
+    <polygon points="0,-92 158,-18 0,-18" fill="#FFF0C2" opacity="0.35"/>
+    <!-- center button -->
+    <circle cx="0" cy="-18" r="15" fill="url(#goldDim)"/>
+    <!-- band under the board -->
+    <path d="M-96,10 L0,56 L96,10 L96,46 Q0,96 -96,46 Z" fill="url(#goldDim)"/>
+    <!-- tassel -->
+    <path d="M133,-24 L133,58" stroke="#FFC93C" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="133" cy="80" r="17" fill="url(#gold)"/>
+  </g>
+</svg>
