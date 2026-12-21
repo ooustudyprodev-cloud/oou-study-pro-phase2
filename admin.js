@@ -79,7 +79,7 @@ function getLiveCourses() {
 }
 
 const A = {
-  version: '2.12.0',
+  version: '2.12.2',
   waGroup:    'https://chat.whatsapp.com/DEt7nFVhLodCBzK5mYOh5N',
   bugWA:      '2347011391908',
   IDB_NAME:   'oou_study_pro_v5',
@@ -611,7 +611,7 @@ const AdminApp = {
       case 'lifecycle':     this.renderLifecycle(); break;
       case 'courses':       this.renderCourses(); break;
       case 'editor':        this._ed().then(ok => { if (ok) VscEditor.init(); }); break;
-      case 'settings':      this.loadSettings(); if (window.SelfServeAdmin) SelfServeAdmin.render(); break;
+      case 'settings':      if (typeof SelfServeAdmin !== 'undefined') SelfServeAdmin.render(); this.loadSettings(); break;
       case 'archive':       this.renderArchive(); break;
       case 'lookups':       this.renderLookups(); break;
       case 'submissions':   this.renderSubmissions(); break;
