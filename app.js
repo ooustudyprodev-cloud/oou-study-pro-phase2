@@ -357,7 +357,7 @@ const Store = {
   addCalcHist(e) { const h = this.getCalcHist(); h.unshift(e); this._ls(this.KEY_CALC, h.slice(0, Config.calcHistoryMax)); },
 
   /* Admin settings — same shared doc admin.js's LS.getSettings/setSettings uses. */
-  getAdminData()  { return CloudSync.getDoc('meta', 'settings') || { semester:'First Semester', examDate:'', session:'2025/2026', badges:{} }; },
+  getAdminData()  { return CloudSync.getDoc('meta', 'settings') || { semester:'First Semester', examDate:'', badges:{} }; },
 
   /* Badges */
   getBadges(uid)     { const r = this.findUser(uid); if (r && Array.isArray(r.badges)) return r.badges; const d = this.getAdminData(); return (d.badges && d.badges[uid]) || []; },   /* v2.9.7: badges live in the student's own record */
@@ -658,7 +658,35 @@ const AppLoader = {
 ═══════════════════════════════════════════════════════ */
 const Auth = {
   _showErr(msg)   { const e=document.getElementById('lg-error'); if(!e) return; e.textContent=msg; e.style.display='block'; },
-  _clearErr()     { const e=document.getElementById('lg-error'); if(e){ e.style.display='none'; e.textContent=''; } },
+  _clearErr()     { const e=document.getElementById('lg-error'); if(e){ e.style.display='none'; e.textContent=''; } const r=document.getElementById('lg-reset'); if(r){ r.style.display='none'; r.innerHTML=''; } },
+
+  /* v2.13.0: device limit reached → let the student ask the admin to move the code to this device. */
+  async _showDeviceReset(code) {
+    const box = document.getElementById('lg-reset'); if (!box) return;
+    const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    const form = (lead) => {
+      box.innerHTML = `<div class="lg-reset-lead">${esc(lead)}</div>
+        <textarea id="lg-reset-note" class="lg-reset-note" rows="2" maxlength="300" placeholder="Optional: what happened? (e.g. new phone, cleared browser data)"></textarea>
+        <button type="button" class="lg-reset-btn" id="lg-reset-send">Request device reset</button>`;
+      box.style.display = 'block';
+      document.getElementById('lg-reset-send').onclick = async (ev) => {
+        const btn = ev.currentTarget; btn.disabled = true; btn.textContent = 'Sending…';
+        const r = await CloudSync.requestDeviceReset(code, (document.getElementById('lg-reset-note')?.value || '').trim());
+        if (r && r.ok && r.status === 'approved') { box.style.display = 'none'; this._clearErr(); this.handleLogin(); return; }
+        if (r && r.ok) { done(); return; }
+        btn.disabled = false; btn.textContent = 'Request device reset';
+        showToast(r && r.reason === 'too_many' ? 'Too many requests today. Please wait for the admin or try again tomorrow.' : 'Could not send the request. Check your connection and try again.', 6000);
+      };
+    };
+    const done = () => {
+      box.innerHTML = `<div class="lg-reset-lead"><b>Request sent.</b> The admin will move your code to this device. Once approved, tap <b>Login</b> again — no need to message anyone.</div>`;
+      box.style.display = 'block';
+    };
+    const st = await CloudSync.deviceResetStatus(code);
+    if (st === 'pending') { box.innerHTML = `<div class="lg-reset-lead">Your reset request is waiting for the admin. Tap <b>Login</b> again after it is approved.</div>`; box.style.display = 'block'; return; }
+    form(st === 'dismissed' ? 'Your last request was declined. If this is really your code, send a new request with a short note.'
+                            : 'Changed phone or cleared your browser? Ask the admin to move your code to this device.');
+  },
   _setLoading(on) {
     const btn=document.getElementById('btn-login'); const txt=document.getElementById('btn-login-text');
     if(btn) btn.disabled=on;
@@ -737,7 +765,7 @@ const Auth = {
       await CloudSync.lookupStudent(code);   /* v2.9.6: ALWAYS ask the server — also when this browser holds an admin session (its saved student list can be empty/stale, which showed a false "Invalid code") */
       if (CloudSync._rateLimited) { this._showErr('Too many wrong attempts. Please wait about 10 minutes and try again, or contact admin.'); this._setLoading(false); return; }
       if (CloudSync._retired) { this._showErr('This access code has been retired. Contact admin if you think this is a mistake.'); this._setLoading(false); return; }
-      if (CloudSync._deviceBlocked) { const _m = CloudSync._deviceBlocked.max || 1; this._showErr(`This code is already active on ${_m} device${_m>1?'s':''}. Contact admin to add more device access.`); this._setLoading(false); return; }
+      if (CloudSync._deviceBlocked) { const _m = CloudSync._deviceBlocked.max || 1; this._showErr(`This code is already active on ${_m} device${_m>1?'s':''}.`); this._showDeviceReset(code); this._setLoading(false); return; }
       let u = Store.findUser(code);
       if (!u && CloudSync._lookupFailed) { this._showErr('Could not reach the server. Check your connection and try again.'); this._setLoading(false); return; }
       /* Was a real bug users hit: watch('students') has a 10s bounded
@@ -1013,7 +1041,7 @@ const Dashboard = {
        label if admin hasn't set a session yet, rather than ever showing
        a hardcoded date that could silently go stale for years. */
     const adminData=Store.getAdminData();
-    s('d-session-sub',`Premium Portal${adminData.session?` — ${adminData.session}`:''}${adminData.semester?` · ${adminData.semester}`:''}`);
+    s('d-session-sub',`Premium Portal — ${AcademicYear.current(adminData.sessionEndMD)}${adminData.semester?` · ${adminData.semester}`:''}`);
     /* Live network speed — only shown when the admin is using the
        admin preview to see the app as a student, so a
        slow/odd moment reads correctly as "my connection right now",
@@ -1155,7 +1183,7 @@ const ExamCountdown = {
     const diff=Math.ceil((examDay-today)/86400000);
     if(diff<0){ el.style.display='none'; return; }
     el.style.display='flex';
-    const sem=d.semester||'First Semester'; const sess=d.session||'2025/2026';
+    const sem=d.semester||'First Semester'; const sess=AcademicYear.current(d.sessionEndMD);
     if(diff===0){ el.innerHTML=`<span class="cd-icon">🚨</span><span><strong>${sess} ${sem} Exam — TODAY!</strong> Best of luck!</span>`; el.className='exam-countdown-bar danger'; }
     else{ const urgency=diff<=7?'warn':'normal'; el.innerHTML=`<span class="cd-icon">📅</span><span><strong>${sess} ${sem} Exam</strong> — <strong>${diff} day${diff!==1?'s':''}</strong> to go!</span>`; el.className=`exam-countdown-bar ${urgency}`; }
   },
@@ -2466,7 +2494,7 @@ const App = {
       CloudSync.onSelfStatus = (st) => {
         if (!App.state.user || App.state._isAdminPreview) return;
         if (st.retired) { showToast('This access code has been retired. Contact admin if this is a mistake.', 7000); Auth.logout(); }
-        else if (st.deviceBlocked) { const m = st.deviceBlocked.max || 1; showToast(`This code is already active on ${m} device${m>1?'s':''}. Contact admin to add more device access.`, 7000); Auth.logout(); }
+        else if (st.deviceBlocked) { const m = st.deviceBlocked.max || 1; showToast('This code is now active on another device, so you were signed out here. To use it here again, log in and tap "Request device reset".', 8000); Auth.logout(); }
       };
 
       /* Then student session */

@@ -1585,6 +1585,14 @@ body.theme-night .welcome-card, body.theme-night .modal-box { border: 1px solid 
    Rule of thumb: normal text >= 4.5:1 against what is behind it, large text >= 3:1. */
 .lg-seal-sub{color:#FFD84D}
 .lg-error{color:#FFC2C8}
+.lg-reset{margin-top:10px;padding:12px;border-radius:12px;border:1px solid rgba(255,204,0,.28);background:rgba(255,204,0,.06);font-size:12.5px;line-height:1.5;color:var(--text-2,#cfd8ea)}
+.lg-reset-lead{margin-bottom:8px}
+.lg-reset-note{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.2);color:inherit;padding:8px 10px;font:inherit;resize:vertical;margin-bottom:8px}
+.lg-reset-btn{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,204,0,.5);background:transparent;color:var(--gold-500,#FFCC00);font-weight:800;cursor:pointer}
+.lg-reset-btn:disabled{opacity:.6}
+body.theme-warm .lg-reset{color:#3b2f20;background:rgba(180,120,0,.07)}
+body.theme-warm .lg-reset-note{background:#fff;border-color:rgba(30,22,12,.18)}
+body.theme-warm .lg-reset-btn{color:#8a5a00;border-color:rgba(138,90,0,.45)}
 .lg-footer,.lg-disclaimer{color:var(--text-200)}
 .lvl-btn.locked{opacity:.8}
 .sem-chip.locked{opacity:.85}
@@ -1749,6 +1757,7 @@ body.theme-warm .gs-chip.gs-f{color:#7F1D1D!important;background:rgba(153,27,27,
         <span id="btn-login-text">Login to Your Account →</span>
       </button>
       <div class="lg-error" id="lg-error" role="alert" aria-live="polite"></div>
+      <div class="lg-reset" id="lg-reset" style="display:none"></div>
       <div class="lg-get-access">
         <span>Don't have access?</span>
         <button id="btn-get-access" type="button">Get Access →</button>
@@ -1757,7 +1766,7 @@ body.theme-warm .gs-chip.gs-f{color:#7F1D1D!important;background:rgba(153,27,27,
 
       <p class="lg-disclaimer">ⓘ Independent study tool. Do not use your official OOU portal password here.</p>
     </div>
-    <div class="lg-footer">Contact admin for credentials &nbsp;•&nbsp; <strong>OOU Study Pro v2.12.1</strong></div>
+    <div class="lg-footer">Contact admin for credentials &nbsp;•&nbsp; <strong>OOU Study Pro v2.13.0</strong></div>
   </div>
 </div>
 
@@ -2513,6 +2522,7 @@ body.theme-warm .gs-chip.gs-f{color:#7F1D1D!important;background:rgba(153,27,27,
 <script src="supabase-config.js"></script>
 <script src="ai-config.js"></script>
 <script src="ai-client.js"></script>
+<script src="academic-year.js"></script>
 <script src="app.js"></script>
 <script src="features/calculator.js"></script>
 <script src="features/cgpa.js"></script>

@@ -17,11 +17,12 @@ const LIB_CACHE = 'oou-libs-v1';   /* survives app updates — these URLs are ve
 const NET_TIMEOUT_MS = 4000;
 
 const PRECACHE_URLS = [
-  './', './index.html', './app.js', './cloud-sync.js', './supabase-config.js',
+  './', './index.html', './academic-year.js', './app.js', './cloud-sync.js', './supabase-config.js',
   './ai-config.js', './ai-client.js', './manifest.json',
   './features/calculator.js', './features/cgpa.js', './features/week-quiz.js', './features/ai-tools.js',
   './features/self-serve.js',
   './features/admin-selfserve.js',
+  './features/admin-device-requests.js',
   './icons/icon-192.svg', './icons/icon-512.svg',
 ];
 const LIB_URLS = [

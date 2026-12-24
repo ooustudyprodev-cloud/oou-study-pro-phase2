@@ -701,6 +701,10 @@ body.a-dark{--a-surf:#1A1F28;
       <span class="a-nav-icon">📥</span>Submissions
       <span class="a-nav-badge" id="nav-submission-count">0</span>
     </button>
+    <button class="a-nav-item" data-tab="devices">
+      <span class="a-nav-icon">📱</span>Device requests
+      <span class="a-nav-badge" id="nav-device-count" style="display:none">0</span>
+    </button>
     <button class="a-nav-item" data-tab="archive">
       <span class="a-nav-icon">🗄️</span>Archive
     </button>
@@ -708,7 +712,7 @@ body.a-dark{--a-surf:#1A1F28;
       <span class="a-nav-icon">⚙️</span>Settings
     </button>
     <div class="a-sidebar-footer">
-      OOU Study Pro v2.12.2<br>
+      OOU Study Pro v2.13.0<br>
       <span id="a-sidebar-role">—</span>
     </div>
   </nav>
@@ -863,6 +867,15 @@ body.a-dark{--a-surf:#1A1F28;
     </div>
 
     <!-- ══════════ TAB: COURSES ══════════ -->
+    <!-- ══════════ TAB: DEVICE REQUESTS ══════════ -->
+    <div class="a-tab" id="tab-devices">
+      <div class="a-section-hdr">
+        <div><div class="a-page-title">📱 Device requests</div><div class="a-page-sub">Students locked out by the device limit ask here · approve to move their code to the new device</div></div>
+        <button class="a-btn a-btn-outline" onclick="DeviceRequestsAdmin.render()">↻ Refresh</button>
+      </div>
+      <div id="dr-body"></div>
+    </div>
+
     <!-- ══════════ TAB: LIFECYCLE ══════════ -->
     <div class="a-tab" id="tab-lifecycle">
       <div class="a-section-hdr">
@@ -1095,11 +1108,12 @@ body.a-dark{--a-surf:#1A1F28;
       <!-- Semester -->
       <div class="a-settings-section">
         <div class="a-settings-title">📅 Semester & Exam</div>
-        <div style="font-size:12px;color:var(--a-text-3);margin:-4px 0 12px">Courses and notes stay from year to year. Each semester you only change <b>Session</b> and <b>Current Semester</b> here — students see that semester straight away.</div>
+        <div style="font-size:12px;color:var(--a-text-3);margin:-4px 0 12px">Courses and notes stay from year to year. The session changes by itself each year; each semester you only change <b>Current Semester</b> here — students see that semester straight away.</div>
         <div class="a-form-row">
           <div class="a-form-group">
             <label class="a-form-label">Academic Session</label>
-            <select id="s-session" class="a-sel"></select>
+            <input id="s-session" class="a-inp" type="text" readonly title="Changes by itself the day after the session ends">
+            <div style="font-size:11px;color:var(--a-text-3);margin-top:4px">Automatic — moves to the next session the day after “Session ends” (Settings → Self-serve purchases).</div>
           </div>
           <div class="a-form-group">
             <label class="a-form-label">Current Semester</label>
@@ -1315,8 +1329,10 @@ body.a-dark{--a-surf:#1A1F28;
 <script src="cloud-sync.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="supabase-config.js"></script>
+<script src="academic-year.js"></script>
 <script src="admin.js"></script>
 <script src="features/admin-selfserve.js"></script>
+<script src="features/admin-device-requests.js"></script>
 <script src="features/admin-editor.js"></script>
 <script src="vendor/cm6-json.min.js?v=2.9.1" defer></script>
 </body>

@@ -41,9 +41,10 @@ const SelfServeAdmin = {
           <div><label class="a-form-label">Full session price (₦)</label><input id="ssa-session" class="a-inp" type="number" min="1" value="${this._naira(pr.session)}" ${dis}></div>
           <div><label class="a-form-label">First semester ends</label><input id="ssa-sem1" class="a-inp" type="date" value="${this._esc(c.sem1End || '')}" ${dis}></div>
           <div><label class="a-form-label">Session ends</label><input id="ssa-sessionEnd" class="a-inp" type="date" value="${this._esc(c.sessionEnd || '')}" ${dis}></div>
+          <div class="full" style="font-size:11px;color:var(--a-text-3);margin-top:-4px">Only the day and month of these dates matter: every year they move forward by themselves, and so does the session.</div>
           <div><label class="a-form-label">Current semester (for semester plans)</label>
             <select id="ssa-cur" class="a-sel" ${dis}><option ${c.currentSemester !== 'Second' ? 'selected' : ''}>First</option><option ${c.currentSemester === 'Second' ? 'selected' : ''}>Second</option></select></div>
-          <div><label class="a-form-label">Session label</label><input id="ssa-session-label" class="a-inp" placeholder="2026/2027" value="${this._esc(c.session || '')}" ${dis}></div>
+          <div><label class="a-form-label">Session (automatic)</label><input id="ssa-session-label" class="a-inp" value="${this._esc(AcademicYear.current(c.sessionEnd))}" readonly title="Moves to the next session the day after Session ends"></div>
           <div><label class="a-form-label">Devices per new code</label><input id="ssa-devices" class="a-inp" type="number" min="1" max="5" value="${Number(c.maxDevices) || 1}" ${dis}></div>
           <div class="full"><label class="a-form-label">Streams (options) by department, JSON</label>
             <textarea id="ssa-options" class="a-inp" rows="5" style="font-family:monospace;font-size:12px" ${dis}>${this._esc(opts)}</textarea>
@@ -69,7 +70,7 @@ const SelfServeAdmin = {
       enabled: !!document.getElementById('ssa-enabled')?.checked,
       prices: { semester: kobo(val('ssa-semester')), session: kobo(val('ssa-session')) },
       sem1End: val('ssa-sem1'), sessionEnd: val('ssa-sessionEnd'),
-      currentSemester: val('ssa-cur'), session: (val('ssa-session-label') || '').trim(),
+      currentSemester: val('ssa-cur'), session: AcademicYear.current(val('ssa-sessionEnd')),
       maxDevices: Number(val('ssa-devices')) || 1, options,
     };
   },
@@ -81,6 +82,10 @@ const SelfServeAdmin = {
     const r = await CloudSync._adminRpc('admin_set_self_serve', { p });
     if (btn) { btn.disabled = false; btn.textContent = '💾 Save purchase settings'; }
     if (!r.ok) { toast('⚠ ' + (r.error?.message || 'Not saved.').replace(/^.*?: /, ''), 6500); return; }
+    try {   /* students and the admin compute the session label from this day (see academic-year.js) */
+      const s = LS.getSettings(), md = AcademicYear.endMD(p.sessionEnd);
+      if (s.sessionEndMD !== md) { s.sessionEndMD = md; s.session = AcademicYear.current(md); LS.setSettings(s); }
+    } catch (e) {}
     toast(p.enabled ? '✓ Saved. Sales are ON.' : '✓ Saved. Sales are OFF.', 3500);
     this.render();
   },

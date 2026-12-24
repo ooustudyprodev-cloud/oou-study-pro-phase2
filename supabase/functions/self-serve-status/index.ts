@@ -50,6 +50,20 @@ export function expiryFor(plan: Plan, todayLagos: string, sem1End: string, sessi
   return `${end}T23:59:59+01:00`;
 }
 
+/**
+ * Year-based calendar (v2.13.0): only the month/day of the admin's dates matter. The session ends on the first
+ * session-end day that is today or later; the next day the next session starts. So "2026/2027" becomes
+ * "2027/2028" on its own after 26 July 2027, and the expiry dates move with it.
+ */
+export function rollCalendar(cfg: any, todayLagos: string): any {
+  const md = (d: unknown, def: string) => (/^\d{4}-\d{2}-\d{2}$/.test(String(d ?? "")) ? String(d).slice(5) : def);
+  const endMD = md(cfg?.sessionEnd, "07-26"), s1MD = md(cfg?.sem1End, "03-15");
+  const y = Number(todayLagos.slice(0, 4));
+  const endYear = todayLagos <= `${y}-${endMD}` ? y : y + 1;
+  const sem1End = s1MD > endMD ? `${endYear - 1}-${s1MD}` : `${endYear}-${s1MD}`;
+  return { ...(cfg ?? {}), session: `${endYear - 1}/${endYear}`, sessionEnd: `${endYear}-${endMD}`, sem1End };
+}
+
 /** True when the sales window is over (today is after the session end). */
 export function salesClosed(todayLagos: string, sessionEnd: string): boolean {
   return todayLagos > sessionEnd;
@@ -270,7 +284,7 @@ Deno.serve(async (req) => {
   };
   const db = createClient(url, service, { auth: { persistSession: false } });
   const { data: row } = await db.from("meta").select("data").eq("id", "self_serve").maybeSingle();
-  const cfg = row?.data ?? {};
+  const cfg = rollCalendar(row?.data ?? {}, lagosDate(new Date()));
 
   const q = new URL(req.url).searchParams;
   if (q.get("quote")) {

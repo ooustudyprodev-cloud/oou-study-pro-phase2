@@ -641,6 +641,23 @@ const CloudSync = {
   },
   /* Safe "read → decide → write" with a version number (retries if two devices collide). */
 
+  /* v2.13.0: a student blocked by the device limit asks the admin to move the code to this device. */
+  async requestDeviceReset(code, note) {
+    if (this._dead) return { ok: false, reason: 'offline' };
+    let dev = '', label = '';
+    try { dev = String(_deviceId() || ''); label = String(_deviceLabel() || ''); } catch (e) {}
+    try {
+      const { data, error } = await this._withTimeout(this._sb.rpc('request_device_reset', { p_code: code, p_device: dev, p_label: label || null, p_note: note || null }), 12000);
+      if (error) return { ok: false, reason: 'error' };
+      return data || { ok: false, reason: 'error' };
+    } catch (e) { return { ok: false, reason: 'offline' }; }
+  },
+  async deviceResetStatus(code) {
+    if (this._dead) return null;
+    try { const { data, error } = await this._withTimeout(this._sb.rpc('device_reset_status', { p_code: code }), 8000); return error ? null : (data || null); }
+    catch (e) { return null; }
+  },
+
   /* ── v2.9.7 ADMIN FUNCTIONS (server checks the caller: full admin to change, any admin to read) ── */
   async _adminRpc(fn, args) {
     if (this._dead) return { ok: false, error: { message: 'offline' } };

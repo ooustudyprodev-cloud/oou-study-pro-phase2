@@ -242,7 +242,7 @@ const LS = {
   },
 
   /* ── Settings (semester/session/examDate/badges) — one small shared doc ── */
-  getSettings()  { return CloudSync.getDoc('meta', 'settings') || { semester:'First Semester', session:'2025/2026', examDate:'', badges:{} }; },
+  getSettings()  { return CloudSync.getDoc('meta', 'settings') || { semester:'First Semester', examDate:'', badges:{} }; },
   setSettings(s) { CloudSync.setDoc('meta', 'settings', s); },
 
   /* ── Blacklist (suspended codes) — one small shared doc ── */
@@ -616,6 +616,7 @@ const AdminApp = {
       case 'archive':       this.renderArchive(); break;
       case 'lookups':       this.renderLookups(); break;
       case 'submissions':   this.renderSubmissions(); break;
+      case 'devices':       if (typeof DeviceRequestsAdmin !== 'undefined') DeviceRequestsAdmin.render(); break;
     }
   },
 
@@ -685,7 +686,7 @@ const AdminApp = {
         const diff = Math.ceil((new Date(settings.examDate) - new Date()) / 86400000);
         cdEl.innerHTML = diff <= 0
           ? `<span style="color:var(--a-red);font-weight:700">Exam day is today or has passed!</span>`
-          : `<span style="font-size:28px;font-weight:800;color:var(--a-navy);font-family:'Sora',sans-serif">${diff}</span><span style="color:var(--a-text-2);margin-left:8px">days until ${settings.semester} ${settings.session} Exam</span>`;
+          : `<span style="font-size:28px;font-weight:800;color:var(--a-navy);font-family:'Sora',sans-serif">${diff}</span><span style="color:var(--a-text-2);margin-left:8px">days until ${settings.semester} ${AcademicYear.current(settings.sessionEndMD)} Exam</span>`;
       } else {
         cdEl.innerHTML = `<span style="color:var(--a-text-3)">No exam date set. Use the field below.</span>`;
       }
@@ -799,7 +800,7 @@ const AdminApp = {
   openAddStudent() {
     const f = document.getElementById('add-student-form');
     if (f) { f.style.display = f.style.display==='none'?'block':'none'; }
-    const c = document.getElementById('ns-cohort'); if (c && !c.value) c.value = LS.getSettings().session || '';   /* default: the current session */
+    const c = document.getElementById('ns-cohort'); if (c && !c.value) c.value = AcademicYear.current(LS.getSettings().sessionEndMD);   /* default: the current session */
     this._ensureArchive();
   },
   /* The list of retired codes (so a retired code can never be issued again). Loaded once, refreshed after retire/restore. */
@@ -2043,14 +2044,7 @@ const AdminApp = {
   loadSettings() {
     const s = LS.getSettings();
     const g = id => document.getElementById(id);
-    if (g('s-session')) {
-      const y = new Date().getFullYear(), opts = [];
-      for (let i = y - 1; i <= y + 5; i++) opts.push(`${i}/${i + 1}`);
-      const cur = s.session || `${y - 1}/${y}`;
-      if (!opts.includes(cur)) opts.unshift(cur);
-      g('s-session').innerHTML = opts.map(o => `<option>${o}</option>`).join('');
-      g('s-session').value = cur;
-    }
+    if (g('s-session')) g('s-session').value = AcademicYear.current(s.sessionEndMD);   /* automatic — follows the calendar */
     if (g('s-sem-view')) g('s-sem-view').value = s.semesterView || 'switch';
     if (g('s-semester'))  g('s-semester').value  = s.semester  || 'First Semester';
     if (g('s-exam-date')) g('s-exam-date').value = s.examDate  || '';
@@ -2110,7 +2104,7 @@ const AdminApp = {
   saveSettings() {
     if (this._role === 'viewer') { toast('⚠ Viewer access only.'); return; }
     const s = LS.getSettings();
-    s.session   = document.getElementById('s-session')?.value   || s.session;
+    s.session   = AcademicYear.current(s.sessionEndMD);   /* kept for older app versions; the apps compute it themselves */
     s.semester  = document.getElementById('s-semester')?.value  || s.semester;
     s.examDate  = document.getElementById('s-exam-date')?.value || s.examDate;
     s.semesterView = document.getElementById('s-sem-view')?.value || 'switch';
@@ -2959,6 +2953,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     CloudSync.watch('course_lookups'),
   ]).catch(() => {}).then(() => { try { AdminApp.updateSubmissionBadge(); AdminApp.updateLookupBadge(); } catch (e) {} AdminApp._refreshActivity(true); });
   setInterval(() => { if (document.visibilityState === 'visible') AdminApp._refreshActivity(true); }, 180000);
+  if (typeof DeviceRequestsAdmin !== 'undefined') DeviceRequestsAdmin.start();
   AdminIDB.contentKeys().catch(() => {});   /* warms the "has content" cache for the Courses tab; does not hold the dashboard back */
 
   /* Live re-render whenever ANY other device changes shared data —
