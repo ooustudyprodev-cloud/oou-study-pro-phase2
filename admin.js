@@ -95,7 +95,6 @@ const A = {
     TODAY:      'oou_today_logins_v5',
     COURSE_OV:  'oou_course_overrides_v5',
   },
-  DEFAULT_USERS: [], /* clean slate — admin creates every access code from the dashboard, nothing pre-seeded */
   BADGE_OPTS: ['🏆 Course Contributor','📚 Content Pioneer','⭐ Verified Helper','🔥 Active Scholar','🎖️ Top Student'],
 };
 
@@ -227,15 +226,18 @@ const LS = {
      site throughout this file keeps working unchanged). ── */
   getUsers() {
     const all = CloudSync.getAll('students');
-    const arr = Object.values(all);
-    return arr.length ? arr : (CloudSync.isReady('students') ? [] : A.DEFAULT_USERS);
+    /* The row id IS the code. Self-serve records used to be saved without a "code" field, which made a later
+       setUsers() think they were gone and delete them — so always take the code from the row id. */
+    const arr = Object.entries(all).map(([id, u]) => ({ ...u, code: id }));
+    return arr;
   },
   setUsers(arr) {
     const prev = CloudSync.getAll('students');
-    const nextCodes = new Set(arr.map(u => u.code));
+    const valid = arr.filter(u => u && u.code);
+    const nextCodes = new Set(valid.map(u => u.code));
     const ops = [];
     Object.keys(prev).forEach(code => { if (!nextCodes.has(code)) ops.push(CloudSync.deleteDoc('students', code)); });
-    arr.forEach(u => ops.push(CloudSync.setDoc('students', u.code, u)));
+    valid.forEach(u => ops.push(CloudSync.setDoc('students', u.code, u)));
     return Promise.all(ops); /* callers that need to confirm success can await this; others can ignore it exactly as before */
   },
 
@@ -402,7 +404,6 @@ const DEPT_NAMES = {}; /* clean slate — department names come entirely from wh
 /* Mirrors Config.deptCourses in app.js — each department's default course
    list. Used by the student panel to tell "default" courses apart from
    ones an admin has manually added/removed for a single student. */
-const DEPT_COURSES = {}; /* clean slate — a department's course list is now derived live from each course's own .dept tags, not a separate hardcoded table */
 
 /* Legacy fallback faculty for codes that predate the Faculty system.
    Used only when a department has no admin-assigned `faculty` yet. */
@@ -779,7 +780,7 @@ const AdminApp = {
         <td><div style="display:flex;align-items:center;gap:8px"><div class="a-avatar">${initials}</div>${nameHtml}</div></td>
         <td><span class="a-badge a-badge-blue">${_esc(u.dept)}</span></td>
         <td>${u.level}${u.entry==='DE'?' <span class="a-badge a-badge-gold" title="Direct Entry">DE</span>':''}${u.track==='EDU'?' <span class="a-badge a-badge-blue" title="Education programme">EDU</span>':''}</td>
-        <td style="color:${expired?'var(--a-red)':'var(--a-text-2)'}">${u.expiry}</td>
+        <td style="color:${expired?'var(--a-red)':'var(--a-text-2)'}">${String(u.expiry || '').slice(0, 10)}</td>
         <td>${devCount}/${maxDev} 📱</td>
         <td>${suspended?'<span class="a-badge a-badge-red">Suspended</span>':expired?'<span class="a-badge a-badge-gray">Expired</span>':'<span class="a-badge a-badge-green">Active</span>'}</td>
         <td onclick="event.stopPropagation()">
@@ -927,7 +928,7 @@ const AdminApp = {
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
           <div class="a-form-group">
             <label class="a-form-label">Expiry Date</label>
-            <input class="a-inp" id="sp-expiry" type="date" value="${u.expiry}" ${disAttr}>
+            <input class="a-inp" id="sp-expiry" type="date" value="${String(u.expiry || '').slice(0, 10)}" ${disAttr}>
           </div>
           ${(() => { const _o = (LS.get('oou_admin_depts_v5')||{})[(u.dept||'').toUpperCase()]; const _l = _o && Array.isArray(_o.options) ? _o.options : []; return _l.length ? `<div class="a-form-group"><label class="a-form-label">Field / option</label><select class="a-sel" id="sp-option" ${disAttr}><option value="">— not chosen yet —</option>${_l.map(x => `<option value="${_esc(x)}" ${String(u.option||'').toLowerCase()===String(x).toLowerCase()?'selected':''}>${_esc(x)}</option>`).join('')}</select></div>` : ''; })()}
           <div class="a-form-group">
