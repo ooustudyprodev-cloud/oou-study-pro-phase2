@@ -6,8 +6,6 @@
 /* v2.9.5: the admin AI Draft feature (AIContentGen) was removed completely — no Gemini keys or AI calls exist on the admin side. */
 
 /* Change these two lines if your final website address or WhatsApp number changes — every template uses them. */
-const SITE_URL = 'https://precious-examprep.netlify.app';
-const ADMIN_WA = '2349016898444';
 
 /* ═══════════════════════════════════════════════════
    VS CODE JSON EDITOR

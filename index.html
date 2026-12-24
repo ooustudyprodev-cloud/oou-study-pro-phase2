@@ -131,15 +131,6 @@ a{text-decoration:none;color:inherit}
   border:1px solid var(--glass-border);
   border-radius:var(--r-xl);padding:28px 24px;
 }
-.lg-level-badge{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:22px;flex-wrap:wrap;}
-.level-pill{
-  background:var(--gold-dim);border:1px solid rgba(255,204,0,0.25);
-  color:var(--gold-500);border-radius:20px;padding:5px 12px;
-  font-size:10px;font-weight:700;letter-spacing:0.5px;cursor:pointer;transition:var(--ease);
-}
-.level-pill.active,.level-pill:hover{background:var(--gold-500);color:var(--on-accent)}
-.level-pill.locked{opacity:0.35;cursor:not-allowed}
-.level-pill.locked:hover{background:var(--gold-dim);color:var(--gold-500)}
 .lf-group{margin-bottom:16px}
 .lf-label{display:block;color:var(--text-300);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:7px;}
 .lf-field{position:relative;}
@@ -225,12 +216,6 @@ button.lf-icon:hover{color:var(--gold-500)}
    gradients), which is exactly the kind of visually-varied backdrop
    glassmorphism needs to actually read as "glass" rather than just a
    dimmer flat color. */
-#pay-modal .modal-box{
-  background:linear-gradient(135deg,rgba(15,35,66,0.34),rgba(4,13,26,0.4));
-  backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);
-  border:1px solid rgba(255,255,255,0.14);
-  box-shadow:0 8px 40px rgba(0,0,0,0.45),inset 0 1px 0 rgba(255,255,255,0.06);
-}
 /* Backdrop photo for the glass to actually read as glass against — an
    inline illustrated library-at-dusk scene (columned facade, glowing
    windows), not a third-party hotlink. Zero external dependency: it
@@ -239,12 +224,6 @@ button.lf-icon:hover{color:var(--gold-500)}
    campus photo any time by replacing just this url(...) with
    url("/assets/your-photo.jpg") — nothing else about the modal needs
    to change, .modal-box's blur/tint above already does the glass work. */
-#pay-modal.modal-overlay{
-  background:
-    linear-gradient(180deg,rgba(4,13,26,0.08),rgba(4,13,26,0.5)),
-    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20800%20600%22%20preserveAspectRatio%3D%22xMidYMax%20slice%22%3E%20%3Cdefs%3E%20%3ClinearGradient%20id%3D%22sky%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23040d1a%22/%3E%20%3Cstop%20offset%3D%2245%25%22%20stop-color%3D%22%230c1f3d%22/%3E%20%3Cstop%20offset%3D%2275%25%22%20stop-color%3D%22%235a3a63%22/%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23c97a3a%22/%3E%20%3C/linearGradient%3E%20%3CradialGradient%20id%3D%22glow%22%20cx%3D%2250%25%22%20cy%3D%22102%25%22%20r%3D%2270%25%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23ffb347%22%20stop-opacity%3D%220.8%22/%3E%20%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23ff8a3d%22%20stop-opacity%3D%220.25%22/%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23ff8a3d%22%20stop-opacity%3D%220%22/%3E%20%3C/radialGradient%3E%20%3ClinearGradient%20id%3D%22facade%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230a1526%22/%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23050b16%22/%3E%20%3C/linearGradient%3E%20%3C/defs%3E%20%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22url%28%23sky%29%22/%3E%20%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22url%28%23glow%29%22/%3E%20%3C%21--%20distant%20stars%20--%3E%20%3Cg%20fill%3D%22%23fff%22%20opacity%3D%220.5%22%3E%20%3Ccircle%20cx%3D%2280%22%20cy%3D%2260%22%20r%3D%221.3%22/%3E%3Ccircle%20cx%3D%22140%22%20cy%3D%22110%22%20r%3D%221%22/%3E%20%3Ccircle%20cx%3D%22640%22%20cy%3D%2250%22%20r%3D%221.2%22/%3E%3Ccircle%20cx%3D%22720%22%20cy%3D%2295%22%20r%3D%221%22/%3E%20%3Ccircle%20cx%3D%22400%22%20cy%3D%2240%22%20r%3D%221%22/%3E%3Ccircle%20cx%3D%22230%22%20cy%3D%22140%22%20r%3D%220.9%22/%3E%20%3Ccircle%20cx%3D%22560%22%20cy%3D%22130%22%20r%3D%221.1%22/%3E%20%3C/g%3E%20%3C%21--%20library%20facade%20--%3E%20%3Cg%3E%20%3Crect%20x%3D%22150%22%20y%3D%22230%22%20width%3D%22500%22%20height%3D%22280%22%20fill%3D%22url%28%23facade%29%22/%3E%20%3C%21--%20pediment%20/%20roofline%20--%3E%20%3Cpolygon%20points%3D%22130%2C230%20400%2C140%20670%2C230%22%20fill%3D%22%23081222%22/%3E%20%3Crect%20x%3D%22150%22%20y%3D%22222%22%20width%3D%22500%22%20height%3D%2214%22%20fill%3D%22%230d1a30%22/%3E%20%3C%21--%20columns%20--%3E%20%3Cg%20fill%3D%22%23132340%22%3E%20%3Crect%20x%3D%22175%22%20y%3D%22230%22%20width%3D%2220%22%20height%3D%22280%22/%3E%20%3Crect%20x%3D%22245%22%20y%3D%22230%22%20width%3D%2220%22%20height%3D%22280%22/%3E%20%3Crect%20x%3D%22315%22%20y%3D%22230%22%20width%3D%2220%22%20height%3D%22280%22/%3E%20%3Crect%20x%3D%22390%22%20y%3D%22230%22%20width%3D%2220%22%20height%3D%22280%22/%3E%20%3Crect%20x%3D%22465%22%20y%3D%22230%22%20width%3D%2220%22%20height%3D%22280%22/%3E%20%3Crect%20x%3D%22535%22%20y%3D%22230%22%20width%3D%2220%22%20height%3D%22280%22/%3E%20%3Crect%20x%3D%22605%22%20y%3D%22230%22%20width%3D%2220%22%20height%3D%22280%22/%3E%20%3C/g%3E%20%3C%21--%20arched%20entrance%2C%20warm%20glow%20--%3E%20%3Cpath%20d%3D%22M370%20510%20L370%20400%20Q400%20355%20430%20400%20L430%20510%20Z%22%20fill%3D%22%23ffb347%22%20opacity%3D%220.85%22/%3E%20%3Cpath%20d%3D%22M370%20510%20L370%20400%20Q400%20355%20430%20400%20L430%20510%20Z%22%20fill%3D%22none%22%20stroke%3D%22%234a2f10%22%20stroke-width%3D%224%22/%3E%20%3C%21--%20rows%20of%20glowing%20windows%20--%3E%20%3Cg%20fill%3D%22%23ffd98a%22%3E%20%3Crect%20x%3D%22205%22%20y%3D%22270%22%20width%3D%2226%22%20height%3D%2240%22%20opacity%3D%220.9%22/%3E%20%3Crect%20x%3D%22275%22%20y%3D%22270%22%20width%3D%2226%22%20height%3D%2240%22%20opacity%3D%220.5%22/%3E%20%3Crect%20x%3D%22345%22%20y%3D%22270%22%20width%3D%2226%22%20height%3D%2240%22%20opacity%3D%220.85%22/%3E%20%3Crect%20x%3D%22430%22%20y%3D%22270%22%20width%3D%2226%22%20height%3D%2240%22%20opacity%3D%220.6%22/%3E%20%3Crect%20x%3D%22500%22%20y%3D%22270%22%20width%3D%2226%22%20height%3D%2240%22%20opacity%3D%220.9%22/%3E%20%3Crect%20x%3D%22570%22%20y%3D%22270%22%20width%3D%2226%22%20height%3D%2240%22%20opacity%3D%220.5%22/%3E%20%3Crect%20x%3D%22205%22%20y%3D%22340%22%20width%3D%2226%22%20height%3D%2240%22%20opacity%3D%220.6%22/%3E%20%3Crect%20x%3D%22275%22%20y%3D%22340%22%20width%3D%2226%22%20height%3D%2240%22%20opacity%3D%220.9%22/%3E%20%3Crect%20x%3D%22500%22%20y%3D%22340%22%20width%3D%2226%22%20height%3D%2240%22%20opacity%3D%220.7%22/%3E%20%3Crect%20x%3D%22570%22%20y%3D%22340%22%20width%3D%2226%22%20height%3D%2240%22%20opacity%3D%220.85%22/%3E%20%3Crect%20x%3D%22205%22%20y%3D%22420%22%20width%3D%2226%22%20height%3D%2255%22%20opacity%3D%220.75%22/%3E%20%3Crect%20x%3D%22570%22%20y%3D%22420%22%20width%3D%2226%22%20height%3D%2255%22%20opacity%3D%220.6%22/%3E%20%3C/g%3E%20%3C/g%3E%20%3C%21--%20foreground%20tree%20silhouettes%20--%3E%20%3Cg%20fill%3D%22%23020509%22%3E%20%3Cellipse%20cx%3D%2270%22%20cy%3D%22470%22%20rx%3D%2290%22%20ry%3D%2270%22/%3E%20%3Crect%20x%3D%2260%22%20y%3D%22470%22%20width%3D%2216%22%20height%3D%2290%22/%3E%20%3Cellipse%20cx%3D%22740%22%20cy%3D%22480%22%20rx%3D%22100%22%20ry%3D%2275%22/%3E%20%3Crect%20x%3D%22728%22%20y%3D%22480%22%20width%3D%2216%22%20height%3D%2290%22/%3E%20%3C/g%3E%20%3C%21--%20ground%20--%3E%20%3Crect%20x%3D%220%22%20y%3D%22505%22%20width%3D%22800%22%20height%3D%2295%22%20fill%3D%22%23020509%22/%3E%20%3C/svg%3E")
-    center/cover no-repeat, rgba(4,13,26,0.85);
-}
 .pay-icon{font-size:40px;text-align:center;margin-bottom:10px}
 .pay-title{font-size:20px;font-weight:800;color:var(--white);text-align:center;margin-bottom:4px}
 .pay-subtitle{font-size:13px;color:var(--text-200);text-align:center;margin-bottom:22px}
@@ -283,20 +262,6 @@ button.lf-icon:hover{color:var(--gold-500)}
   margin-bottom:16px;transition:var(--ease);text-decoration:none;
 }
 .btn-wa:hover{background:#1ebe5d;transform:translateY(-1px)}
-.pay-plans{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:18px}
-.plan-chip{
-  background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.10);
-  border-radius:20px;padding:5px 13px;font-size:11.5px;font-weight:700;color:var(--text-200);
-}
-.plan-chip.hot{background:var(--gold-dim);border-color:rgba(255,204,0,0.3);color:var(--gold-500)}
-.btn-continue{
-  width:100%;background:linear-gradient(135deg,var(--gold-500),var(--gold-400));
-  color:var(--on-accent);border:none;border-radius:var(--r-sm);padding:14px;
-  font-family:'Sora',sans-serif;font-size:15px;font-weight:800;
-  cursor:pointer;transition:var(--ease);
-}
-.btn-continue:hover{transform:translateY(-2px);box-shadow:0 8px 28px var(--gold-glow)}
-
 /* ════ APP HEADER ════ */
 .app-header{
   background:rgba(10,22,40,0.92);
@@ -362,9 +327,6 @@ button.lf-icon:hover{color:var(--gold-500)}
 .lvl-btn.active{background:var(--gold-500);color:var(--on-accent);box-shadow:0 2px 12px rgba(255,204,0,0.3)}
 .lvl-btn.locked{opacity:0.45}
 .lvl-btn.locked::after{content:none}   /* v2.9.3: lock icon removed — access rules unchanged */
-.lvl-btn.admin-unlocked{opacity:1}
-.lvl-btn.admin-unlocked::after{content:''}
-
 .welcome-card{
   background:linear-gradient(135deg,var(--navy-600) 0%,var(--blue-400) 100%);
   border-radius:var(--r-lg);padding:22px 20px;margin-bottom:16px;
@@ -466,16 +428,6 @@ flex-shrink:0;
 .coming-soon{display:flex;align-items:center;gap:8px;padding:12px 14px;background:rgba(255,204,0,0.06);border:1px dashed rgba(255,204,0,0.2);border-radius:8px;font-size:12.5px;color:var(--text-300);margin-top:8px;}
 
 /* Textbook */
-.tb-chapter{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:var(--r-md);padding:20px 16px;margin-bottom:12px;}
-.tb-ch-title{font-size:14px;font-weight:700;color:var(--gold-500);margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid rgba(255,204,0,0.15);}
-.tb-p{font-size:13px;line-height:1.78;color:var(--text-200);margin-bottom:9px}
-.tb-key{background:rgba(255,204,0,0.06);border-left:2px solid var(--gold-500);padding:9px 12px;border-radius:0 7px 7px 0;margin:8px 0;}
-.tb-key strong{font-size:10.5px;color:var(--gold-500);display:block;margin-bottom:2px}
-.tb-key p{font-size:12.5px;color:var(--text-200);margin:0}
-.tb-summary{background:rgba(255,204,0,0.05);border:1px solid rgba(255,204,0,0.12);border-radius:var(--r-sm);padding:13px 14px;margin-top:12px;}
-.tb-summary h5{font-size:10px;text-transform:uppercase;letter-spacing:0.6px;color:var(--gold-400);margin-bottom:6px;font-weight:800}
-.tb-summary p{font-size:12.5px;line-height:1.7;color:var(--text-200)}
-
 /* ════ QUIZ ENGINE ════ */
 .quiz-start-card{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:var(--r-lg);padding:30px 22px;text-align:center;}
 .quiz-start-icon{font-size:52px;margin-bottom:14px}
@@ -544,8 +496,6 @@ flex-shrink:0;
 .q-feedback{display:none;border-radius:var(--r-sm);padding:12px 14px;margin-top:10px;animation:screenIn 0.2s ease}
 .q-feedback.correct-fb{border:1px solid rgba(0,214,143,0.25);background:rgba(0,214,143,0.07)}
 .q-feedback.wrong-fb{border:1px solid rgba(255,71,87,0.25);background:rgba(255,71,87,0.07)}
-.fb-head{font-weight:800;font-size:13px;margin-bottom:5px}
-.fb-why{font-size:13px;line-height:1.65;color:var(--text-200)}
 /* Previous / Next — small rounded pills, exactly 32px tall like the timer */
 .q-nav-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
 .q-nav-btn,.btn-next{
@@ -602,29 +552,6 @@ flex-shrink:0;
 #submit-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px var(--gold-glow)}
 #submit-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
 #rubric-container{margin-top:14px;display:flex;flex-direction:column;gap:8px;}
-.rubric-item{
-  display:flex;align-items:flex-start;gap:10px;
-  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);
-  border-radius:var(--r-sm);padding:10px 13px;cursor:pointer;transition:var(--ease);user-select:none;
-}
-.rubric-item:hover{background:rgba(255,255,255,0.07)}
-.rubric-item.checked{background:rgba(0,214,143,0.07);border-color:rgba(0,214,143,0.25);}
-.rubric-item.missed{background:rgba(255,71,87,0.06);border-color:rgba(255,71,87,0.20);}
-.rubric-check{
-  width:20px;height:20px;flex-shrink:0;border-radius:5px;
-  border:2px solid rgba(255,255,255,0.20);background:rgba(255,255,255,0.05);
-  display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;
-  transition:var(--ease);margin-top:1px;
-}
-.rubric-item.checked .rubric-check{background:var(--green);border-color:var(--green);color:var(--on-accent);}
-.rubric-item.missed .rubric-check{background:var(--red);border-color:var(--red);color:#fff;}
-.rubric-text{font-size:12.5px;color:var(--text-200);line-height:1.6;flex:1;}
-.rubric-marks{
-  font-family:'Sora',sans-serif;font-size:10px;font-weight:800;color:var(--gold-500);
-  background:rgba(255,204,0,0.10);border:1px solid rgba(255,204,0,0.20);
-  border-radius:5px;padding:2px 7px;white-space:nowrap;flex-shrink:0;
-}
-
 /* Results */
 .res-card{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:var(--r-lg);padding:30px 22px;text-align:center;margin-bottom:14px;}
 .res-ring{
@@ -803,7 +730,6 @@ flex-shrink:0;
 #pred-result{margin-top:12px}
 .pred-result-card{background:rgba(255,204,0,0.06);border:1px solid rgba(255,204,0,0.15);border-radius:var(--r-sm);padding:14px}
 .pred-needed{font-size:14px;margin:8px 0;color:var(--text-100)}
-.pred-grade{font-size:12.5px;color:var(--text-200)}
 .pred-target-lbl{font-size:11px;color:var(--text-300);margin-bottom:4px}
 
 /* ════ PDF MODAL ════ */
@@ -814,9 +740,6 @@ flex-shrink:0;
 .pdf-drop-text{font-size:13px;color:var(--text-200);margin-bottom:4px}
 .pdf-drop-sub{font-size:11px;color:var(--text-300)}
 #pdf-file-label{font-size:12px;color:var(--gold-400);margin-top:6px;display:block;word-break:break-all}
-.btn-pdf-go{width:100%;padding:13px;background:linear-gradient(135deg,var(--gold-500),var(--gold-400));color:var(--on-accent);border:none;border-radius:var(--r-sm);font-family:'Sora',sans-serif;font-size:14px;font-weight:800;cursor:pointer;transition:var(--ease);margin-bottom:14px}
-.btn-pdf-go:disabled{opacity:0.45;cursor:not-allowed}
-.btn-pdf-go:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 6px 20px var(--gold-glow)}
 .pdf-action-label{font-size:11px;font-weight:700;color:var(--text-300);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;text-align:left}
 .pdf-action-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
 .pdf-action-btn{
@@ -849,68 +772,14 @@ flex-shrink:0;
 .btn-bug-wa{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:#25D366;color:#fff;border:none;border-radius:var(--r-sm);padding:13px;font-family:'Sora',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:var(--ease)}
 .btn-bug-wa:hover{background:#1ebe5d;transform:translateY(-1px)}
 
-/* ════ ADMIN DASHBOARD SCREEN ════ */
-#s-admin{flex-direction:column}
-.admin-scroll{flex:1;overflow-y:auto;padding:16px 14px 40px;max-width:900px;margin:0 auto;width:100%}
-.admin-hero{background:linear-gradient(135deg,var(--navy-600),var(--blue-400));border-radius:var(--r-lg);padding:20px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.admin-hero-title{font-family:'Sora',sans-serif;font-size:18px;font-weight:800;color:var(--white)}
-.admin-hero-sub{font-size:11.5px;color:var(--text-200);margin-top:2px}
-.admin-role-badge{padding:5px 12px;border-radius:20px;font-size:11px;font-weight:800;font-family:'Sora',sans-serif}
-.admin-role-badge.full{background:rgba(255,204,0,0.2);color:var(--gold-500);border:1px solid rgba(255,204,0,0.3)}
-.admin-role-badge.editor{background:rgba(59,110,212,0.2);color:#7BA3F5;border:1px solid rgba(59,110,212,0.3)}
-.admin-role-badge.viewer{background:rgba(100,116,139,0.2);color:#94A3B8;border:1px solid rgba(100,116,139,0.3)}
-.admin-section{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:var(--r-md);padding:18px 16px;margin-bottom:14px}
-.admin-section-title{font-family:'Sora',sans-serif;font-size:13px;font-weight:700;color:var(--gold-500);margin-bottom:14px}
-.admin-form-row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
-.admin-form-group{display:flex;flex-direction:column;gap:5px;flex:1;min-width:140px}
-.admin-form-label{font-size:10px;color:var(--text-300);text-transform:uppercase;letter-spacing:0.5px;font-weight:700}
-.admin-inp{background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.10);border-radius:var(--r-sm);padding:10px 12px;color:var(--white);font-size:13px;outline:none;transition:var(--ease)}
-.admin-inp:focus{border-color:var(--gold-500)}
-.admin-inp:disabled{opacity:0.4;cursor:not-allowed}
-.admin-sel{background:rgba(10,22,40,0.9);border:1.5px solid rgba(255,255,255,0.10);border-radius:var(--r-sm);padding:10px 12px;color:var(--white);font-size:13px;outline:none;cursor:pointer;transition:var(--ease)}
-.admin-sel:focus{border-color:var(--gold-500)}
-.admin-btn-gold{background:linear-gradient(135deg,var(--gold-500),var(--gold-400));color:var(--on-accent);border:none;border-radius:var(--r-sm);padding:10px 18px;font-family:'Sora',sans-serif;font-size:12px;font-weight:800;cursor:pointer;transition:var(--ease);white-space:nowrap}
-.admin-btn-gold:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 16px var(--gold-glow)}
-.admin-btn-gold:disabled{opacity:0.35;cursor:not-allowed}
-.admin-btn-red{background:rgba(255,71,87,0.1);color:var(--red);border:1px solid rgba(255,71,87,0.25);border-radius:var(--r-sm);padding:10px 16px;font-family:'Sora',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:var(--ease)}
-.admin-btn-red:hover:not(:disabled){background:rgba(255,71,87,0.2)}
-.admin-btn-red:disabled{opacity:0.35;cursor:not-allowed}
-.admin-btn-ghost{background:rgba(255,255,255,0.06);color:var(--text-200);border:1px solid rgba(255,255,255,0.10);border-radius:var(--r-sm);padding:10px 16px;font-family:'Sora',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:var(--ease)}
-.admin-btn-ghost:hover{background:rgba(255,255,255,0.12)}
-.admin-course-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:12.5px}
-.admin-course-row:last-child{border:none}
-.admin-c-icon{font-size:16px;flex-shrink:0}
-.admin-c-code{font-weight:800;color:var(--gold-400);width:70px;flex-shrink:0}
-.admin-c-name{flex:1;color:var(--text-200)}
-.admin-c-dept{font-size:10px;color:var(--text-300);max-width:160px;text-align:right}
-.admin-course-list{max-height:400px;overflow-y:auto}
-#admin-badge-panel{margin-top:0}
-
-/* ════ ADMIN LOGIN MODAL ════ */
-.admin-login-box{max-width:360px;width:100%}
-.admin-login-body{padding:28px 24px}
-.admin-login-icon{font-size:40px;text-align:center;margin-bottom:10px}
-
 /* ════ PROFILE BADGES ════ */
 .prof-badges{display:flex;flex-wrap:wrap;gap:8px;padding:12px 15px}
 .badge-chip{background:rgba(255,204,0,0.1);border:1px solid rgba(255,204,0,0.25);color:var(--gold-400);border-radius:20px;padding:5px 12px;font-size:11.5px;font-weight:700}
 .no-badges{font-size:12px;color:var(--text-300);padding:12px 15px;font-style:italic}
 
-/* ════ BOTTOM NAV CGPA BUTTON ════ */
-.bn-btn.cgpa-nav{position:relative}
-
-/* ════ DARK MODE TOGGLE ════ */
-body.dark-mode{--navy-900:#0A0F1A;--navy-800:#111827}
-
 /* ════ ADMIN ACCESS BUTTON IN PROFILE ════ */
-.btn-admin-access{width:100%;background:rgba(59,110,212,0.1);color:#7BA3F5;border:1px solid rgba(59,110,212,0.2);border-radius:var(--r-sm);padding:13px;font-family:'Sora',sans-serif;font-size:14px;font-weight:800;cursor:pointer;transition:var(--ease);margin-top:8px}
-.btn-admin-access:hover{background:rgba(59,110,212,0.18)}
-
-
-.shake{animation:shake 0.4s ease}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 
-/* ════ LOGIN SCREEN — subtle, unlabeled admin entry ════ */
 
 /* ════ LOGIN SCREEN — submit missing course/notes ════ */
 .lg-submit-link{
@@ -1099,24 +968,11 @@ body.dark-mode{--navy-900:#0A0F1A;--navy-800:#111827}
 }
 .btn-upgrade-plus:hover{transform:translateY(-1px);box-shadow:0 6px 20px var(--gold-glow)}
 
-.admin-user-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:12px;flex-wrap:wrap}
-.admin-user-row:last-child{border:none}
-.admin-u-code{font-weight:800;color:var(--gold-400);min-width:80px;flex-shrink:0}
-.admin-u-name{flex:1;color:var(--text-100);min-width:80px}
-.admin-u-dept{color:var(--text-300);font-size:11px;flex-shrink:0}
-.admin-u-exp{font-size:11px;flex-shrink:0}
-.admin-user-list{max-height:280px;overflow-y:auto;margin-bottom:16px}
-
 /* ════ CGPA — predictor redesign (no "impossible" error) ════ */
 .pred-result-card{background:rgba(255,204,0,0.06);border:1px solid rgba(255,204,0,0.15);border-radius:var(--r-sm);padding:14px;margin-top:10px}
 .pred-needed{font-size:14px;margin:8px 0;color:var(--text-100)}
-.pred-grade{font-size:12.5px;color:var(--text-200)}
 .pred-target-lbl{font-size:11px;color:var(--text-300);margin-bottom:4px}
 .pred-honest-note{font-size:11px;color:var(--orange);margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,165,2,0.15)}
-
-/* ════ Profile — remove old admin button (it's now on login screen) ════ */
-.btn-admin-access{display:none!important}
-
 
 /* ════ THEMES ════ */
 body.theme-dark{
@@ -1227,9 +1083,6 @@ body.theme-warm{
   border:none;border-radius:8px;padding:9px 16px;font-family:'Sora',sans-serif;font-size:12px;font-weight:800;cursor:pointer}
 .pwa-dismiss-btn{background:none;border:none;color:var(--text-300);font-size:18px;cursor:pointer;padding:4px}
 
-/* ════ HEADER: hamburger replaces profile icon ════ */
-.hdr-hamburger-wrap{display:flex;align-items:center;gap:8px}
-
 /* ════ BOTTOM NAV: 3 items only ════ */
 .btm-nav .bn-btn:nth-child(n+4){display:none!important}
 
@@ -1256,15 +1109,6 @@ select.cgpa-sel{color:var(--white)!important}
 select.pred-inp{color:var(--white)!important;background:rgba(10,22,40,0.9)!important}
 select.pred-inp option{background:#0F2040;color:#fff}
 
-/* ════ TESTIMONIALS ON PAYMENT SCREEN ════ */
-.testimonial-row{
-  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);
-  border-radius:var(--r-sm);padding:12px 14px;margin-top:12px;text-align:left;
-}
-.testimonial-text{font-size:12.5px;color:var(--text-200);line-height:1.6;font-style:italic}
-.testimonial-author{font-size:11px;color:var(--text-300);margin-top:6px}
-
-
 /* ════ HAMBURGER — always visible fix ════ */
 #btn-hamburger{
   display:flex!important;flex-direction:column;gap:5px;
@@ -1282,7 +1126,6 @@ select.pred-inp option{background:#0F2040;color:#fff}
   padding:12px 14px 0;margin-top:12px;
   border-top:1px solid rgba(255,255,255,0.08);
 }
-.qn-label{font-size:10px;color:var(--text-300);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;font-weight:700}
 #btn-submit-quiz{
   width:100%;padding:14px;margin-top:10px;
   background:linear-gradient(135deg,#E9A915,#F4B942);
@@ -1293,20 +1136,6 @@ select.pred-inp option{background:#0F2040;color:#fff}
 #btn-submit-quiz:disabled{opacity:0.4;cursor:not-allowed}
 #btn-submit-quiz:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(233,169,21,0.3)}
 
-/* ════ CONTENT EDITOR — wider + monospace ════ */
-#admin-content-json{
-  width:100%!important;min-height:260px!important;
-  font-family:'Courier New',Courier,monospace!important;
-  font-size:12px!important;line-height:1.6!important;
-  resize:vertical!important;tab-size:2;
-}
-.json-error-hint{
-  font-size:11px;color:var(--red);margin-top:6px;padding:8px 10px;
-  background:rgba(255,71,87,0.08);border-radius:6px;border-left:3px solid var(--red);
-  display:none;
-}
-
-/* ════ ADMIN CODE GENERATOR ════ */
 
 
 /* ═══════ CSS VARIABLE AUDIT — Every color is a variable now ═══════ */
@@ -1384,7 +1213,6 @@ body { background: var(--navy-900,#040D1A); }
 .c-card { background: var(--glass-bg,rgba(10,30,65,0.6)); border-color: var(--glass-border,rgba(255,255,255,0.10)); }
 .btm-nav { background: var(--navy-800,#071428); border-top: 1px solid var(--glass-border,rgba(255,255,255,0.08)); }
 .acc-item { background: var(--glass-bg,rgba(255,255,255,0.04)); border-color: var(--glass-border,rgba(255,255,255,0.08)); }
-.tb-chapter { background: var(--glass-bg,rgba(255,255,255,0.04)); border-color: var(--glass-border,rgba(255,255,255,0.08)); }
 .q-opt { background: var(--glass-bg,rgba(255,255,255,0.04)); border-color: var(--glass-border,rgba(255,255,255,0.08)); color: var(--text-100,rgba(255,255,255,0.95)); }
 .lf-input { background: var(--glass-bg,rgba(255,255,255,0.06)); color: var(--text-100,rgba(255,255,255,0.95)); border-color: var(--glass-border,rgba(255,255,255,0.10)); }
 .modal-box { background: var(--navy-800,#071428); }
@@ -1481,8 +1309,6 @@ body.theme-warm #side-menu {
   animation: fadeIn 0.3s ease;
 }
 .theory-score-num { font-family:'Sora',sans-serif; font-size:28px; font-weight:800; }
-.theory-kw-hit { color: var(--c-green,#00D68F); }
-.theory-kw-miss { color: var(--c-red,#FF4757); }
 .theory-kw-chip {
   display: inline-block;
   padding: 3px 9px; border-radius: 20px;
@@ -1598,7 +1424,6 @@ body { min-height: calc(100vh / var(--ui-zoom)); }
   .course-grid { gap: 14px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
   .prof-scroll { max-width: 760px; }
   .cgpa-scroll { max-width: 960px; }
-  .admin-scroll { max-width: 1000px; }
   .lg-container { max-width: 460px; }
   .stats-bar { gap: 14px; }
   .dash-scroll, .prog-scroll { padding: 24px 28px 110px; }
@@ -1717,18 +1542,17 @@ body.theme-warm .tab-bar { background: rgba(247,243,238,.96); border-bottom-colo
   }
 }
 body.theme-warm #mode-selection-screen { background: #EDE6DA; border-color: rgba(30,22,12,.12); }
-body.theme-warm select.pred-inp, body.theme-warm .admin-sel { background:#fff !important; color:#1E160C !important; border-color: rgba(30,22,12,.18) !important; }
-body.theme-warm .cgpa-sel option, body.theme-warm select.pred-inp option, body.theme-warm select.lg-cc-input option { background:#fff; color:#1E160C; }
+body.theme-warm select.pred-inp { background:#fff !important; color:#1E160C !important; border-color: rgba(30,22,12,.18) !important; }
+body.theme-warm .cgpa-sel option, body.theme-warm select.pred-inp option { background:#fff; color:#1E160C; }
 body.theme-warm #user-theory-textarea, body.theme-warm #user-theory-textarea:focus { background:#fff; color:#1E160C; }
 body.theme-warm .n-formula { background: rgba(154,103,0,.10); color:#6B4E0A; }
 body.theme-warm .calc-result { background: rgba(30,22,12,.06); color:#8A5A00; }
 body.theme-warm .q-opt-selected { background: rgba(154,103,0,.16) !important; border-color:#9A6700 !important; color:#1E160C !important; }
 body.theme-warm .qn-btn { color:#3A2E1C; }
 body.theme-warm .qn-btn.qn-current { color:#fff; }
-body.theme-warm #pay-modal .modal-box { background: rgba(247,243,238,.92); border-color: rgba(30,22,12,.12); }
 body.theme-warm .c-btn.fn, body.theme-warm .grade-badge.B { color:#1D4ED8; }
 /* light blue #7BA3F5 disappears on cream — darker blue in Warm only */
-body.theme-warm .btn-logout[style*="7BA3F5"], body.theme-warm .btn-admin-access { color:#1D4ED8 !important; }
+body.theme-warm .btn-logout[style*="7BA3F5"] { color:#1D4ED8 !important; }
 /* side menu stays Facebook-blue with white type: theme chips must stay light */
 body.theme-warm #side-menu .theme-btn { color:#fff; border-color: rgba(255,255,255,.35); background: rgba(255,255,255,.12); }
 body.theme-warm #side-menu .theme-btn.active { color:#1E160C; background:#FFCC00; border-color:#FFCC00; }
@@ -1741,7 +1565,7 @@ body.theme-dark, body.theme-night {
 }
 /* Night: truly black page, cards that stay visible, black phone bar */
 body.theme-night .app-bg { background: linear-gradient(135deg, #000 0%, #0a0a0a 100%); }
-body.theme-night .welcome-card, body.theme-night #pay-modal .modal-box, body.theme-night .modal-box { border: 1px solid rgba(255,255,255,.16); }
+body.theme-night .welcome-card, body.theme-night .modal-box { border: 1px solid rgba(255,255,255,.16); }
 @media (max-width: 1023px) { body.theme-night .btm-nav { background: rgba(0,0,0,.88) !important; } }
 /* semester lock chip */
 .sem-chip.locked{opacity:.55;cursor:not-allowed}
@@ -1811,38 +1635,6 @@ body.theme-warm .gs-chip.gs-f{color:#7F1D1D!important;background:rgba(153,27,27,
 <!-- ══ TOAST ══ -->
 <div id="toast" class="toast">✓ Done</div>
 
-<!-- ══ PAYMENT MODAL ══ -->
-<div id="pay-modal" class="modal-overlay" role="dialog" aria-modal="true">
-  <div class="modal-box">
-    <button class="modal-close" id="pay-close" type="button" aria-label="Close">&times;</button>
-    <div class="pay-body">
-      <div class="pay-icon">🔐</div>
-      <div class="pay-title">Get Premium Access</div>
-      <div class="pay-subtitle">Bank transfer to activate your account instantly</div>
-      <div class="pay-bank-card">
-        <div class="pay-bank-label">Transfer Payment To</div>
-        <div class="pay-bank-name">Zenith Bank</div>
-        <div class="pay-acct-num">2432929126</div>
-        <div class="pay-acct-holder">MUJAID OGUNDELE</div>
-        <button class="btn-copy" id="btn-copy-acct" type="button">📋 Copy Account Number</button>
-      </div>
-      <div class="pay-steps">
-        <div class="pay-step"><span class="step-dot">1</span><span>Transfer your subscription fee to the account above</span></div>
-        <div class="pay-step"><span class="step-dot">2</span><span>Send your name + Department + payment proof via WhatsApp below</span></div>
-        <div class="pay-step"><span class="step-dot">3</span><span>Receive your Study ID &amp; Access PIN within 30 minutes</span></div>
-      </div>
-      <a class="btn-wa" id="btn-wa"
-        href="https://wa.me/2349016898444?text=Hello%2C%20I%20want%20to%20subscribe%20to%20OOU%20Study%20Pro%2E%20My%20Name%3A%20_______%2C%20Department%3A%20_______%2E%20I%20have%20paid%2E"
-        target="_blank" rel="noopener noreferrer">📱 Contact on WhatsApp</a>
-      <div class="pay-plans">
-        <div class="plan-chip">1 Month — ₦1,000</div>
-        <div class="plan-chip hot">Full Session — ₦2,000 ★</div>
-      </div>
-      <button class="btn-continue" id="btn-pay-continue" type="button" style="display:none">Continue to Dashboard →</button>
-    </div>
-  </div>
-</div>
-
 <!-- ══ TIMEOUT OVERLAY ══ -->
 <div id="timeout-overlay" class="modal-overlay" role="dialog">
   <div class="modal-box">
@@ -1869,7 +1661,6 @@ body.theme-warm .gs-chip.gs-f{color:#7F1D1D!important;background:rgba(153,27,27,
   </div>
 </div>
 <style>
-/* ════ APP LOADER — base (card, background, brand) ════ */
 /* ════ APP LOADER — construction site: a crane stacks books and tops the tower with a graduation cap ════
    Pure SVG + CSS (no images, no libraries, ~9 KB). Shown while the app starts and while a student signs in. */
 #app-loader{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;color:#fff;
@@ -2420,176 +2211,6 @@ body.theme-warm .gs-chip.gs-f{color:#7F1D1D!important;background:rgba(153,27,27,
   </div>
 </div>
 
-<!-- ══ SCREEN: ADMIN DASHBOARD ══ -->
-<div id="s-admin" class="screen">
-  <header class="app-header">
-    <div class="hdr-inner">
-      <div class="hdr-brand">
-        <div class="hdr-seal">OOU</div>
-        <div><div class="hdr-title">Admin <em>Dashboard</em></div><div class="hdr-subtitle">OOU Study Pro Control Panel</div></div>
-      </div>
-      <div class="hdr-actions"><button class="hdr-btn" id="admin-back-btn" type="button">← Exit</button></div>
-    </div>
-  </header>
-  <div class="admin-scroll">
-    <!-- Hero -->
-    <div class="admin-hero">
-      <div>
-        <div class="admin-hero-title">Study Pro Control Panel</div>
-        <div class="admin-hero-sub">Manage sessions, badges, and course catalogue</div>
-      </div>
-      <span id="admin-role-badge" class="admin-role-badge full">🔑 Full Access</span>
-    </div>
-
-    <!-- Semester & Exam Settings -->
-    <div class="admin-section">
-      <div class="admin-section-title">📅 Semester & Exam Settings</div>
-      <div class="admin-form-row" style="margin-bottom:12px">
-        <div class="admin-form-group">
-          <label class="admin-form-label">Academic Session</label>
-          <input id="admin-session-inp" class="admin-inp admin-edit-only" type="text" placeholder="e.g. 2025/2026">
-        </div>
-        <div class="admin-form-group">
-          <label class="admin-form-label">Current Semester</label>
-          <select id="admin-sem-select" class="admin-sel admin-edit-only">
-            <option value="First Semester">First Semester</option>
-            <option value="Second Semester">Second Semester</option>
-          </select>
-        </div>
-        <div class="admin-form-group">
-          <label class="admin-form-label">Exam Start Date</label>
-          <input id="admin-exam-date" class="admin-inp admin-edit-only" type="date">
-        </div>
-      </div>
-      <p style="font-size:11.5px;color:var(--text-300);margin-bottom:12px">Set the exam date above and students will see a live countdown on their dashboard from the moment they log in.</p>
-      <button class="admin-btn-gold admin-edit-only" id="admin-save-btn" type="button">💾 Save Settings</button>
-    </div>
-
-    <!-- Badge Manager -->
-    <div class="admin-section">
-      <div id="admin-badge-panel"></div>
-    </div>
-
-    <!-- Cache Control -->
-    <div class="admin-section">
-      <div class="admin-section-title">⚡ Cache Control</div>
-      <p style="font-size:12px;color:var(--text-300);margin-bottom:12px">Force all students to fetch fresh course content. Use after updating any JSON files.</p>
-      <button class="admin-btn-red admin-full-only" id="admin-cache-clear" type="button">🗑 Clear All Content Cache</button>
-    </div>
-
-    <!-- ══ COURSE CONTENT EDITOR (IDB — no quota issues) ══ -->
-    <div class="admin-section">
-      <div class="admin-section-title">📝 Course Content Editor
-        <span style="font-size:10px;color:var(--text-300);font-weight:400;margin-left:6px">No redeploy — goes live instantly</span>
-      </div>
-      <p style="font-size:12px;color:var(--text-300);margin-bottom:12px">
-        Paste a course JSON file here. It saves to the browser's IndexedDB — no quota limit, no Netlify push needed.
-        Students see it the moment they tap the course card.
-      </p>
-      <div class="admin-form-row" style="margin-bottom:10px;flex-wrap:wrap">
-        <div class="admin-form-group">
-          <label class="admin-form-label">Course Code</label>
-          <input id="admin-content-code" class="admin-inp admin-edit-only" type="text"
-            placeholder="e.g. ACC102" style="text-transform:uppercase">
-        </div>
-        <button class="admin-btn-gold admin-edit-only" id="admin-load-content-btn" type="button" style="align-self:flex-end">Load / Edit</button>
-        <button class="admin-btn-red admin-full-only" id="admin-clear-content-btn" type="button" style="align-self:flex-end">Remove Content</button>
-      </div>
-      <div id="admin-content-panel" style="display:none">
-        <div id="admin-content-code-label" style="font-size:11px;color:var(--gold-400);font-weight:700;margin-bottom:8px"></div>
-        <div class="json-error-hint" id="json-error-hint"></div>
-        <textarea id="admin-content-json" class="admin-inp admin-edit-only"
-          style="width:100%;min-height:200px;font-family:monospace;font-size:11px;resize:vertical;line-height:1.5"
-          placeholder='Paste full course JSON: {"metadata":{...},"notes":[...],"textbook":[...],"qbank":[]}'></textarea>
-        <div style="display:flex;gap:8px;margin-top:10px">
-          <button class="admin-btn-gold admin-edit-only" id="admin-save-content-btn" type="button" style="flex:1">💾 Save — Goes Live Instantly</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ══ ADD NEW COURSE TO CATALOGUE ══ -->
-    <div class="admin-section">
-      <div class="admin-section-title">➕ Add New Course to Catalogue</div>
-      <p style="font-size:12px;color:var(--text-300);margin-bottom:12px">
-        Add a course so it appears in the student dashboard. Then use Course Content Editor above to upload its notes and questions.
-      </p>
-      <div class="admin-form-row" style="flex-wrap:wrap;margin-bottom:8px">
-        <div class="admin-form-group">
-          <label class="admin-form-label">Course Code</label>
-          <input id="new-course-code" class="admin-inp admin-edit-only" type="text" placeholder="e.g. CRD210" style="text-transform:uppercase">
-        </div>
-        <div class="admin-form-group" style="flex:2;min-width:180px">
-          <label class="admin-form-label">Course Name</label>
-          <input id="new-course-name" class="admin-inp admin-edit-only" type="text" placeholder="e.g. Rural Sociology">
-        </div>
-      </div>
-      <div class="admin-form-group" style="margin-bottom:10px">
-        <label class="admin-form-label">Departments (comma-separated)</label>
-        <input id="new-course-depts" class="admin-inp admin-edit-only" type="text" placeholder="e.g. CRD, ECN, ACC" style="text-transform:uppercase">
-      </div>
-      <button class="admin-btn-gold admin-edit-only" id="admin-add-course-btn" type="button">+ Add Course to Dashboard</button>
-    </div>
-
-    <!-- ══ ACCESS CODE MANAGER ══ -->
-    <div class="admin-section">
-      <div class="admin-section-title">🔑 Student Access Codes</div>
-      <p style="font-size:12px;color:var(--text-300);margin-bottom:12px">
-        Add, view, and remove student access codes. These are the codes students use to log in.
-      </p>
-      <div class="admin-user-list" id="admin-user-list"></div>
-      <div style="border-top:1px solid rgba(255,255,255,0.07);padding-top:14px;margin-top:4px">
-        <div style="font-size:11px;color:var(--text-300);margin-bottom:10px">Add New Access Code</div>
-        <div class="admin-form-row" style="flex-wrap:wrap;margin-bottom:8px">
-          <div class="admin-form-group">
-            <label class="admin-form-label">Access Code</label>
-            <input id="new-user-code" class="admin-inp admin-edit-only" type="text" placeholder="e.g. XK29A7">
-          </div>
-          <div class="admin-form-group">
-            <label class="admin-form-label">Student Name</label>
-            <input id="new-user-name" class="admin-inp admin-edit-only" type="text" placeholder="Full name">
-          </div>
-        </div>
-        <div class="admin-form-row" style="flex-wrap:wrap;margin-bottom:10px">
-          <div class="admin-form-group">
-            <label class="admin-form-label">Department</label>
-            <input id="new-user-dept" class="admin-inp admin-edit-only" type="text" placeholder="e.g. ECN" style="text-transform:uppercase">
-          </div>
-          <div class="admin-form-group">
-            <label class="admin-form-label">Level</label>
-            <select id="new-user-level" class="admin-sel admin-edit-only">
-              <option value="100L">100L</option>
-              <option value="200L">200L</option>
-              <option value="300L">300L</option>
-              <option value="400L">400L</option>
-              <option value="ALL">ALL (Admin)</option>
-            </select>
-          </div>
-          <div class="admin-form-group">
-            <label class="admin-form-label">Expiry Date</label>
-            <input id="new-user-expiry" class="admin-inp admin-edit-only" type="date">
-          </div>
-          <div class="admin-form-group">
-            <label class="admin-form-label">Max Devices</label>
-            <select id="new-user-max-devices" class="admin-sel admin-edit-only">
-              <option value="1">1 Device</option>
-              <option value="2">2 Devices</option>
-              <option value="3">3 Devices</option>
-            </select>
-          </div>
-        </div>
-        <button class="admin-btn-gold admin-edit-only" id="admin-add-user-btn" type="button">+ Add Access Code</button>
-      </div>
-    </div>
-
-    <!-- ══ COURSE CATALOGUE ══ -->
-    <div class="admin-section">
-      <div class="admin-section-title">📚 Course Catalogue (<span id="admin-course-count">—</span> courses)</div>
-      <p style="font-size:11.5px;color:var(--text-300);margin-bottom:12px">All courses currently in the system — base config + any you have added above.</p>
-      <div class="admin-course-list" id="admin-course-list"></div>
-    </div>
-  </div>
-</div>
-
 <!-- ══ AI STUDY ASSISTANT — persistent chat (v2.4.1) ══ -->
 <div id="s-aichat" class="screen">
   <header class="app-header">
@@ -2633,8 +2254,6 @@ body.theme-warm .gs-chip.gs-f{color:#7F1D1D!important;background:rgba(153,27,27,
   <div id="aichat-sidebar-list"></div>
   <button class="aichat-sidebar-clear" id="aichat-clear-history" type="button">🗑 Clear All History</button>
 </div>
-
-<!-- Admin login modal removed — now a dedicated screen (s-admin-login) -->
 
 <!-- ══ PAST ATTEMPT REVIEW MODAL ══ -->
 <div id="past-attempt-modal" class="modal-overlay">

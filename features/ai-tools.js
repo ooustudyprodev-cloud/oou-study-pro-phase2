@@ -178,7 +178,7 @@ Write in clear, direct language. Explain, do not copy.`,
     if(out) out.innerHTML='<div class="pdf-loading"><span class="spinner" style="border-top-color:var(--gold-500)"></span> Thinking… 10–20 seconds</div>';
 
     const courseCode=App.state.course||'your course';
-    const crsObj=App.state.course?AdminPanel.getLiveCourses().find(c=>c.code===App.state.course):null;
+    const crsObj=App.state.course?Catalog.getLiveCourses().find(c=>c.code===App.state.course):null;
     const courseName=crsObj?crsObj.name:courseCode;
     const prompt=this._prompts(courseCode,courseName)[action]||this._prompts(courseCode,courseName).summary;
     const fullPrompt=`${prompt}\n\n---\nSTUDY MATERIAL:\n${this._extractedText}`;
@@ -371,7 +371,7 @@ const StudyChat = {
 
   _courseCtx() {
     const courseCode = App.state.course || 'your course';
-    const crsObj = App.state.course ? AdminPanel.getLiveCourses().find(c=>c.code===App.state.course) : null;
+    const crsObj = App.state.course ? Catalog.getLiveCourses().find(c=>c.code===App.state.course) : null;
     return { courseCode, courseName: crsObj ? crsObj.name : courseCode };
   },
 

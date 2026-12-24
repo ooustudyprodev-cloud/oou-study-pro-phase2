@@ -11,7 +11,7 @@
    4. Never touched: the admin pages, Supabase data/API calls, and Gemini calls.
       (Course data itself is saved on the device by cloud-sync.js, not here.)
 ═══════════════════════════════════════════════════════════════ */
-const CACHE_VERSION = 'v2.12.2';
+const CACHE_VERSION = 'v2.13.0';
 const CACHE_NAME = `oou-study-pro-${CACHE_VERSION}`;
 const LIB_CACHE = 'oou-libs-v1';   /* survives app updates — these URLs are version-pinned */
 const NET_TIMEOUT_MS = 4000;

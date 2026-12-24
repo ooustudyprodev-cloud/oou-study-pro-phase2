@@ -72,7 +72,6 @@ const Config = {
   /* Access codes — admin manages these via dashboard.
      Each entry: { code, name, level, dept, expiry, plan }
      Seeded with demo codes so app works immediately out of the box. */
-  defaultUsers: [], /* clean slate — admin creates every access code from the dashboard, nothing pre-seeded */
 
   /* ══════════════════════════════════════════════════════
      MASTER COURSE CATALOGUE — base config.
@@ -210,7 +209,7 @@ const DataLoader = {
   },
 
   _skeleton(code) {
-    const crs = AdminPanel.getLiveCourses().find(c => c.code === code) || {};
+    const crs = Catalog.getLiveCourses().find(c => c.code === code) || {};
     return {
       metadata: { code, title: crs.name || code, level: _codeLevel(code), description: 'Content not yet uploaded. Check back soon.' },
       notes: [], textbook: [], qbank: []
@@ -221,10 +220,6 @@ const DataLoader = {
     delete this._mem[code];
   },
 
-  async saveToIDB(code, data) {
-    this.invalidate(code);
-    return IDB.set(code, data);
-  },
 };
 
 /* ═══════════════════════════════════════════════════════
@@ -237,7 +232,6 @@ const DataLoader = {
 ═══════════════════════════════════════════════════════════════ */
 const Store = {
   KEY_SESSION:   'oou_session_v5',
-  KEY_ADMIN_SES: 'oou_admin_session_v5', /* sessionStorage key — legacy, unused now that admin lives at admin.html */
   KEY_CALC:      'oou_calc_hist_v5',
   KEY_THEME:     'oou_theme_v5',
   KEY_LEVEL:     'oou_level_v5',
@@ -272,13 +266,9 @@ const Store = {
   /* Legacy admin session key — the embedded in-app admin panel that
      used this was retired in favor of admin.html's own Supabase-Auth
      login. Kept only so old references don't throw; not written to. */
-  getAdminSession()  { try { return JSON.parse(sessionStorage.getItem(this.KEY_ADMIN_SES)); } catch { return null; } },
-  setAdminSession(r) { try { sessionStorage.setItem(this.KEY_ADMIN_SES, JSON.stringify({ role: r, _ts: Date.now() })); } catch {} },
-  clearAdminSession(){ try { sessionStorage.removeItem(this.KEY_ADMIN_SES); } catch {} },
 
   /* Level (which level view the student is currently browsing) — this
      is a per-device UI preference, not shared data, stays local. */
-  getLevel()   { return localStorage.getItem(this.KEY_LEVEL) || '100L'; },
   setLevel(l)  { localStorage.setItem(this.KEY_LEVEL, l); },
 
   /* Scores — shared, so a quiz taken on one device shows up if the
@@ -343,10 +333,6 @@ const Store = {
   },
   _scoreSig(uid) { const a = this.getScores(uid); return a.length + ':' + (a.length ? Math.max(...a.map(x => x.pct)) : '-'); },
   /* Everything a student's account needs from the server right after sign-in / auto-login. */
-  primeStudentData(uid) {
-    if (!uid || uid === 'ADMIN_PREVIEW') return;
-    this.syncScores(uid); this.primeAiUsage(uid); this.primeAiSessions(uid);
-  },
   /* same as primeStudentData, but returns a promise that finishes when all three are in (used by Preload.run) */
   primeAll(uid) {
     if (!uid || uid === 'ADMIN_PREVIEW') return Promise.resolve();
@@ -372,22 +358,19 @@ const Store = {
 
   /* Admin settings — same shared doc admin.js's LS.getSettings/setSettings uses. */
   getAdminData()  { return CloudSync.getDoc('meta', 'settings') || { semester:'First Semester', examDate:'', session:'2025/2026', badges:{} }; },
-  setAdminData(d) { CloudSync.setDoc('meta', 'settings', d); },
 
   /* Badges */
   getBadges(uid)     { const r = this.findUser(uid); if (r && Array.isArray(r.badges)) return r.badges; const d = this.getAdminData(); return (d.badges && d.badges[uid]) || []; },   /* v2.9.7: badges live in the student's own record */
-  setBadge(uid, b)   { const d = this.getAdminData(); if (!d.badges) d.badges = {}; if (!d.badges[uid]) d.badges[uid] = []; if (!d.badges[uid].includes(b)) d.badges[uid].push(b); this.setAdminData(d); },
-  removeBadge(uid,b) { const d = this.getAdminData(); if (d.badges && d.badges[uid]) { d.badges[uid] = d.badges[uid].filter(x => x!==b); this.setAdminData(d); } },
 
   /* Access codes — admin manages these, students only ever read. */
-  getUsers()     { const arr = Object.values(CloudSync.getAll('students')); return arr.length ? arr : (CloudSync.isReady('students') ? [] : Config.defaultUsers); },
+  getUsers()     { const arr = Object.entries(CloudSync.getAll('students')).map(([id, u]) => ({ ...u, code: id })); return arr; },
   setUsers(arr)  {
     const prev = CloudSync.getAll('students');
     const nextCodes = new Set(arr.map(u => u.code));
     Object.keys(prev).forEach(code => { if (!nextCodes.has(code)) CloudSync.deleteDoc('students', code); });
     arr.forEach(u => CloudSync.setDoc('students', u.code, u));
   },
-  findUser(code) { return CloudSync.getDoc('students', code.trim()) || null; },
+  findUser(code) { const id = String(code || '').trim(); const r = CloudSync.getDoc('students', id); return r ? { ...r, code: id } : null; },   /* the row id is the code (some records had no "code" field) */
 
   /* Per-student course overrides — set by admin on top of the department
      default list. { add: ['CODE',...], remove: ['CODE',...] } */
@@ -500,39 +483,14 @@ const Store = {
     return CloudSync.setDoc('student_ai_sessions', uid, { sessions });
   },
 
-  /* Today's logins — feeds the admin Overview's "Active Today" stat.
-     Nothing was ever writing to this before (only admin.js's getter
-     existed), so that stat was always empty. Fire-and-forget on
-     purpose — this should never hold up the login flow if it's slow. */
-  recordTodayLogin(code) { if (CloudSync._legacyServer) CloudSync.recordLogin(code); },   /* v2.9.7: the server login records last-seen itself; only an un-upgraded database still needs this call */
 
   /* Blacklist — instant suspension, same shared doc as admin.js */
   getBlacklist()     { return (CloudSync.getDoc('meta', 'blacklist') || {}).codes || []; },
   isBlacklisted(code){ return this.getBlacklist().includes(code) || CloudSync.isSuspended(code); },
-  blacklist(code)    { const b = this.getBlacklist(); if (!b.includes(code)) { b.push(code); CloudSync.setDoc('meta', 'blacklist', { codes: b }); } },
-  unblacklist(code)  { CloudSync.setDoc('meta', 'blacklist', { codes: this.getBlacklist().filter(c => c !== code) }); },
 
-  /* Device lock — shared doc so the cap is real, not per-admin-device.
-     Uses a transaction (not a plain read-then-write) specifically
-     because this is a "check current count, then decide" operation —
-     two devices logging in within the same second or two could
-     otherwise both read the cache before either write has propagated,
-     and both get let in even at a 1-device cap. A transaction resolves
-     the check against Supabase's actual current server value instead. */
-  getDevices()         { return CloudSync.getDoc('meta', 'devices') || {}; },
-  setDevices(d)        { CloudSync.setDoc('meta', 'devices', d); },
-  getDevicesForCode(code) { return this.getDevices()[code] || []; },
-  /* The device limit is enforced by the SERVER (it knows this student's max devices). */
-  async registerDevice(code, deviceId, maxDevices) {
-    return CloudSync.registerDevice(code, deviceId); /* { ok, timedOut?, code?, reason? } */
-  },
   /* Returns the write's success/failure so callers can confirm the reset
      actually reached Supabase, instead of declaring success the instant
      the (fire-and-forget) write is kicked off. */
-  resetDevices(code) {
-    const devs = this.getDevices(); delete devs[code];
-    return CloudSync.setDoc('meta', 'devices', devs);
-  },
 
   /* Theme — per-device preference, stays local on purpose. */
   getTheme()   { return localStorage.getItem(this.KEY_THEME) || 'dark'; },
@@ -621,7 +579,7 @@ const Preload = {
       const dept = (u.dept || '').toUpperCase();
       if (!dept || dept === 'ALL') return;
       const ov = Store.getCourseOverrides(u.code) || {};
-      let codes = AdminPanel.getLiveCourses().filter(c => _courseForDept(c, dept)).map(c => c.code);
+      let codes = Catalog.getLiveCourses().filter(c => _courseForDept(c, dept)).map(c => c.code);
       codes = [...new Set([...codes, ...(ov.add || [])])].filter(c => !(ov.remove || []).includes(c));
       const have = new Set(await CloudSync.listIds('course_content'));
       const lvl = u.level === 'ALL' ? '' : u.level;
@@ -806,22 +764,7 @@ const Auth = {
       if (new Date(u.expiry) < new Date()) { this._showErr('Your access has expired. Contact admin to renew.'); return; }
       /* Instant suspension */
       if (Store.isBlacklisted(code)) { this._showErr('Your access has been suspended. Contact admin.'); return; }
-      /* Hard device lock — v2.9.7: the SERVER login already checked the seat (a refused device never reaches this line).
-         Only a database that has not been upgraded yet (_legacyServer) still needs the separate register_device call. */
-      const maxDev = u.maxDevices || 1;
-      if (CloudSync._legacyServer) {
-        const devResult = await Store.registerDevice(code, _deviceId(), maxDev);
-        if (!devResult.ok) {
-          if (devResult.timedOut) {
-            this._showErr('Could not verify device access — check your connection and try again.');
-          } else if (devResult.code === 'permission-denied') {
-            this._showErr('Login is temporarily unavailable (server permissions). Please contact admin — this is not a device limit issue.');
-          } else {
-            this._showErr(`This code is already active on ${maxDev} device${maxDev>1?'s':''}. Contact admin to add more device access.`);
-          }
-          return;
-        }
-      }
+      /* Device limit: the SERVER login already checked the seat — a refused device never reaches this line. */
       /* Write student's name to their user record if it was blank */
       if (name && (!u.name || !u.name.trim())) {
         name = name.replace(/[<>"`]/g, '').trim().slice(0, 80);
@@ -832,7 +775,6 @@ const Auth = {
       /* Record today's login so the admin Overview's "Active Today" stat
          actually reflects real logins — nothing was ever writing this
          before, only reading it, so it always showed close to nothing. */
-      Store.recordTodayLogin(code);
       if (CloudSync.trackStudent) CloudSync.trackStudent(code);
       const sess = { ...u, name: name || u.name || code, username: code };
       Store.setSession(sess);
@@ -851,22 +793,7 @@ const Auth = {
     } finally { this._setLoading(false); }
   },
 
-  _openPaywall(fromLogin=false) {
-    this._pendingLogin = fromLogin;
-    const m=document.getElementById('pay-modal'); const c=document.getElementById('btn-pay-continue');
-    if(m) m.classList.add('open'); if(c) c.style.display=fromLogin?'block':'none';
-    document.body.style.overflow='hidden';
-  },
-
-  closePaywall() {
-    document.getElementById('pay-modal')?.classList.remove('open');
-    document.body.style.overflow='';
-    if(this._pendingLogin && App.state.user){ this._pendingLogin=false; this._afterLogin(); }
-  },
-
   continueToApp() {
-    this._pendingLogin=false;
-    document.getElementById('pay-modal')?.classList.remove('open');
     document.body.style.overflow='';
     this._afterLogin();
   },
@@ -920,7 +847,6 @@ const Auth = {
     if(Store.isBlacklisted(u.code)){ Store.clearSession(); return false; }
     Store.setSession(u); /* keep the cached copy fresh too */
     if (CloudSync.trackStudent && u.code!=='ADMIN_PREVIEW') CloudSync.trackStudent(u.code);
-    Store.recordTodayLogin(u.code);
     App.state.user         = { ...u, username: u.code };
     App.state.allowedLevel = u.level||'100L';
     App.state.level        = App.state.allowedLevel==='ALL'?'100L':App.state.allowedLevel;
@@ -969,41 +895,6 @@ const Auth = {
   togglePw() {
     const i=document.getElementById('inp-pass'); const b=document.getElementById('pw-toggle');
     if(!i||!b) return; i.type=i.type==='password'?'text':'password'; b.textContent=i.type==='password'?'👁':'🙈';
-  },
-};
-
-/* ═══════════════════════════════════════════════════════
-   7. ADMIN AUTH — direct login, session survives refresh
-═══════════════════════════════════════════════════════ */
-const AdminAuth = {
-  _role: null,
-
-  /* Called on boot — restore session from sessionStorage */
-  tryRestore() {
-    const s=Store.getAdminSession();
-    if(!s||!s.role) return false;
-    this._role=s.role;
-    return true;
-  },
-
-  getRole() { return this._role; },
-
-  showLogin() {
-    /* Admin portal is now at admin.html */
-    window.location.href = 'admin.html';
-  },
-
-  tryLogin() {
-    /* Retired — the real admin login (with its passphrase second factor)
-       lives at admin.html now. Never grant access from here. */
-    window.location.href = 'admin.html';
-  },
-
-  logout() {
-    this._role=null;
-    Store.clearAdminSession();
-    Router.go('s-admin-login');
-    showToast('Admin session ended.');
   },
 };
 
@@ -1186,7 +1077,7 @@ const Dashboard = {
     const dept=(u&&u.dept)?u.dept.toUpperCase():'ECN';
     const level=App.state.level||'100L';
     /* Get all live courses: Config.courses + any admin-added courses */
-    const liveCourses=AdminPanel.getLiveCourses();
+    const liveCourses=Catalog.getLiveCourses();
     let allowedCodes=dept==='ALL'?liveCourses.map(c=>c.code):liveCourses.filter(c=>_courseForDept(c,dept)).map(c=>c.code);
     /* Apply per-student overrides set by admin (add extra / remove compulsory) */
     const ov=Store.getCourseOverrides(uid);
@@ -1275,7 +1166,7 @@ const ExamCountdown = {
 ═══════════════════════════════════════════════════════ */
 const CourseScreen = {
   async open(code) {
-    const liveCourses=AdminPanel.getLiveCourses();
+    const liveCourses=Catalog.getLiveCourses();
     const crs=liveCourses.find(c=>c.code===code); if(!crs) return;
     App.state.course=code;
     const setEl=(id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v||''; };
@@ -1477,7 +1368,7 @@ const QuizEngine = {
     _show('quiz-start'); _hide('quiz-engine'); _hide('quiz-results');
     const rv=document.getElementById('review-section'); if(rv) rv.style.display='none';
     const $=id=>document.getElementById(id);
-    const crs=AdminPanel.getLiveCourses().find(c=>c.code===code)||{};
+    const crs=Catalog.getLiveCourses().find(c=>c.code===code)||{};
     if($('qs-title')) $('qs-title').textContent=`${crs.code||code} Practice Quiz`;
     if($('qs-pool'))  $('qs-pool').textContent=pool.length;
     if($('qs-desc'))  $('qs-desc').textContent=pool.length>=Config.questionsPerRound?`${Config.questionsPerRound} questions from ${pool.length}. 20-min timer.`:`All ${pool.length} available questions. 20-min timer.`;
@@ -1828,9 +1719,6 @@ const QuizEngine = {
     this.end();
   },
 
-  _markCurrentQuestion(){
-    /* Called during review — not needed in submit-all mode */
-  },
   _extractKeywords(text){
     if(!text) return [];
     /* Clean and extract meaningful words (4+ chars, no common stopwords) */
@@ -1855,40 +1743,6 @@ const QuizEngine = {
     return {score,total:10,hits,misses,keywords};
   },
 
-  evaluateTheoryResponse(){
-    const q=App.state.quiz; const item=q.pool[q.current]; const $=id=>document.getElementById(id);
-    const ta=$('user-theory-textarea'); if(!ta||!ta.value.trim()){ showToast('⚠ Write your answer first.',2000); return; }
-    const studentText=ta.value;
-    ta.disabled=true;
-    const sb=$('submit-btn'); if(sb) sb.style.display='none';
-    /* Keyword scoring */
-    const result=this._scoreTheory(studentText,item);
-    const passed=result.score>=5;
-    q.answers[q.current]={chosen:-1,correct:passed,isTheory:true,score:result.score};
-    if(passed) q.score++;
-    const fb=$('q-feedback'); if(!fb) return;
-    fb.className='q-feedback '+(passed?'correct-fb':'wrong-fb');
-    const hitChips=result.hits.map(k=>`<span class="theory-kw-chip hit">✓ ${k}</span>`).join('');
-    const missChips=result.misses.slice(0,8).map(k=>`<span class="theory-kw-chip miss">✗ ${k}</span>`).join('');
-    fb.innerHTML=`
-      <div class="theory-score-card">
-        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-          <div class="theory-score-num" style="color:${passed?'var(--c-green,#00D68F)':'var(--c-red,#FF4757)'}">${result.score}/10</div>
-          <div>
-            <div style="font-weight:700;font-size:14px">${passed?'✅ Good Answer':'⚠ Needs More Depth'}</div>
-            <div style="font-size:11px;color:var(--text-300)">You covered ${result.hits.length} of ${result.keywords.length} key concepts</div>
-          </div>
-        </div>
-        ${hitChips?`<div style="margin-bottom:8px"><div style="font-size:10px;color:var(--text-300);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;font-weight:700">You covered:</div>${hitChips}</div>`:''}
-        ${missChips?`<div style="margin-bottom:10px"><div style="font-size:10px;color:var(--text-300);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;font-weight:700">You missed:</div>${missChips}</div>`:''}
-        <div style="border-top:1px solid var(--glass-border,rgba(255,255,255,0.08));padding-top:10px;margin-top:4px">
-          <div style="font-size:11px;color:var(--text-300);font-weight:700;margin-bottom:5px">📝 Model Answer:</div>
-          <div style="font-size:13px;color:var(--text-200);line-height:1.65">${item.why||''}</div>
-        </div>
-      </div>`;
-    fb.style.display='block';
-    const nb=$('btn-next'); if(nb){nb.textContent=q.current===q.pool.length-1?'See Results ✓':'Next →';nb.style.display='inline-flex';nb.disabled=false;}
-  },
   toggleFlag(){
     const q=App.state.quiz; if(!q.active||q.submitted) return;
     if(!q.flagged) q.flagged=new Array(q.pool.length).fill(false);
@@ -1968,7 +1822,7 @@ const QuizEngine = {
     if (shareBtn) {
       shareBtn.style.setProperty('display','flex','important');
       shareBtn.onclick = () => {
-        const crs = AdminPanel.getLiveCourses().find(c=>c.code===q.code);
+        const crs = Catalog.getLiveCourses().find(c=>c.code===q.code);
         const name = crs ? crs.name : q.code;
         const msg = encodeURIComponent(`🎯 Just scored ${pct}% on ${q.code} (${name}) on OOU Study Pro!\nGrade: ${g} — ${score}/${total} correct 🔥\nStudy smarter → precious-examprep.netlify.app`);
         window.open(`https://wa.me/?text=${msg}`,'_blank','noopener,noreferrer');
@@ -2028,7 +1882,7 @@ const QuizEngine = {
   async viewPastAttempt(reviewId, code, date, pct) {
     const modal=document.getElementById('past-attempt-modal'); if(!modal) return;
     const listEl=document.getElementById('pa-review-list');
-    const crs=AdminPanel.getLiveCourses().find(c=>c.code===code)||{};
+    const crs=Catalog.getLiveCourses().find(c=>c.code===code)||{};
     const titleEl=document.getElementById('pa-title'); if(titleEl) titleEl.textContent=`${code} — ${crs.name||code}`;
     const subEl=document.getElementById('pa-subtitle'); if(subEl) subEl.textContent=`${_fmtDate(date)} • ${pct}%`;
     if(listEl) listEl.innerHTML='<p style="text-align:center;color:var(--text-300);padding:24px 10px">Loading…</p>';
@@ -2175,30 +2029,11 @@ const SubmissionForm = {
 };
 
 /* ═══════════════════════════════════════════════════════
-   15. ADMIN PANEL
-   — Direct login screen (s-admin-login)
-   — Session persists in sessionStorage
-   — Full course management via IDB (no localStorage quota)
-   — Access code manager (add/edit/delete student codes)
+   15. COURSE CATALOGUE — base courses + the courses the admin adds in admin.html
+   (the old in-app admin panel that used to live here was retired; admin.html is the only admin)
 ═══════════════════════════════════════════════════════ */
-const AdminPanel = {
-  _BADGES:['🏆 Course Contributor','📚 Content Pioneer','⭐ Verified Helper','🔥 Active Scholar','🎖️ Top Student'],
-  /* Extra courses added by admin (stored in localStorage — small data) */
-  _KEY_EXTRA: 'oou_admin_extra_courses_v5',
-
-  /* Extra courses added by admin — was reading/writing a raw, purely
-     local localStorage key that nothing on the admin side ever wrote
-     to (admin.js writes to CloudSync's 'admin_extra_courses' Supabase
-     collection). That meant admin-added courses could never actually
-     reach this student-facing course list, no matter what else was
-     fixed. Routed through CloudSync now, matching admin.js exactly. */
+const Catalog = {
   getExtraCourses(){ return Object.values(CloudSync.getAll('admin_extra_courses')); },
-  setExtraCourses(arr){
-    const prev = CloudSync.getAll('admin_extra_courses');
-    const nextCodes = new Set(arr.map(x => x.code));
-    Object.keys(prev).forEach(code => { if (!nextCodes.has(code)) CloudSync.deleteDoc('admin_extra_courses', code); });
-    return Promise.all(arr.map(x => CloudSync.setDoc('admin_extra_courses', x.code, x)));
-  },
 
   /* Merged course list: Config.courses + admin-added courses */
   getLiveCourses(){
@@ -2207,235 +2042,7 @@ const AdminPanel = {
     extra.forEach(e=>{ if(!base.find(c=>c.code===e.code)) base.push(e); else { const i=base.findIndex(c=>c.code===e.code); if(i>=0) base[i]={...base[i],...e}; } });
     return base;
   },
-
-  load(){
-    const role=AdminAuth.getRole(); if(!role) return;
-    const d=Store.getAdminData();
-    const semSel=document.getElementById('admin-sem-select'); if(semSel) semSel.value=d.semester||'First Semester';
-    const sesInp=document.getElementById('admin-session-inp'); if(sesInp) sesInp.value=d.session||'2025/2026';
-    const examInp=document.getElementById('admin-exam-date'); if(examInp) examInp.value=d.examDate||'';
-    const roleBadge=document.getElementById('admin-role-badge');
-    if(roleBadge){ roleBadge.textContent=role==='full'?'🔑 Full Access':role==='editor'?'✏️ Editor':'👁 Viewer'; roleBadge.className='admin-role-badge '+role; }
-    document.querySelectorAll('.admin-edit-only').forEach(el=>{ el.disabled=role==='viewer'; el.style.opacity=role==='viewer'?'0.4':'1'; });
-    document.querySelectorAll('.admin-full-only').forEach(el=>{ el.disabled=role!=='full'; el.style.opacity=role!=='full'?'0.4':'1'; });
-    this._renderBadgeManager();
-    this._renderCourseList();
-    this._renderUserManager();
-    const countEl=document.getElementById('admin-course-count');
-    if(countEl) countEl.textContent=this.getLiveCourses().length;
-  },
-
-  saveSettings(){
-    if(AdminAuth.getRole()==='viewer'){showToast('⚠ Viewer access only.');return;}
-    const sem=document.getElementById('admin-sem-select')?.value||'First Semester';
-    const sess=document.getElementById('admin-session-inp')?.value||'2025/2026';
-    const exam=document.getElementById('admin-exam-date')?.value||'';
-    const d=Store.getAdminData(); d.semester=sem; d.session=sess; d.examDate=exam;
-    Store.setAdminData(d); ExamCountdown.render(); showToast('✓ Settings saved. Students see countdown instantly.');
-  },
-
-  /* ── Course Content Editor (IDB — no quota issues) ── */
-  async openContentEditor(){
-    if(AdminAuth.getRole()==='viewer'){showToast('⚠ Viewer access only.');return;}
-    const code=(document.getElementById('admin-content-code')?.value||'').trim().toUpperCase();
-    if(!code){showToast('⚠ Enter a course code first.');return;}
-    const existing=await IDB.get(code);
-    const area=document.getElementById('admin-content-json');
-    if(area) area.value=existing&&existing.metadata?JSON.stringify(existing,null,2):'';
-    const panel=document.getElementById('admin-content-panel'); if(panel) panel.style.display='block';
-    const lbl=document.getElementById('admin-content-code-label'); if(lbl) lbl.textContent=`Editing: ${code}`;
-  },
-
-  async saveAdminContent(){
-    if(AdminAuth.getRole()==='viewer'){showToast('⚠ Viewer access only.');return;}
-    const code=(document.getElementById('admin-content-code')?.value||'').trim().toUpperCase();
-    const json=(document.getElementById('admin-content-json')?.value||'').trim();
-    if(!code||!json){showToast('⚠ Enter course code and paste JSON content.');return;}
-    try {
-      const parsed=JSON.parse(json);
-      if(!parsed.metadata||!parsed.qbank) throw new Error('Missing metadata or qbank fields');
-      const btn=document.getElementById('admin-save-content-btn'); if(btn){btn.disabled=true;btn.textContent='💾 Saving…';}
-      const ok=await DataLoader.saveToIDB(code,parsed);
-      if(btn){btn.disabled=false;btn.textContent='💾 Save — Goes Live Instantly';}
-      if(ok){
-        Dashboard.renderGrid();
-        /* Auto-close editor after successful save */
-        const panel=document.getElementById('admin-content-panel');
-        if(panel) panel.style.display='none';
-        const codeInp=document.getElementById('admin-content-code');
-        if(codeInp) codeInp.value='';
-        showToast(`✓ ${code} saved. Live for students instantly.`,4000);
-      } else { showToast('⚠ Save failed — check browser support for IndexedDB.',5000); }
-    } catch(e){ showToast(`⚠ Invalid JSON: ${e.message}`,5000); }
-  },
-
-  async clearAdminContent(){
-    if(AdminAuth.getRole()!=='full'){showToast('⚠ Full access required.');return;}
-    const code=(document.getElementById('admin-content-code')?.value||'').trim().toUpperCase();
-    if(!code){showToast('⚠ Enter course code to clear.');return;}
-    await IDB.del(code); DataLoader.invalidate(code);
-    showToast(`✓ ${code} content cleared. Shows "coming soon" to students.`,3500);
-  },
-
-  /* ── Add new course to live catalogue ── */
-  addCourse(){
-    if(AdminAuth.getRole()==='viewer'){showToast('⚠ Viewer access only.');return;}
-    const code=(document.getElementById('new-course-code')?.value||'').trim().toUpperCase();
-    const name=(document.getElementById('new-course-name')?.value||'').trim();
-    const depts=(document.getElementById('new-course-depts')?.value||'').trim().toUpperCase().split(',').map(d=>d.trim()).filter(Boolean);
-    if(!code||!name||!depts.length){showToast('⚠ Fill in code, name, and at least one department.');return;}
-    if(this.getLiveCourses().find(c=>c.code===code)){showToast(`⚠ ${code} already exists. Edit via content editor instead.`);return;}
-    const extra=this.getExtraCourses();
-    extra.push({code,name,icon:'📚',color:'#3B6ED4',bg:'rgba(59,110,212,0.12)',dept:depts,weeks:12});
-    /* Also add to deptCourses dynamically */
-    depts.forEach(d=>{ if(Config.deptCourses[d]&&!Config.deptCourses[d].includes(code)) Config.deptCourses[d].push(code); });
-    this.setExtraCourses(extra);
-    ['new-course-code','new-course-name','new-course-depts'].forEach(id=>{ const e=document.getElementById(id); if(e) e.value=''; });
-    this._renderCourseList();
-    Dashboard.renderGrid();
-    const countEl=document.getElementById('admin-course-count'); if(countEl) countEl.textContent=this.getLiveCourses().length;
-    showToast(`✓ ${code} added to catalogue. Students see it on next dashboard load.`,4000);
-  },
-
-  /* ── User (Access Code) Manager ── */
-  _renderUserManager(){
-    const el=document.getElementById('admin-user-list'); if(!el) return;
-    const users=Store.getUsers();
-    el.innerHTML=users.map((u,i)=>{
-      const suspended=Store.isBlacklisted(u.code);
-      const devCount=Store.getDevicesForCode(u.code).length;
-      const maxDev=u.maxDevices||1;
-      return `<div class="admin-user-row" style="${suspended?'opacity:0.5':''}">
-        <span class="admin-u-code" style="color:${suspended?'var(--red)':'var(--gold-400)'}">${u.code}${suspended?' 🚫':''}</span>
-        <span class="admin-u-name">${_safe(u.name)}</span>
-        <span class="admin-u-dept">${_safe(u.dept)}|${_safe(u.level)}</span>
-        <span class="admin-u-exp" style="color:${new Date(u.expiry)<new Date()?'var(--red)':'var(--text-300)'};font-size:10px">${u.expiry}</span>
-        <span style="font-size:10px;color:var(--text-300)">${devCount}/${maxDev}📱</span>
-        <button class="cgpa-del-btn" onclick="AdminPanel.toggleSuspend('${u.code}')" type="button" title="${suspended?'Unsuspend':'Suspend'}" style="background:${suspended?'rgba(0,214,143,0.1)':'rgba(255,165,2,0.1)'};color:${suspended?'var(--green)':'var(--orange)'}">${suspended?'✓':'⏸'}</button>
-        <button class="cgpa-del-btn" onclick="AdminPanel.resetDevices('${u.code}')" type="button" title="Reset devices" style="background:rgba(59,110,212,0.1);color:#7BA3F5">📱</button>
-        <button class="cgpa-del-btn admin-full-only" onclick="AdminPanel.deleteUser(${i})" type="button" ${AdminAuth.getRole()!=='full'?'disabled':''}>✕</button>
-      </div>`;
-    }).join('')||'<p style="color:var(--text-300);font-size:12px">No access codes yet.</p>';
-  },
-
-  addUser(){
-    if(AdminAuth.getRole()==='viewer'){showToast('⚠ Viewer access only.');return;}
-    const code=(document.getElementById('new-user-code')?.value||'').trim();
-    const name=(document.getElementById('new-user-name')?.value||'').trim();
-    const dept=(document.getElementById('new-user-dept')?.value||'ECN').trim().toUpperCase();
-    const level=(document.getElementById('new-user-level')?.value||'100L').trim().toUpperCase();
-    const expiry=(document.getElementById('new-user-expiry')?.value||'');
-    if(!code||!name||!expiry){showToast('⚠ Fill in code, name, and expiry date.');return;}
-    const users=Store.getUsers();
-    if(users.find(u=>u.code===code)){showToast(`⚠ Code "${code}" already exists.`);return;}
-    const maxDevices=parseInt(document.getElementById('new-user-max-devices')?.value||'1')||1;
-    users.push({code,name,dept,level,expiry,plan:'Premium',maxDevices});
-    Store.setUsers(users);
-    ['new-user-code','new-user-name','new-user-expiry'].forEach(id=>{ const e=document.getElementById(id); if(e) e.value=''; });
-    this._renderUserManager();
-    showToast(`✓ Access code "${code}" added for ${name}.`,3500);
-  },
-
-  toggleSuspend(code){
-    if(AdminAuth.getRole()==='viewer'){showToast('⚠ Viewer access only.');return;}
-    if(Store.isBlacklisted(code)){ Store.unblacklist(code); showToast(`✓ ${code} reinstated. Student can log in immediately.`); }
-    else { Store.blacklist(code); showToast(`✓ ${code} suspended. Student kicked out immediately.`,3500); }
-    this._renderUserManager();
-  },
-
-  async resetDevices(code){
-    if(AdminAuth.getRole()==='viewer'){showToast('⚠ Viewer access only.');return;}
-    const ok = await Store.resetDevices(code);
-    if(!ok){ showToast(`⚠ Could not confirm the reset for ${code} reached the cloud — check your connection and try again.`,5000); return; }
-    showToast(`✓ Devices reset for ${code}. They can log in fresh on a new device.`,3500);
-    this._renderUserManager();
-  },
-
-  deleteUser(i){
-    if(AdminAuth.getRole()!=='full'){showToast('⚠ Full access required.');return;}
-    const users=Store.getUsers(); const u=users[i];
-    if(!u) return;
-    users.splice(i,1); Store.setUsers(users); this._renderUserManager();
-    showToast(`✓ Code "${u.code}" removed.`);
-  },
-
-  /* ── Badge Manager ── */
-  _renderBadgeManager(){
-    const el=document.getElementById('admin-badge-panel'); if(!el) return;
-    const role=AdminAuth.getRole();
-    el.innerHTML=`<div class="admin-section-title">🏅 Assign Student Badges</div>
-      <div class="admin-form-row">
-        <input id="badge-uid-inp" class="admin-inp" placeholder="Student Access Code" type="text">
-        <select id="badge-sel" class="admin-sel">${this._BADGES.map(b=>`<option value="${b}">${b}</option>`).join('')}</select>
-        <button class="admin-btn-gold admin-edit-only" type="button" onclick="AdminPanel.assignBadge()" ${role==='viewer'?'disabled':''}>Assign</button>
-        <button class="admin-btn-red admin-edit-only" type="button" onclick="AdminPanel.removeBadgeFromStudent()" ${role==='viewer'?'disabled':''}>Remove</button>
-      </div>
-      <div id="badge-result" style="font-size:12px;color:var(--text-300);margin-top:6px"></div>`;
-  },
-
-  assignBadge(){
-    if(AdminAuth.getRole()==='viewer'){showToast('⚠ Viewer access only.');return;}
-    const uid=(document.getElementById('badge-uid-inp')?.value||'').trim(); const badge=document.getElementById('badge-sel')?.value;
-    if(!uid||!badge){showToast('⚠ Enter a student code and select a badge.');return;}
-    Store.setBadge(uid,badge);
-    const out=document.getElementById('badge-result'); if(out) out.textContent=`✓ Badge "${badge}" assigned to ${uid}`;
-    showToast('✓ Badge assigned!');
-  },
-
-  removeBadgeFromStudent(){
-    if(AdminAuth.getRole()==='viewer'){showToast('⚠ Viewer access only.');return;}
-    const uid=(document.getElementById('badge-uid-inp')?.value||'').trim(); const badge=document.getElementById('badge-sel')?.value;
-    if(!uid||!badge){showToast('⚠ Enter code and select badge to remove.');return;}
-    Store.removeBadge(uid,badge);
-    const out=document.getElementById('badge-result'); if(out) out.textContent=`✓ Badge "${badge}" removed from ${uid}`;
-    showToast('✓ Badge removed.');
-  },
-
-  /* ── Course list ── */
-  _renderCourseList(){
-    const el=document.getElementById('admin-course-list'); if(!el) return;
-    const courses=this.getLiveCourses().slice().sort((a,b)=>a.code.localeCompare(b.code));
-    el.innerHTML=courses.map((c,i)=>{
-      const deptStr=Array.isArray(c.dept)?c.dept.join(','):c.dept||'';
-      return `<div class="admin-course-row" id="acr-${c.code}">
-        <span class="admin-c-icon">${c.icon||'📚'}</span>
-        <span class="admin-c-code" style="min-width:70px">${c.code}</span>
-        <input class="admin-c-name-inp admin-inp admin-edit-only" value="${c.name||''}" placeholder="Course name"
-          onchange="AdminPanel.updateCourseField('${c.code}','name',this.value)" style="flex:1;padding:5px 8px;font-size:12px">
-        <input class="admin-c-dept-inp admin-inp admin-edit-only" value="${deptStr}" placeholder="Depts e.g. ECN,ACC"
-          onchange="AdminPanel.updateCourseField('${c.code}','dept',this.value)" style="width:140px;padding:5px 8px;font-size:11px;text-transform:uppercase">
-        <select class="admin-sel admin-edit-only" onchange="AdminPanel.updateCourseField('${c.code}','level',this.value)" style="padding:5px 6px;font-size:11px;width:80px">
-          ${['100L','200L','300L','400L','500L'].map(l=>`<option ${_codeLevel(c.code)===l?'selected':''}>${l}</option>`).join('')}
-        </select>
-      </div>`;
-    }).join('');
-  },
-
-  updateCourseField(code,field,val){
-    if(AdminAuth.getRole()==='viewer'){showToast('⚠ Viewer access only.');return;}
-    const extra=this.getExtraCourses();
-    const baseIdx=Config.courses.findIndex(c=>c.code===code);
-    const extraIdx=extra.findIndex(c=>c.code===code);
-    const processed=field==='dept'?val.toUpperCase().split(',').map(d=>d.trim()).filter(Boolean):val;
-    if(extraIdx>=0){ extra[extraIdx][field]=processed; this.setExtraCourses(extra); }
-    else if(baseIdx>=0){ Config.courses[baseIdx][field]=processed; }
-    /* Also update deptCourses mapping if dept changed */
-    if(field==='dept'&&Array.isArray(processed)){
-      processed.forEach(d=>{ if(Config.deptCourses[d]&&!Config.deptCourses[d].includes(code)) Config.deptCourses[d].push(code); });
-    }
-    Dashboard.renderGrid();
-    showToast(`✓ ${code} updated.`,2000);
-  },
-
-  async clearAllCache(){
-    if(AdminAuth.getRole()!=='full'){showToast('⚠ Full access required.');return;}
-    await IDB.clearAll();
-    Object.keys(DataLoader._mem).forEach(k=>delete DataLoader._mem[k]);
-    showToast('✓ All course content cleared from IndexedDB. Students get fresh content on next card tap.',4000);
-  },
 };
-
-
 
 /* ═══════════════════════════════════════════════════════
    HAMBURGER SIDE MENU
@@ -2495,7 +2102,7 @@ const Progress = {
   render(){
     const u=App.state.user; const uid=u?(u.code||u.username||'anon'):'anon';
     const dept=(u&&u.dept)?u.dept.toUpperCase():'ECN'; const level=App.state.level||'100L';
-    const liveCourses=AdminPanel.getLiveCourses();
+    const liveCourses=Catalog.getLiveCourses();
     const allowedCodes=dept==='ALL'?liveCourses.map(c=>c.code):liveCourses.filter(c=>_courseForDept(c,dept)).map(c=>c.code);
     const seen=new Set();
     const courses=liveCourses.filter(c=>{if(!allowedCodes.includes(c.code))return false;if(_codeLevel(c.code)!==level)return false;if(seen.has(c.code))return false;seen.add(c.code);return true;});
@@ -2552,12 +2159,10 @@ const Profile = {
 
 /* ═══════════════════════════════════════════════════════
    18.5 UPGRADE TO PLUS — AI Study Assistant paid tier
-   Manual payment, exactly like the existing account-subscription
-   pay-modal: bank transfer → WhatsApp with proof → admin manually
+   Manual payment: bank transfer → WhatsApp with proof → admin manually
    flips the student to Plus from the Student Details panel (see
-   admin.js AdminApp.upgradeToPlus). No gateway, no webhook, by
-   deliberate choice — same reasoning as the rest of this app's
-   payment flow.
+   admin.js AdminApp.upgradeToPlus). Access codes themselves are sold
+   through Paystack (features/self-serve.js).
 ═══════════════════════════════════════════════════════ */
 const UpgradePlus = {
   open() {
@@ -2610,7 +2215,6 @@ const App = {
     Router.onEnter('s-prog',()=>Progress.render());
     Router.onEnter('s-prof',()=>Profile.render());
     Router.onEnter('s-cgpa',()=>{});
-    Router.onEnter('s-admin',()=>AdminPanel.load());
 
     const on=(id,ev,fn)=>document.getElementById(id)?.addEventListener(ev,fn);
 
@@ -2619,16 +2223,9 @@ const App = {
     on('inp-user','keydown',e=>{if(e.key==='Enter')Auth.handleLogin();});
     on('inp-pass','keydown',e=>{if(e.key==='Enter')Auth.handleLogin();});
     on('pw-toggle','click',()=>Auth.togglePw());
-    on('btn-get-access','click',()=>Auth._openPaywall(false));
 
-    /* Admin login screen */
-
-    /* Payment modal */
-    on('pay-close','click',()=>Auth.closePaywall());
-    on('btn-copy-acct','click',()=>Auth.copyAcct());
+    /* Upgrade modal */
     on('btn-copy-upgrade-acct','click',()=>Auth.copyAcct('btn-copy-upgrade-acct'));
-    on('btn-pay-continue','click',()=>Auth.continueToApp());
-    document.getElementById('pay-modal')?.addEventListener('click',e=>{if(e.target===document.getElementById('pay-modal'))Auth.closePaywall();});
     document.getElementById('timeout-overlay')?.addEventListener('click',e=>{if(e.target===document.getElementById('timeout-overlay'))QuizEngine.closeTimeout();});
 
     /* Nav */
@@ -2698,24 +2295,7 @@ const App = {
     on('submission-send-btn','click',()=>SubmissionForm.send());
     document.getElementById('sub-pdf')?.addEventListener('change',function(){ SubmissionForm.onPdfSelect(this); });
     document.getElementById('submission-modal')?.addEventListener('click',e=>{if(e.target===document.getElementById('submission-modal'))SubmissionForm.close();});
-
-    /* Admin panel controls */
-    on('admin-save-btn','click',()=>AdminPanel.saveSettings());
     on('btn-submit-quiz','click',()=>QuizEngine.confirmSubmit());
-    on('admin-cache-clear','click',()=>AdminPanel.clearAllCache());
-    on('admin-back-btn','click',()=>AdminAuth.logout());
-    on('admin-add-course-btn','click',()=>AdminPanel.addCourse());
-    on('admin-add-user-btn','click',()=>AdminPanel.addUser());
-    on('admin-load-content-btn','click',()=>AdminPanel.openContentEditor());
-    on('admin-save-content-btn','click',()=>AdminPanel.saveAdminContent());
-    /* Live JSON validation */
-    document.getElementById('admin-content-json')?.addEventListener('input',function(){
-      const hint=document.getElementById('json-error-hint'); if(!hint) return;
-      if(!this.value.trim()){hint.style.display='none';return;}
-      try{JSON.parse(this.value);hint.style.display='none';}
-      catch(e){hint.textContent='⚠ JSON Error: '+e.message;hint.style.display='block';}
-    });
-    on('admin-clear-content-btn','click',()=>AdminPanel.clearAdminContent());
 
     /* Level switcher */
     document.querySelectorAll('#dash-levels .lvl-btn').forEach(btn=>{
@@ -2816,7 +2396,6 @@ const App = {
     /* Escape closes modals */
     document.addEventListener('keydown',e=>{
       if(e.key!=='Escape') return;
-      if(document.getElementById('pay-modal')?.classList.contains('open')) Auth.closePaywall();
       if(document.getElementById('timeout-overlay')?.classList.contains('open')) QuizEngine.closeTimeout();
       if(document.getElementById('calc-panel')?.classList.contains('open')) Calculator.close();
       if(document.getElementById('pdf-modal')?.classList.contains('open')) PDFSummarizer.close();
@@ -2889,11 +2468,6 @@ const App = {
         if (st.retired) { showToast('This access code has been retired. Contact admin if this is a mistake.', 7000); Auth.logout(); }
         else if (st.deviceBlocked) { const m = st.deviceBlocked.max || 1; showToast(`This code is already active on ${m} device${m>1?'s':''}. Contact admin to add more device access.`, 7000); Auth.logout(); }
       };
-
-      /* Legacy in-app admin panel retired — admin.html is the only real
-         entry point now (its own two-factor login). Clear any stale
-         session from before that change so it can never auto-open here. */
-      Store.clearAdminSession();
 
       /* Then student session */
       await restReady; /* auto-login goes straight to the dashboard, so this DOES need everything ready */

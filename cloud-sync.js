@@ -21,7 +21,6 @@ const CloudSync = {
   _busN: 0, _busPending: null, _dropped: false, _stampsOK: null, _stampSince: '', _stampChan: null, _listenNames: [], _myCode: '', _rateLimited: false,
   _pendingWatch: {},         /* table -> in-flight watch() promise (shared) */
   _extraCbs: {},             /* table -> extra callbacks */
-  _queryListeners: {},
   _sent: {},                 /* "table/id" -> JSON text of the last copy we SAVED (see setDoc) */
   _failed: new Set(),
   _srvName: {},              /* code -> the name the SERVER holds (see _claimName) */
@@ -36,8 +35,6 @@ const CloudSync = {
     'student_pdf_usage','student_pdf_history','student_ai_sessions',
     'submissions','course_lookups'],
   _PRIME: ['meta','students','departments','faculties','admin_extra_courses','course_overrides'], /* small tables: remember what the server already has */
-  /* tables that expose a real column for live filtering with watchQuery(): { table: { field: column } } (none at the moment) */
-  _QUERY_COLS: {},
 
   backendName() { return 'supabase'; },
   isConfigured() { const c = window.SupabaseConfig || {}; return !!(c.url && c.anonKey && window.supabase && window.supabase.createClient); },
@@ -186,25 +183,6 @@ const CloudSync = {
     this._fireExtraListeners(name, data);
   },
 
-  /* ── Connection-quality tracking + error hooks (used by the "slow connection" banner) ── */
-  _errorHandlers: [], _qualityHandlers: [], _quality: 'good', _recentTimeouts: 0, _recentSuccesses: 0,
-  onError(fn) { this._errorHandlers.push(fn); },
-  onQualityChange(fn) { this._qualityHandlers.push(fn); },
-  getQuality() { return this._quality; },
-  _reportError(op, target, error, timedOut) {
-    this._errorHandlers.forEach(fn => { try { fn({ op, target, error, timedOut }); } catch (e) { console.error(e); } });
-    this._trackQuality(timedOut ? 'timeout' : 'error');
-  },
-  _reportSuccess() { this._trackQuality('success'); },
-  _trackQuality(kind) {
-    if (kind === 'success') { this._recentSuccesses++; this._recentTimeouts = Math.max(0, this._recentTimeouts - 1); }
-    else if (kind === 'timeout') { this._recentTimeouts++; }
-    const next = this._recentTimeouts >= 2 ? 'offline' : this._recentTimeouts === 1 ? 'slow' : 'good';
-    if (next !== this._quality) {
-      this._quality = next;
-      this._qualityHandlers.forEach(fn => { try { fn(next); } catch (e) { console.error(e); } });
-    }
-  },
   /* Nothing may hang forever on a bad connection — every call is wrapped in this. */
   _withTimeout(promise, ms, onTimeout) {
     return new Promise((resolve, reject) => {
@@ -224,7 +202,6 @@ const CloudSync = {
      Staff: real email + password, checked by Supabase, and the account must
      be listed in the `admins` table. */
   isAdminSession() { return this._isAdmin; },
-  adminInfo() { return this._adminInfo; },
   async signInStudent() {
     if (this._dead) return false;
     try {
@@ -527,12 +504,7 @@ const CloudSync = {
       let dev = ''; try { dev = (!this._isAdmin && typeof _deviceId === 'function') ? String(_deviceId() || '') : ''; } catch (e) {}
       let label = ''; try { label = (dev && typeof _deviceLabel === 'function') ? String(_deviceLabel() || '') : ''; } catch (e) {}
       const args = { p_code: code }; if (dev) { args.p_device = dev; if (label) args.p_label = label; }
-      let { data: raw, error } = await this._withTimeout(this._sb.rpc('student_login', args), 12000);
-      if (error && dev && this._isMissingFn(error)) {
-        /* the database has not been upgraded yet (36a not run): ask the old way; the app then falls back to register_device */
-        this._legacyServer = true;
-        ({ data: raw, error } = await this._withTimeout(this._sb.rpc('student_login', { p_code: code }), 12000));
-      }
+      const { data: raw, error } = await this._withTimeout(this._sb.rpc('student_login', args), 12000);
       if (error) { console.warn('[Supabase] lookup failed:', error.message); this._lookupFailed = true; return null; }
       this._studentSeen = this._studentSeen || {}; this._studentSeen[code] = 1;
       this._rateLimited = false;
@@ -563,7 +535,6 @@ const CloudSync = {
       this._snapSoon('course_overrides'); this._fireExtraListeners('course_overrides', net);
     }).catch(() => { this._seatFresh[code] = false; });
   },
-  _isMissingFn(e) { const m = String((e && e.message) || ''); return !!e && (e.code === 'PGRST202' || e.code === '42883' || /could not find the function|does not exist/i.test(m)); },
   /* A retired code / a refused device found while the student is ALREADY inside the app (the app hooks onSelfStatus and signs them out). */
   _notifySelfStatus(code) {
     if (!this._myCode || this._myCode !== code) return;
@@ -585,32 +556,6 @@ const CloudSync = {
   },
 
   /* ── Live filtered query (kept as a generic helper; no screen uses it right now) ── */
-  watchQuery(name, key, field, value, limit, onUpdate) {
-    const lk = `${name}:${key}`;
-    if (this._queryListeners[lk]) this._queryListeners[lk]();
-    const col = (this._QUERY_COLS[name] || {})[field];
-    if (!col || this._dead) { if (!this._dead) console.error('[CloudSync] watchQuery: unsupported field', name, field); return () => {}; }
-    const rows = new Map(); let alive = true;
-    const emit = () => onUpdate([...rows.values()].sort((a, b) => (a.ts || 0) - (b.ts || 0)).slice(-limit));
-    const chan = this._sb.channel(`q_${lk}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: name, filter: `${col}=eq.${value}` }, p => {
-        if (!alive) return;
-        if (p.eventType === 'DELETE') rows.delete(p.old.id); else rows.set(p.new.id, { id: p.new.id, ...p.new.data });
-        emit();
-      }).subscribe();
-    this._sb.from(name).select('id,data').eq(col, value).order('ts', { ascending: false }).limit(limit)
-      .then(({ data, error }) => {
-        if (error) { console.error(`[CloudSync] watchQuery ${lk}:`, error.message); return; }
-        (data || []).forEach(r => { if (!rows.has(r.id)) rows.set(r.id, { id: r.id, ...r.data }); });
-        emit();
-      });
-    const unsub = () => { alive = false; this._sb.removeChannel(chan); };
-    this._queryListeners[lk] = unsub; return unsub;
-  },
-  stopQuery(name, key) {
-    const lk = `${name}:${key}`;
-    if (this._queryListeners[lk]) { this._queryListeners[lk](); delete this._queryListeners[lk]; }
-  },
 
   /* ── WRITING ──
      The screen is updated at once (so it feels instant), then saved.
@@ -643,7 +588,7 @@ const CloudSync = {
     try {
       const err = await this._withTimeout(this._write(name, id, data, prev !== undefined), 15000, () => ({ message: 'Timed out', timeout: true }));
       if (err) throw err;
-      this._failed.delete(key); this._sent[key] = snap; this._reportSuccess(); this.lastError = null;
+      this._failed.delete(key); this._sent[key] = snap; this.lastError = null;
       if (this._DOC_TABLES.includes(name)) this._kvPut('docs', key, { at: Date.now(), data });
       if (this._outbox[key]) { delete this._outbox[key]; this._outboxSave(); }
       return true;
@@ -656,14 +601,9 @@ const CloudSync = {
         return true;
       }
       console.error(`[CloudSync] setDoc("${key}") failed:`, e);
-      this._reportError('save', key, e, timedOut);
       this.lastError = { code: e?.code || (timedOut ? 'timeout' : null), message: e?.message || String(e) };
       return false;
     }
-  },
-  async updateDoc(name, id, partial) {
-    const cur = (await this.getDocAsync(name, id)) || {};
-    return this.setDoc(name, id, { ...cur, ...partial });
   },
   async _claimName(code, data) {
     const wanted = String((data && data.name) || '').replace(/[<>"`]/g, '').trim().slice(0, 80);
@@ -693,41 +633,13 @@ const CloudSync = {
     try {
       const { error } = await this._withTimeout(this._sb.from(name).delete().eq('id', id), 15000);
       if (error) throw error;
-      this._reportSuccess(); return true;
+      return true;
     } catch (e) {
       console.error(`[CloudSync] deleteDoc("${name}/${id}") failed:`, e);
-      this._reportError('delete', `${name}/${id}`, e, e?.message?.includes('Timed out')); return false;
+      return false;
     }
   },
   /* Safe "read → decide → write" with a version number (retries if two devices collide). */
-  async runTransaction(name, id, updateFn) {
-    if (this._dead) return { ok: false, timedOut: true };
-    try {
-      for (let i = 0; i < 6; i++) {
-        const { data: row, error } = await this._withTimeout(this._sb.from(name).select('data,version').eq('id', id).maybeSingle(), 12000);
-        if (error) return { ok: false, error, code: error.code };
-        const r = updateFn(row ? row.data : undefined);
-        if (!r || !r.ok) return r;
-        let err = null, done = false;
-        if (!row) { const x = await this._sb.from(name).insert({ id, data: r.data }); err = x.error; done = !x.error; if (err && err.code === '23505') continue; }
-        else { const x = await this._sb.from(name).update({ data: r.data }).eq('id', id).eq('version', row.version).select('id'); err = x.error; done = !!(x.data && x.data.length); }
-        if (err) return { ok: false, error: err, code: err.code === '42501' ? 'permission-denied' : err.code };
-        if (done) { (this._cache[name] = this._cache[name] || {})[id] = r.data; delete this._sent[`${name}/${id}`]; this._reportSuccess(); return r; }
-      }
-      return { ok: false, timedOut: true };
-    } catch (e) { return { ok: false, timedOut: true, error: e }; }
-  },
-
-  /* Device limit + "active today" — server functions, so students never see other students' data */
-  async registerDevice(code, deviceId) {
-    if (this._dead) return { ok: false, timedOut: true };
-    try {
-      const { data, error } = await this._withTimeout(this._sb.rpc('register_device', { p_code: code, p_device: deviceId }), 12000);
-      if (error) return { ok: false, error, code: error.code === '42501' ? 'permission-denied' : error.code };
-      return data && data.ok ? { ok: true } : { ok: false, reason: data && data.reason };
-    } catch (e) { return { ok: false, timedOut: true, error: e }; }
-  },
-  recordLogin(code) { if (!this._dead) this._sb.rpc('record_login', { p_code: code }).then(() => {}, () => {}); },
 
   /* ── v2.9.7 ADMIN FUNCTIONS (server checks the caller: full admin to change, any admin to read) ── */
   async _adminRpc(fn, args) {
@@ -769,11 +681,10 @@ const CloudSync = {
      Returns { ok:true, version } | { ok:false, reason:'conflict'|'error', version?, error? } */
   async saveCourse(code, content, textbook, qbank, expectVersion) {
     const r = await this._adminRpc('save_course', { p_code: code, p_content: content, p_textbook: textbook, p_qbank: qbank, p_expect_version: expectVersion === undefined ? null : expectVersion });
-    if (!r.ok) { this._reportError('save', 'course_content/' + code, r.error, false); return { ok: false, reason: 'error', error: r.error }; }
+    if (!r.ok) { return { ok: false, reason: 'error', error: r.error }; }
     if (r.data && r.data.ok) {
       const put = (n, d) => { (this._cache[n] = this._cache[n] || {})[code] = d; delete this._sent[`${n}/${code}`]; if (this._DOC_TABLES.includes(n)) this._kvPut('docs', `${n}/${code}`, { at: Date.now(), data: d }); };
       put('course_content', content); put('course_textbook', textbook); put('course_qbank', qbank);
-      this._reportSuccess();
       return { ok: true, version: r.data.version };
     }
     return { ok: false, reason: (r.data && r.data.reason) || 'error', version: r.data && r.data.version };
@@ -793,11 +704,10 @@ const CloudSync = {
       const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
       const { error } = await this._withTimeout(this._sb.storage.from(bucket).upload(path, file, { contentType: file.type || undefined, upsert: false }), 60000);
       if (error) throw error;
-      this._reportSuccess();
       return this._sb.storage.from(bucket).getPublicUrl(path).data.publicUrl;
     } catch (e) {
       console.error(`[CloudSync] uploadFile("${folder}") failed:`, e);
-      this._reportError('upload', folder, e, String(e?.message || e).includes('Timed out')); return null;
+      return null;
     }
   },
 };
