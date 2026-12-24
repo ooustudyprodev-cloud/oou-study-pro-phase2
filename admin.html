@@ -618,6 +618,7 @@ body.a-dark{--a-surf:#1A1F28;
   body.a-dark .a-logo-seal,body.a-dark .a-avatar{color:oklch(from var(--a-navy) clamp(0.20, calc(0.20 + (0.60 - l) * 100), 0.98) 0 0)}
 }
 </style>
+<link rel="stylesheet" href="features/admin-command.css">
 </head>
 <body>
 
@@ -705,6 +706,10 @@ body.a-dark{--a-surf:#1A1F28;
       <span class="a-nav-icon">📱</span>Device requests
       <span class="a-nav-badge" id="nav-device-count" style="display:none">0</span>
     </button>
+    <button class="a-nav-item" data-tab="chats">
+      <span class="a-nav-icon">💬</span>Group chats
+      <span class="a-nav-badge" id="nav-chat-count" style="display:none">0</span>
+    </button>
     <button class="a-nav-item" data-tab="archive">
       <span class="a-nav-icon">🗄️</span>Archive
     </button>
@@ -712,7 +717,7 @@ body.a-dark{--a-surf:#1A1F28;
       <span class="a-nav-icon">⚙️</span>Settings
     </button>
     <div class="a-sidebar-footer">
-      OOU Study Pro v2.13.0<br>
+      OOU Study Pro v2.14.0<br>
       <span id="a-sidebar-role">—</span>
     </div>
   </nav>
@@ -874,6 +879,15 @@ body.a-dark{--a-surf:#1A1F28;
         <button class="a-btn a-btn-outline" onclick="DeviceRequestsAdmin.render()">↻ Refresh</button>
       </div>
       <div id="dr-body"></div>
+    </div>
+
+    <!-- ══════════ TAB: GROUP CHATS ══════════ -->
+    <div class="a-tab" id="tab-chats">
+      <div class="a-section-hdr">
+        <div><div class="a-page-title">💬 Group chats</div><div class="a-page-sub">Faculty rooms and class rooms (department + level) · reports, moderation, class reps</div></div>
+        <button class="a-btn a-btn-outline" onclick="ChatAdmin.render()">↻ Refresh</button>
+      </div>
+      <div id="ca-body"></div>
     </div>
 
     <!-- ══════════ TAB: LIFECYCLE ══════════ -->
@@ -1112,8 +1126,8 @@ body.a-dark{--a-surf:#1A1F28;
         <div class="a-form-row">
           <div class="a-form-group">
             <label class="a-form-label">Academic Session</label>
-            <input id="s-session" class="a-inp" type="text" readonly title="Changes by itself the day after the session ends">
-            <div style="font-size:11px;color:var(--a-text-3);margin-top:4px">Automatic — moves to the next session the day after “Session ends” (Settings → Self-serve purchases).</div>
+            <input id="s-session" class="a-inp" type="text" readonly title="Changes by itself on 1 October, when the new session starts">
+            <div style="font-size:11px;color:var(--a-text-3);margin-top:4px">Automatic — moves to the next session on 1 October each year (First semester Oct–Feb, Second Apr–Jun). It never changes in June or July.</div>
           </div>
           <div class="a-form-group">
             <label class="a-form-label">Current Semester</label>
@@ -1333,6 +1347,8 @@ body.a-dark{--a-surf:#1A1F28;
 <script src="admin.js"></script>
 <script src="features/admin-selfserve.js"></script>
 <script src="features/admin-device-requests.js"></script>
+<script src="features/admin-chat.js"></script>
+<script src="features/admin-command.js"></script>
 <script src="features/admin-editor.js"></script>
 <script src="vendor/cm6-json.min.js?v=2.9.1" defer></script>
 </body>

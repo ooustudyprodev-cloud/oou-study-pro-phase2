@@ -1,0 +1,119 @@
+/* ════════════════════════════════════════════════════════════════════════
+   OOU Study Pro — v2.14.0 looks. Loaded after the main stylesheet so it wins.
+   Three student looks, picked in the menu (Reading Mode). Default: Midnight Glass.
+     body.theme-dark  → S1 Midnight Glass  (navy and gold, medium frosted glass)
+     body.theme-night → S2 Warm Smoke      (smoky brown, amber accent)
+     body.theme-warm  → S3 Daylight Frost  (soft greige light mode, toned down so it
+                                            is easy on the eyes; no pure white)
+   The theme keys stay the same as before, so saved choices carry over.
+   ════════════════════════════════════════════════════════════════════════ */
+
+body.theme-dark {
+  --navy-900:#060E1C; --navy-800:#0B1730; --navy-700:#102142;
+  --glass-bg:rgba(255,255,255,.07); --glass-border:rgba(255,255,255,.13); --card-bg:rgba(255,255,255,.07);
+  --gold-500:#FFCC00; --gold-400:#FFD740;
+  --hdr-bg:rgba(8,16,34,.55); --hdr-border:rgba(255,255,255,.08);
+  --glass-blur:22px; --nav-bg:rgba(10,20,42,.62);
+  --glow-a:rgba(43,82,160,.55); --glow-b:rgba(255,204,0,.12); --glow-c:rgba(22,43,85,.8);
+  --base-a:#050B18; --base-b:#0A1628; --base-c:#0F2040;
+}
+body.theme-night {
+  --navy-900:#140D08; --navy-800:#1E140D; --navy-700:#2A1C12; --navy-600:#3A2718; --navy-500:#4B3320; --blue-400:#6B4626;
+  --glass-bg:rgba(255,236,214,.075); --glass-border:rgba(255,226,196,.15); --card-bg:rgba(255,236,214,.075);
+  --text-100:rgba(251,242,232,.96); --text-200:rgba(251,242,232,.74); --text-300:rgba(251,242,232,.52); --text-400:rgba(251,242,232,.32);
+  --white:#FBF2E8; --gold-500:#F5A524; --gold-400:#FFB84D; --gold-300:#FFD08A;
+  --gold-dim:rgba(245,165,36,.14); --gold-glow:rgba(245,165,36,.35);
+  --hdr-bg:rgba(30,20,13,.55); --hdr-border:rgba(255,226,196,.10);
+  --glass-blur:26px; --nav-bg:rgba(36,24,15,.62);
+  --glow-a:rgba(196,98,30,.42); --glow-b:rgba(245,165,36,.16); --glow-c:rgba(90,52,28,.7);
+  --base-a:#120B07; --base-b:#1E140D; --base-c:#2B1B10;
+}
+body.theme-warm {
+  /* toned-down light: greige base, no pure white surfaces, softer contrast */
+  --navy-900:#D9D5CC; --navy-800:#D1CCC2; --navy-700:#C8C2B6; --navy-600:#BDB6A9; --navy-500:#A9A296; --blue-400:#8E887D;
+  --glass-bg:rgba(246,243,236,.42); --glass-border:rgba(60,52,40,.12); --card-bg:rgba(246,243,236,.42);
+  --text-100:rgba(28,34,52,.92); --text-200:rgba(28,34,52,.72); --text-300:rgba(28,34,52,.58); --text-400:rgba(28,34,52,.40);
+  --white:#1C2234; --gold-500:#8A5E06; --gold-400:#9C6C0C; --gold-300:#6E4C08;
+  --gold-dim:rgba(138,94,6,.12);
+  --hdr-bg:rgba(226,222,213,.62); --hdr-border:rgba(60,52,40,.10);
+  --glass-blur:24px; --nav-bg:rgba(222,218,209,.72);
+  --glow-a:rgba(120,150,190,.30); --glow-b:rgba(200,160,90,.22); --glow-c:rgba(170,160,140,.30);
+  --base-a:#DCD8CF; --base-b:#D3CEC4; --base-c:#C9C3B7;
+}
+
+/* Ambient background shows through the glass */
+body.theme-dark, body.theme-night, body.theme-warm { background: var(--base-b) !important; }
+body.theme-dark .app-bg, body.theme-night .app-bg, body.theme-warm .app-bg {
+  background:
+    radial-gradient(60% 45% at 12% 8%, var(--glow-a) 0%, transparent 70%),
+    radial-gradient(50% 40% at 92% 62%, var(--glow-b) 0%, transparent 70%),
+    radial-gradient(70% 50% at 40% 100%, var(--glow-c) 0%, transparent 70%),
+    linear-gradient(160deg, var(--base-a) 0%, var(--base-b) 55%, var(--base-c) 100%) !important;
+}
+body.theme-dark .screen:not(#s-login), body.theme-night .screen:not(#s-login), body.theme-warm .screen:not(#s-login) { background: transparent !important; }
+
+/* Glass surfaces */
+body .app-header {
+  background: var(--hdr-bg) !important;
+  backdrop-filter: blur(var(--glass-blur,20px)) saturate(140%); -webkit-backdrop-filter: blur(var(--glass-blur,20px)) saturate(140%);
+}
+body .btm-nav {
+  background: var(--nav-bg) !important;
+  backdrop-filter: blur(var(--glass-blur,20px)) saturate(150%) !important; -webkit-backdrop-filter: blur(var(--glass-blur,20px)) saturate(150%) !important;
+  border: 1px solid var(--glass-border) !important;
+}
+body .welcome-card {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--glass-bg) 100%, transparent), rgba(255,255,255,.02)) !important;
+  border: 1px solid var(--glass-border) !important;
+  backdrop-filter: blur(var(--glass-blur,20px)); -webkit-backdrop-filter: blur(var(--glass-blur,20px));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 10px 30px rgba(0,0,0,.18);
+}
+body.theme-warm .welcome-card { box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 24px rgba(60,52,40,.10); }
+body .welcome-card::after { opacity: .08; }
+body .stat-box, body .c-card, body .level-switcher, body .cont-card, body .sem-chip:not(.active) {
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  backdrop-filter: blur(var(--glass-blur,20px)); -webkit-backdrop-filter: blur(var(--glass-blur,20px));
+}
+body .stat-box { border-radius: 16px; }
+body .stat-num { color: var(--gold-500); }
+body .c-card { border-radius: 18px; }
+body .lvl-btn.active { background: var(--gold-500) !important; color: var(--on-accent) !important; }
+body.theme-warm .lvl-btn.active, body.theme-warm .sem-chip.active { color: #F4EFE4 !important; }
+body .sub-badge { background: var(--gold-dim) !important; border-color: color-mix(in srgb, var(--gold-500) 40%, transparent) !important; color: var(--gold-500) !important; }
+
+/* Warm Smoke: the old pure-black Night look is replaced, keep its menu readable */
+body.theme-night .modal-box, body.theme-night #side-menu { background: #1E140D !important; }
+body.theme-night .hdr-seal { background: linear-gradient(135deg,#F5A524,#FFB84D); }
+
+/* Daylight Frost: soften every bright white surface left from the old Warm theme */
+body.theme-warm .modal-box, body.theme-warm #side-menu { background: #D6D1C7 !important; }
+body.theme-warm select.pred-inp, body.theme-warm #user-theory-textarea, body.theme-warm #user-theory-textarea:focus { background:#E6E2DA !important; }
+body.theme-warm .lf-input { background: rgba(246,243,236,.55) !important; }
+body.theme-warm #s-login { background: radial-gradient(ellipse at 50% 0%, rgba(120,150,190,.22) 0%, transparent 70%) !important; }
+body.theme-warm .tab-bar { background: rgba(214,209,199,.92) !important; }
+body.theme-warm .btm-nav .bn-btn.active { color: var(--gold-500) !important; }
+
+/* Reading Mode buttons */
+.side-theme-row { flex-wrap: wrap; }
+.theme-btn { display: inline-flex; align-items: center; gap: 6px; }
+.theme-btn i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex: none; border: 1px solid rgba(255,255,255,.35); }
+.theme-btn[data-theme="dark"] i { background: linear-gradient(135deg,#0B1730,#FFCC00); }
+.theme-btn[data-theme="night"] i { background: linear-gradient(135deg,#2B1B10,#F5A524); }
+.theme-btn[data-theme="warm"] i { background: linear-gradient(135deg,#D9D5CC,#8A5E06); }
+
+/* ── Continue where you stopped ── */
+.cont-card { display: none; align-items: center; gap: 12px; padding: 14px; border-radius: 18px; margin: 0 0 18px; cursor: pointer; text-align: left; width: 100%; color: var(--text-100); }
+.cont-card.on { display: flex; }
+.cont-ring { --p: 0; width: 48px; height: 48px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  background: conic-gradient(var(--gold-500) calc(var(--p) * 1%), rgba(127,127,127,.18) 0); }
+.cont-ring b { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--base-b, #0A1628); font: 700 11px Sora, Inter, system-ui, sans-serif; color: var(--text-100); }
+.cont-txt { flex: 1; min-width: 0; }
+.cont-txt small { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .6px; color: var(--text-300); font-weight: 700; }
+.cont-txt strong { display: block; font: 700 14.5px Sora, Inter, system-ui, sans-serif; color: var(--white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.cont-txt span { display: block; font-size: 12px; color: var(--text-200); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cont-go { width: 36px; height: 36px; border-radius: 12px; flex: none; display: grid; place-items: center; background: var(--gold-500); color: var(--on-accent); }
+body.theme-warm .cont-go { color: #F4EFE4; }
+.cont-go svg { width: 18px; height: 18px; }
+body.theme-warm .hbg span, body.theme-warm .hbg > span { background: rgba(28,34,52,.78) !important; }
+body.theme-warm .hbg { background: rgba(246,243,236,.45) !important; border-color: rgba(60,52,40,.14) !important; }

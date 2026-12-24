@@ -903,6 +903,7 @@ const Auth = {
   logout() {
     try { QuizEngine.saveProgress(); } catch(e) {}
     if(window.QuizEngine) QuizEngine.stopTimer();
+    try { if (typeof GroupChat!=="undefined") GroupChat.reset(); } catch (e) {}
     App.state.user=null; App.state.course=null; App.state.quiz.active=false; App.state.allowedLevel='100L';
     Store.clearSession();
     document.getElementById('calc-fab')?.classList.remove('visible');
@@ -1053,6 +1054,7 @@ const Dashboard = {
     const uid=u.code||u.username||'anon';
     const all=Store.getScores(uid);
     s('d-done',all.length); s('d-best',all.length?Math.max(...all.map(x=>x.pct))+'%':'—');
+    try { if (typeof ContinueCard!=="undefined") ContinueCard.render(); } catch (e) {}
     /* v2.9.3: the dim 'locked' look follows the student's real allowed level (it used to be hard-coded on 200L-500L, so a 200L student saw 200L locked and 100L open). */
     document.querySelectorAll('#dash-levels .lvl-btn').forEach(btn=>{ btn.classList.toggle('active',btn.dataset.level===level); const al=App.state.allowedLevel; btn.classList.toggle('locked', al!=='ALL' && btn.dataset.level!==al); });
     ExamCountdown.render();
@@ -1208,6 +1210,7 @@ const CourseScreen = {
     const pdfBtn=document.getElementById('btn-pdf-summarizer');
     if(pdfBtn) pdfBtn.style.display='flex';
     this.showTab('notes');
+    try { if (typeof ContinueCard!=="undefined") ContinueCard.save(crs.code, crs.name); } catch (e) {}
     Router.go('s-course');
     const data=await DataLoader.load(code);
     /* Semester badge: prefer this course's own metadata.semester (set
@@ -1265,6 +1268,7 @@ const CourseScreen = {
     const panes={notes:'pane-notes',textbook:'pane-textbook',quiz:'pane-quiz'};
     const btns={notes:'tb-notes',textbook:'tb-textbook',quiz:'tb-quiz'};
     Object.keys(panes).forEach(t=>{ document.getElementById(panes[t])?.classList.toggle('active',t===tab); document.getElementById(btns[t])?.classList.toggle('active',t===tab); });
+    try { if (typeof ContinueCard!=="undefined" && App.state.course) ContinueCard.save(App.state.course, null, tab); } catch (e) {}
     window.scrollTo(0,0);
   },
 
@@ -2240,6 +2244,7 @@ const App = {
   },
 
   init(){
+    try { if (typeof GroupChat!=="undefined") { GroupChat.mount(); GroupChat.startBackground(); } } catch (e) { console.warn('[GroupChat]', e); }
     Router.onEnter('s-prog',()=>Progress.render());
     Router.onEnter('s-prof',()=>Profile.render());
     Router.onEnter('s-cgpa',()=>{});

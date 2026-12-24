@@ -1084,7 +1084,7 @@ body.theme-warm{
 .pwa-dismiss-btn{background:none;border:none;color:var(--text-300);font-size:18px;cursor:pointer;padding:4px}
 
 /* ════ BOTTOM NAV: 3 items only ════ */
-.btm-nav .bn-btn:nth-child(n+4){display:none!important}
+.btm-nav .bn-btn:nth-child(n+5){display:none!important}
 
 /* ════ SHARE SCORE BUTTON ════ */
 #btn-share-score{
@@ -1630,6 +1630,8 @@ body.theme-warm .gs-chip.gs-d{color:#9A3412!important;background:rgba(194,65,12,
 body.theme-warm .gs-chip.gs-e{color:#9F1239!important;background:rgba(190,18,60,.10)!important}
 body.theme-warm .gs-chip.gs-f{color:#7F1D1D!important;background:rgba(153,27,27,.12)!important}
 </style>
+<link rel="stylesheet" href="themes.css?v=2.14.0">
+<link rel="stylesheet" href="features/group-chat.css?v=2.14.0">
 </head>
 <body>
 <div class="app-bg"></div>
@@ -1766,7 +1768,7 @@ body.theme-warm .gs-chip.gs-f{color:#7F1D1D!important;background:rgba(153,27,27,
 
       <p class="lg-disclaimer">ⓘ Independent study tool. Do not use your official OOU portal password here.</p>
     </div>
-    <div class="lg-footer">Contact admin for credentials &nbsp;•&nbsp; <strong>OOU Study Pro v2.13.0</strong></div>
+    <div class="lg-footer">Contact admin for credentials &nbsp;•&nbsp; <strong>OOU Study Pro v2.14.0</strong></div>
   </div>
 </div>
 
@@ -1810,6 +1812,11 @@ body.theme-warm .gs-chip.gs-f{color:#7F1D1D!important;background:rgba(153,27,27,
       <div class="stat-box"><div class="stat-num" id="d-done">0</div><div class="stat-lbl">Quizzes Done</div></div>
       <div class="stat-box"><div class="stat-num" id="d-best">—</div><div class="stat-lbl">Best Score</div></div>
     </div>
+    <button class="cont-card" id="cont-card" type="button" aria-label="Continue where you stopped">
+      <div class="cont-ring" id="cont-ring"><b id="cont-pct">0%</b></div>
+      <div class="cont-txt"><small>Continue where you stopped</small><strong id="cont-title">—</strong><span id="cont-sub"></span></div>
+      <div class="cont-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+    </button>
     <div class="section-head">
       <h3>📚 Your Courses</h3>
       <span>Tap to study</span>
@@ -1821,6 +1828,9 @@ body.theme-warm .gs-chip.gs-f{color:#7F1D1D!important;background:rgba(153,27,27,
   <nav class="btm-nav" aria-label="Main navigation">
     <button class="bn-btn active" data-target="s-dash">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home
+    </button>
+    <button class="bn-btn" id="btn-chats-nav" data-target="s-chat" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14.5h4.5"/></svg>Chats<em class="bn-dot" id="chat-unread" hidden></em>
     </button>
     <button class="bn-btn" id="btn-settings-nav" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings
@@ -1987,6 +1997,7 @@ body.theme-warm .gs-chip.gs-f{color:#7F1D1D!important;background:rgba(153,27,27,
   <nav class="btm-nav">
     <button class="bn-btn" data-target="s-dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</button>
     <button class="bn-btn active" data-target="s-prog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Progress</button>
+    <button class="bn-btn" data-target="s-chat" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14.5h4.5"/></svg>Chats</button>
     <button class="bn-btn" data-target="s-prof"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</button>
   </nav>
 </div>
@@ -2041,6 +2052,7 @@ body.theme-warm .gs-chip.gs-f{color:#7F1D1D!important;background:rgba(153,27,27,
   <nav class="btm-nav">
     <button class="bn-btn" data-target="s-dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</button>
     <button class="bn-btn" data-target="s-prog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Progress</button>
+    <button class="bn-btn" data-target="s-chat" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14.5h4.5"/></svg>Chats</button>
     <button class="bn-btn active" data-target="s-prof"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</button>
   </nav>
 </div>
@@ -2457,9 +2469,9 @@ body.theme-warm .gs-chip.gs-f{color:#7F1D1D!important;background:rgba(153,27,27,
   <div class="side-theme-section">
     <div class="side-theme-label">Reading Mode</div>
     <div class="side-theme-row">
-      <button class="theme-btn active" data-theme="dark" type="button">🌙 Dark</button>
-      <button class="theme-btn" data-theme="night" type="button">⬛ Night</button>
-      <button class="theme-btn" data-theme="warm" type="button">☀️ Warm</button>
+      <button class="theme-btn active" data-theme="dark" type="button"><i></i>Midnight Glass</button>
+      <button class="theme-btn" data-theme="night" type="button"><i></i>Warm Smoke</button>
+      <button class="theme-btn" data-theme="warm" type="button"><i></i>Daylight Frost</button>
     </div>
   </div>
   <button class="side-logout-btn" id="side-logout-btn" type="button">→ Sign Out</button>
@@ -2523,6 +2535,7 @@ body.theme-warm .gs-chip.gs-f{color:#7F1D1D!important;background:rgba(153,27,27,
 <script src="ai-config.js"></script>
 <script src="ai-client.js"></script>
 <script src="academic-year.js"></script>
+<script src="features/group-chat.js"></script>
 <script src="app.js"></script>
 <script src="features/calculator.js"></script>
 <script src="features/cgpa.js"></script>

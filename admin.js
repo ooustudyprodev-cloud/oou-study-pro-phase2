@@ -468,7 +468,8 @@ const AdminTheme = {
     if (btn) btn.innerHTML = mode === 'dark' ? '☀️<span class="a-lbl"> Light</span>' : '🌙<span class="a-lbl"> Dark</span>';
   },
   toggle() { this.apply(document.body.classList.contains('a-dark') ? 'light' : 'dark'); },
-  init() { this.apply(localStorage.getItem(this.KEY) || 'light'); },
+  /* v2.14.0: A1 Command Center is the only admin look — always dark, no toggle. */
+  init() { this.apply('dark'); document.body.classList.add('a-cmd'); },
 };
 
 /* ═══════════════════════════════════════════════════
@@ -606,7 +607,7 @@ const AdminApp = {
     /* render */
     switch(id) {
       case 'departments':   this.renderDepartments(); break;
-      case 'overview':      this.renderOverview(); this._refreshActivity(); break;
+      case 'overview':      this.renderOverview(); this._refreshActivity(); if (typeof CommandCenter !== 'undefined') CommandCenter.render(); break;
       case 'faculty':   this.renderFaculty(); break;
       case 'students':      this.renderStudents(); this._refreshActivity(); break;
       case 'lifecycle':     this.renderLifecycle(); break;
@@ -617,6 +618,7 @@ const AdminApp = {
       case 'lookups':       this.renderLookups(); break;
       case 'submissions':   this.renderSubmissions(); break;
       case 'devices':       if (typeof DeviceRequestsAdmin !== 'undefined') DeviceRequestsAdmin.render(); break;
+      case 'chats':         if (typeof ChatAdmin !== 'undefined') ChatAdmin.render(); break;
     }
   },
 
@@ -2954,6 +2956,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   ]).catch(() => {}).then(() => { try { AdminApp.updateSubmissionBadge(); AdminApp.updateLookupBadge(); } catch (e) {} AdminApp._refreshActivity(true); });
   setInterval(() => { if (document.visibilityState === 'visible') AdminApp._refreshActivity(true); }, 180000);
   if (typeof DeviceRequestsAdmin !== 'undefined') DeviceRequestsAdmin.start();
+  if (typeof ChatAdmin !== 'undefined') ChatAdmin.start();
+  if (typeof CommandCenter !== 'undefined') CommandCenter.render();
   AdminIDB.contentKeys().catch(() => {});   /* warms the "has content" cache for the Courses tab; does not hold the dashboard back */
 
   /* Live re-render whenever ANY other device changes shared data —
