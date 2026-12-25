@@ -46,8 +46,10 @@ Deploy the webhook with `supabase functions deploy paystack-webhook --no-verify-
 | Name | Value |
 |---|---|
 | `PAYSTACK_SECRET_KEY` | Your Paystack secret key (`sk_live_...` for real payments) |
-| `RESEND_API_KEY` | Resend API key for e-mailing access codes |
-| `MAIL_FROM` | Sender, e.g. `OOU Study Pro <codes@yourdomain.com>` (the domain must be verified in Resend). Still missing on the test project. |
+| `GMAIL_USER` | The Gmail address that sends the access codes, e.g. `ooustudypro.dev@gmail.com`. No paid domain needed. |
+| `GMAIL_APP_PASSWORD` | A 16-letter Google **app password** for that Gmail (Google Account → Security → 2-Step Verification on → App passwords). Not your normal Gmail password. |
+| `MAIL_FROM_NAME` | Optional sender name, default `OOU Study Pro`. |
+| `RESEND_API_KEY`, `MAIL_FROM` | Optional, only if you later buy a domain and verify it in Resend. When the two Gmail secrets are set, Gmail is used instead. |
 | `SITE_URL` | The public site address (Netlify) |
 | `GEMINI_API_KEYS` | Comma-separated Gemini keys for the AI tutor |
 | `AI_MAX_OUTPUT_TOKENS`, `AI_THINKING_BUDGET` | Optional AI limits |
