@@ -132,3 +132,17 @@ body:has(#s-chat.active) #pwa-install-banner, body:has(#s-chat.active) #calc-fab
 .gc-m { max-width: min(82%, 36rem); }
 .gc-bub { overflow-wrap: anywhere; word-break: break-word; min-width: 0; }
 .gc-bar textarea { font-size: 1rem; } /* 16px+ stops phones zooming the page when the box is tapped */
+
+/* v2.16.0 · how to start a conversation, starter messages, invite */
+.gc-how { margin: 0 0 0.75rem; padding: 0.875rem 1rem; border-radius: 1rem; background: var(--gc-card, rgba(255,255,255,.06)); border: 1px solid var(--gc-line, rgba(255,255,255,.12)); font-size: 0.8125rem; line-height: 1.45; }
+.gc-how b { display: block; font-size: 0.875rem; margin-bottom: 0.25rem; }
+.gc-how ol { margin: 0.25rem 0 0.5rem; padding-left: 1.25rem; }
+.gc-how small { display: block; opacity: .75; font-size: 0.75rem; }
+.gc-invite { margin-top: 0.625rem; width: 100%; padding: 0.625rem 0.875rem; border-radius: 0.75rem; border: 1px solid var(--gc-accent, #C9961A); background: transparent; color: inherit; font: 700 0.8125rem Inter, sans-serif; cursor: pointer; }
+.gc-go { font-style: normal; font-size: 0.6875rem; font-weight: 700; opacity: .7; white-space: nowrap; }
+.gc-start { margin: auto 0; padding: 1.25rem 1rem; text-align: center; font-size: 0.8125rem; line-height: 1.45; }
+.gc-start b { display: block; font-size: 1rem; margin-bottom: 0.25rem; }
+.gc-start p { margin: 0.25rem 0 0.75rem; opacity: .8; }
+.gc-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
+.gc-chips button { padding: 0.5rem 0.875rem; border-radius: 999px; border: 1px solid var(--gc-line, rgba(255,255,255,.18)); background: var(--gc-card, rgba(255,255,255,.08)); color: inherit; font: 600 0.8125rem Inter, sans-serif; cursor: pointer; max-width: 100%; }
+.gc-alone { font-size: 0.75rem; opacity: .75; margin-top: 0.875rem !important; }

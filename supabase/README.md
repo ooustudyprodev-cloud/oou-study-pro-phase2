@@ -17,11 +17,12 @@ Everything the app needs on the Supabase side lives here, so you can set up anot
 3. `20261225090000_group_chats.sql`: faculty and class group chats, group tags, class rep and assistant rep, pins, mutes and bans, reports, the 30-second slow mode and the 4-month clean-up.
 4. `20261225091000_admin_sales_daily.sql`: daily sales for the admin Command Center chart.
 5. `20261225100000_rep_claims_and_sales_ready.sql`: class rep claims (a student nominates themself, 5 to 10 classmates confirm, the admin approves) and sales readiness (payment only opens for a department and level whose courses have content). Not in the snapshot yet: run it after `schema_snapshot.sql`.
+6. `20261225120000_ai_orders.sql`: AI Study Assistant plans (Plus, Exam Week Pass) paid through Paystack; the plan switches on by itself. Also not in the snapshot: run it after migration 5.
 
 ## Setting up a new Supabase account
 
-1. Open SQL Editor, paste all of `schema_snapshot.sql` and run it, then run migration 5.
-2. If the account already has the older OOU Study Pro tables, skip the snapshot and run the five migrations above one by one instead. Run each one only once.
+1. Open SQL Editor, paste all of `schema_snapshot.sql` and run it, then run migrations 5 and 6.
+2. If the account already has the older OOU Study Pro tables, skip the snapshot and run the six migrations above one by one instead. Run each one only once.
 3. Make yourself an admin: sign up once on the login page, then run
    `insert into admins (user_id, role, display_name) select id, 'full', 'Admin' from auth.users where email = 'YOUR_EMAIL';`
 
@@ -36,6 +37,7 @@ Deploy each folder in `functions/` with the Supabase CLI (`supabase functions de
 | `self-serve-recover` | on |
 | `paystack-webhook` | **off** (Paystack calls it directly; the function checks the Paystack signature itself) |
 | `ai-gemini` | on (its main file is `ai-gemini.ts`, not `index.ts`) |
+| `ai-plan` | on (Paystack checkout for the AI Plus and Exam Week Pass plans) |
 
 Deploy the webhook with `supabase functions deploy paystack-webhook --no-verify-jwt`.
 

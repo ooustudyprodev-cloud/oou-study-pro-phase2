@@ -938,6 +938,12 @@ flex-shrink:0;
 
 /* ════ UPGRADE TO PLUS MODAL ════ */
 .upgrade-modal-box{max-width:420px;width:100%}
+.up-email{margin:14px 0 6px}
+.up-email label{display:block;font-size:0.75rem;color:var(--text-200);margin-bottom:6px}
+.up-email input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid var(--glass-border);background:rgba(255,255,255,0.06);color:inherit;font-size:1rem}
+.up-msg{font-size:0.75rem;margin-top:6px;min-height:1em;color:var(--text-200)}
+.up-msg.err{color:#ff8a8a}
+.upgrade-tier-cta[disabled]{opacity:.6;pointer-events:none}
 .upgrade-tier-card{
   border-radius:var(--r-md);padding:16px;margin-bottom:12px;border:1.5px solid var(--glass-border);
   background:rgba(255,255,255,0.03);
@@ -1768,7 +1774,7 @@ body.theme-warm .gs-chip.gs-f{color:#7F1D1D!important;background:rgba(153,27,27,
 
       <p class="lg-disclaimer">ⓘ Independent study tool. Do not use your official OOU portal password here.</p>
     </div>
-    <div class="lg-footer">Contact admin for credentials &nbsp;•&nbsp; <strong>OOU Study Pro v2.15.0</strong></div>
+    <div class="lg-footer">Contact admin for credentials &nbsp;•&nbsp; <strong>OOU Study Pro v2.16.0</strong></div>
   </div>
 </div>
 
@@ -2298,6 +2304,11 @@ body.theme-warm .gs-chip.gs-f{color:#7F1D1D!important;background:rgba(153,27,27,
       <div class="pay-title">Upgrade Your Study Power</div>
       <div class="pay-subtitle">Choose the plan that fits your exam prep</div>
       <div id="upgrade-current-status"></div>
+      <div class="up-email">
+        <label for="upgrade-email">Email for your Paystack receipt</label>
+        <input id="upgrade-email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com">
+        <div class="up-msg" id="upgrade-msg" role="status"></div>
+      </div>
 
       <div class="upgrade-tier-card">
         <div class="upgrade-tier-hdr"><span class="upgrade-tier-name">🆓 Free</span><span class="upgrade-tier-price">₦0</span></div>
@@ -2310,26 +2321,19 @@ body.theme-warm .gs-chip.gs-f{color:#7F1D1D!important;background:rgba(153,27,27,
       <div class="upgrade-tier-card plus">
         <div class="upgrade-tier-hdr"><span class="upgrade-tier-name">💎 Plus</span><span class="upgrade-tier-price" id="upgrade-plus-price">—</span></div>
         <ul class="upgrade-tier-list"><li>10 AI uses per day</li><li>Priority responses</li><li>30 days from activation</li></ul>
-        <a class="btn-wa upgrade-tier-cta" id="upgrade-wa-btn" href="#" target="_blank" rel="noopener noreferrer">💬 Confirm Plus Payment</a>
+        <button class="btn-wa upgrade-tier-cta" id="upgrade-pay-plus" type="button" data-plan="plus">💳 Pay for Plus</button>
       </div>
       <div class="upgrade-tier-card exampass">
         <span class="upgrade-tier-badge">Limited Time</span>
         <div class="upgrade-tier-hdr"><span class="upgrade-tier-name">🔥 Exam Week Pass</span><span class="upgrade-tier-price"><span id="upgrade-exampass-price">—</span> <s class="upgrade-tier-strike" id="upgrade-exampass-original-price"></s></span></div>
         <ul class="upgrade-tier-list"><li>Unlimited AI uses per day</li><li>All Plus features included</li><li>7 days — perfect for exam week</li></ul>
-        <a class="btn-wa upgrade-tier-cta exampass" id="upgrade-exampass-wa-btn" href="#" target="_blank" rel="noopener noreferrer">🔥 Confirm Exam Pass Payment</a>
+        <button class="btn-wa upgrade-tier-cta exampass" id="upgrade-pay-exampass" type="button" data-plan="exampass">💳 Pay for Exam Pass</button>
       </div>
 
-      <div class="pay-bank-card">
-        <div class="pay-bank-label">Pay To</div>
-        <div class="pay-bank-name" id="upgrade-bank-name">—</div>
-        <div class="pay-acct-num" id="upgrade-acct-num">—</div>
-        <div class="pay-acct-holder" id="upgrade-acct-holder">—</div>
-        <button class="btn-copy" id="btn-copy-upgrade-acct" type="button">📋 Copy Account Number</button>
-      </div>
       <div class="pay-steps">
-        <div class="pay-step"><span class="step-dot">1</span><span>Transfer the amount for whichever plan you want to this account.</span></div>
-        <div class="pay-step"><span class="step-dot">2</span><span>Tap that plan's WhatsApp button above and send your payment proof.</span></div>
-        <div class="pay-step"><span class="step-dot">3</span><span>Admin verifies and activates it on your account — usually within a few hours.</span></div>
+        <div class="pay-step"><span class="step-dot">1</span><span>Type your email, then tap the plan you want.</span></div>
+        <div class="pay-step"><span class="step-dot">2</span><span>Pay on the secure Paystack page (card, bank transfer or USSD).</span></div>
+        <div class="pay-step"><span class="step-dot">3</span><span>You come back here and the plan switches on by itself. No WhatsApp proof needed.</span></div>
       </div>
     </div>
   </div>

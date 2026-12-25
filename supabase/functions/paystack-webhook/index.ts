@@ -275,9 +275,24 @@ Deno.serve(async (req) => {
   try { evt = JSON.parse(raw); } catch { return new Response("bad json", { status: 400 }); }
   if (evt?.event !== "charge.success") return new Response("ignored", { status: 200 });
   const ref = evt?.data?.reference;
+  const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+
+  // v2.16.0: AI Study Assistant plan payments (Plus / Exam Week Pass) — switch the plan on
+  if (typeof ref === "string" && /^OOUAI[a-z0-9]{14}$/.test(ref)) {
+    const { data: o } = await db.from("ai_orders").select("amount_kobo,status").eq("reference", ref).maybeSingle();
+    if (!o || o.status !== "pending") return new Response("ok", { status: 200 });
+    const v = await paystackVerify(ref, secret);
+    if (!v || v.status !== "success") return new Response("ok", { status: 200 });
+    if (v.amount !== Number(o.amount_kobo) || (v.currency || "NGN") !== "NGN") {
+      await db.from("ai_orders").update({ status: "failed", paystack: v.raw }).eq("reference", ref);
+      return new Response("amount mismatch", { status: 200 });
+    }
+    await db.from("ai_orders").update({ paystack: v.raw }).eq("reference", ref);
+    const { data } = await db.rpc("ai_apply_order", { p_ref: ref });
+    return new Response(JSON.stringify({ ok: true, ai: data }), { status: 200, headers: { "Content-Type": "application/json" } });
+  }
   if (typeof ref !== "string" || !/^OOU[a-z0-9]{16}$/.test(ref)) return new Response("ignored", { status: 200 });
 
-  const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   const { data: row } = await db.from("meta").select("data").eq("id", "self_serve").maybeSingle();
   const env: Env = {
     paystackKey: secret,

@@ -62,12 +62,8 @@ const Config = {
   /* WhatsApp community group */
   waGroup: 'https://chat.whatsapp.com/DEt7nFVhLodCBzK5mYOh5N',
 
-  payment: {
-    bank: 'Zenith Bank',
-    acct: '2432929126',
-    name: 'MUJAID OGUNDELE',
-    wa:   '2349016898444',
-  },
+  /* v2.16.0: no bank account here any more — access codes and AI plans are paid through Paystack only. */
+
 
   /* Access codes — admin manages these via dashboard.
      Each entry: { code, name, level, dept, expiry, plan }
@@ -841,6 +837,7 @@ const Auth = {
     Dashboard.render();
     Router.go('s-dash');
     this._startSuspensionWatch();
+    setTimeout(() => UpgradePlus.checkReturn(), 600);   /* v2.16.0: back from Paystack for an AI plan */
   },
 
   _startSuspensionWatch() {
@@ -882,6 +879,7 @@ const Auth = {
     Dashboard.render();
     Router.go('s-dash');
     setTimeout(() => this._refreshSelf(), 800);   /* scores / AI data are downloaded by Preload.run() while the loader shows */
+    setTimeout(() => UpgradePlus.checkReturn(), 1200);   /* v2.16.0: back from Paystack for an AI plan */
     return true;
   },
 
@@ -911,14 +909,6 @@ const Auth = {
     /* Hide PDF FAB */
     document.getElementById('btn-pdf-summarizer')?.style && (document.getElementById('btn-pdf-summarizer').style.display='none');
     Router.go('s-login');
-  },
-
-  copyAcct(btnId) {
-    const num=Config.payment.acct; const btn=document.getElementById(btnId||'btn-copy-acct');
-    const done=()=>{ if(!btn) return; btn.textContent='✓ Copied!'; btn.classList.add('copied'); setTimeout(()=>{ btn.innerHTML='📋 Copy Account Number'; btn.classList.remove('copied'); },2400); };
-    if(navigator.clipboard){ navigator.clipboard.writeText(num).then(done).catch(()=>_fallback(num,done)); }
-    else _fallback(num,done);
-    function _fallback(t,cb){ const el=document.createElement('textarea'); el.value=t; el.style.cssText='position:fixed;opacity:0'; document.body.appendChild(el); el.select(); try{ document.execCommand('copy'); }catch{} document.body.removeChild(el); cb(); }
   },
 
   togglePw() {
@@ -2213,14 +2203,13 @@ const UpgradePlus = {
     setEl('upgrade-plus-price', Config.aiPlusPriceLabel);
     setEl('upgrade-exampass-price', Config.aiExamPass.priceLabel);
     setEl('upgrade-exampass-original-price', Config.aiExamPass.originalPriceLabel);
-    setEl('upgrade-bank-name', Config.payment.bank);
-    setEl('upgrade-acct-num', Config.payment.acct);
-    setEl('upgrade-acct-holder', Config.payment.name);
-
-    const plusMsg = encodeURIComponent(`Hello, I want to upgrade to OOU Study Pro Plus (AI Study Assistant). My Name: ${u?.name||'_______'}, Access Code: ${uid}. I have paid.`);
-    const examMsg = encodeURIComponent(`Hello, I want to get the Exam Week Pass (AI Study Assistant — unlimited uses). My Name: ${u?.name||'_______'}, Access Code: ${uid}. I have paid.`);
-    const plusBtn=document.getElementById('upgrade-wa-btn'); if(plusBtn) plusBtn.href=`https://wa.me/${Config.payment.wa}?text=${plusMsg}`;
-    const examBtn=document.getElementById('upgrade-exampass-wa-btn'); if(examBtn) examBtn.href=`https://wa.me/${Config.payment.wa}?text=${examMsg}`;
+    /* v2.16.0: paid with Paystack — no bank transfer or WhatsApp proof any more */
+    const em=document.getElementById('upgrade-email');
+    if(em && !em.value){ em.value=(u&&u.contact&&u.contact.email)||localStorage.getItem('oou_ai_email')||''; }
+    const msg=document.getElementById('upgrade-msg'); if(msg){ msg.textContent=''; msg.className='up-msg'; }
+    const passOn = tier==='exampass';
+    const pb=document.getElementById('upgrade-pay-plus'); if(pb){ pb.disabled=passOn; pb.textContent= passOn ? 'Exam Pass is running' : (tier==='plus' ? '💳 Add 30 more days' : '💳 Pay for Plus'); }
+    const xb=document.getElementById('upgrade-pay-exampass'); if(xb){ xb.disabled=false; xb.textContent= passOn ? '💳 Add 7 more days' : '💳 Pay for Exam Pass'; }
 
     const status=document.getElementById('upgrade-current-status'); if(!status) return;
     const days=Store.aiPlanDaysLeft(uid);
@@ -2231,6 +2220,50 @@ const UpgradePlus = {
     } else {
       status.innerHTML='';
     }
+  },
+  _fn() { return `${(window.SupabaseConfig||{}).url}/functions/v1/ai-plan`; },
+  async _call(body) {
+    const sb=(typeof CloudSync!=='undefined')?CloudSync._sb:null;
+    let token=''; try { const { data } = await sb.auth.getSession(); token=data?.session?.access_token||''; } catch(e){}
+    if(!token) return { error:'sign_in' };
+    try {
+      const r=await fetch(this._fn(),{ method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':`Bearer ${token}`, 'apikey':(window.SupabaseConfig||{}).anonKey||'' }, body:JSON.stringify(body) });
+      return await r.json();
+    } catch(e){ return { error:'offline' }; }
+  },
+  _say(t, err) { const m=document.getElementById('upgrade-msg'); if(m){ m.textContent=t; m.className='up-msg'+(err?' err':''); } },
+  async pay(plan) {
+    const u=App.state.user; if(!u||!u.code){ this._say('Log in with your access code first.', true); return; }
+    const em=document.getElementById('upgrade-email'); const email=(em&&em.value||'').trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ this._say('Type a valid email first — Paystack sends your receipt there.', true); em&&em.focus(); return; }
+    try{ localStorage.setItem('oou_ai_email', email); }catch(e){}
+    const btns=document.querySelectorAll('.upgrade-tier-cta'); btns.forEach(b=>b.disabled=true);
+    this._say('Opening Paystack…');
+    const j=await this._call({ action:'start', code:u.code, plan, email, origin:location.origin });
+    if(j && j.authorization_url){ try{ sessionStorage.setItem('oou_ai_ref', j.reference); }catch(e){} location.href=j.authorization_url; return; }
+    const why={ sign_in:'Your session ended. Log out and log in again, then try once more.', not_your_code:'This code is not linked to this device. Log in again and retry.', code_expired:'Your access code has expired, so AI plans cannot be added to it.', exampass_active:'Your Exam Pass is still running — it already includes everything in Plus.', bad_email:'That email does not look right.', offline:'No connection. Check your internet and try again.', price_not_set:'Payments for this plan are not open yet.', payment_unavailable:'Paystack could not be reached. Try again in a minute.' };
+    this._say(why[j&&j.error] || 'Could not start the payment. Try again.', true);
+    this._render();
+  },
+  /* Paystack sends the student back with ?aiRef=… : check it and switch the plan on */
+  async checkReturn() {
+    let ref=null; try{ ref=new URL(location.href).searchParams.get('aiRef'); }catch(e){}
+    if(!ref || !/^OOUAI[a-z0-9]{14}$/.test(ref)) return;
+    try{ const url=new URL(location.href); url.searchParams.delete('aiRef'); url.searchParams.delete('reference'); url.searchParams.delete('trxref'); history.replaceState(null,'',url.pathname+url.search+url.hash); }catch(e){}
+    showToast('Checking your payment…', 2500);
+    for(let i=0;i<10;i++){
+      const j=await this._call({ action:'status', reference:ref });
+      if(j && j.status==='applied'){
+        try{ await CloudSync._selfRefresh(); }catch(e){}
+        const name=j.plan==='exampass'?'Exam Week Pass':'Plus';
+        showToast(`Payment received — ${name} is now active.`, 5000);
+        try{ if(typeof AITools!=='undefined'&&AITools.refreshTier) AITools.refreshTier(); }catch(e){}
+        return;
+      }
+      if(j && (j.status==='failed' || j.status==='unknown')){ showToast(j.status==='failed'?'The payment did not go through. You were not charged for a plan.':'Could not find that payment on this account.', 6000); return; }
+      await new Promise(r=>setTimeout(r, i<3?2000:4000));
+    }
+    showToast('Payment still processing. Your plan will switch on by itself within a few minutes.', 7000);
   },
 };
 
@@ -2258,7 +2291,8 @@ const App = {
     on('pw-toggle','click',()=>Auth.togglePw());
 
     /* Upgrade modal */
-    on('btn-copy-upgrade-acct','click',()=>Auth.copyAcct('btn-copy-upgrade-acct'));
+    on('upgrade-pay-plus','click',()=>UpgradePlus.pay('plus'));
+    on('upgrade-pay-exampass','click',()=>UpgradePlus.pay('exampass'));
     document.getElementById('timeout-overlay')?.addEventListener('click',e=>{if(e.target===document.getElementById('timeout-overlay'))QuizEngine.closeTimeout();});
 
     /* Nav */

@@ -127,3 +127,4 @@ pre, code, table { max-width: 100%; }
 pre { overflow-x: auto; }
 input, select, textarea { max-width: 100%; }
 @media (max-width: 480px) { input, select, textarea { font-size: max(1rem, 16px); } } /* stops phones zooming in when a box is tapped */
+body:has(.modal-overlay.open) #pwa-install-banner { display: none !important; }   /* v2.16.0: never cover a popup (e.g. the AI plans payment) */

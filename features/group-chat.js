@@ -129,7 +129,11 @@ const GroupChat = {
   renderRooms() {
     const list = document.getElementById('gc-list'); const seen = this._seen();
     if (!this._rooms.length) { list.innerHTML = '<div class="gc-empty">No rooms yet. Your department needs a faculty set by the admin.</div>'; return; }
-    list.innerHTML = `<div class="gc-note">You are in two rooms. Your class room is only for ${this._esc((this._me && this._me.level) || 'your level')} students in your department.</div>` +
+    const lvl = this._esc((this._me && this._me.level) || 'your level');
+    list.innerHTML = `<div class="gc-how"><b>How to start a conversation</b>
+        <ol><li>Tap a room below.</li><li>Type your message in the box at the bottom.</li><li>Press the send arrow. Everyone in that room sees it.</li></ol>
+        <small>Faculty room: every department in your faculty. Class room: only ${lvl} students in your department.</small>
+        <button type="button" class="gc-invite" data-invite="">Invite classmates</button></div>` +
       this._rooms.map(r => {
         const last = r.last, unread = last && last.id > (seen[r.room] || 0) && last.name;
         const prev = last ? (last.body == null ? '<i>Message removed</i>' : `<b>${this._esc(last.name)}:</b> ${this._esc(last.body)}`) : 'No messages yet. Say hello.';
@@ -138,10 +142,25 @@ const GroupChat = {
           <div class="gc-rt"><div class="gc-rn">${this._esc(r.title)}</div>
             <div class="gc-rk">${r.kind === 'faculty' ? 'Faculty room · all departments' : 'Class room · your level only'} · ${r.members} ${r.members === 1 ? 'member' : 'members'}${r.myRole ? ' · ' + (r.myRole === 'rep' ? 'You are Class Rep' : 'You are Asst. Rep') : ''}</div>
             <div class="gc-rp">${prev}</div></div>
-          <div class="gc-rm">${last ? `<span>${this._time(last.at)}</span>` : ''}${unread ? '<em>new</em>' : ''}</div>
+          <div class="gc-rm">${last ? `<span>${this._time(last.at)}</span>` : ''}${unread ? '<em>new</em>' : ''}<i class="gc-go">Open ›</i></div>
         </button>`;
       }).join('');
     list.querySelectorAll('.gc-roomrow').forEach(b => b.addEventListener('click', () => this.openRoom(b.dataset.room)));
+    list.querySelectorAll('[data-invite]').forEach(b => b.addEventListener('click', () => this.invite(b.dataset.invite)));
+  },
+  /* v2.16.0: a room only comes alive when classmates are on the app — let students bring them in */
+  async invite(room) {
+    const r = this._rooms.find(x => x.room === room);
+    const where = r ? `the ${r.title} group chat` : 'our faculty and class group chats';
+    const url = location.origin + location.pathname.replace(/[^/]*$/, '');
+    const text = `Join ${where} on OOU Study Pro. Log in with your access code and open Chats: ${url}`;
+    try { if (navigator.share) { await navigator.share({ title: 'OOU Study Pro chats', text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+  },
+  _starters(kind) {
+    return kind === 'faculty'
+      ? ['Hello everyone', 'Any update on exams?', 'Who has the timetable?']
+      : ['Hello class', 'Who has the course outline?', 'When is our next test?', 'Anyone forming a study group?'];
   },
   async updateBadge() {
     const dot = document.getElementById('chat-unread'); if (!dot) return;
@@ -218,7 +237,16 @@ const GroupChat = {
       const who = m.mine ? '' : `<div class="gc-who"><b>${this._esc(m.name)}</b>${m.alias ? `<span class="gc-alias">~ ${this._esc(m.alias)}</span>` : ''}${this._roleTag(m.role)}${faculty && m.dept ? `<span class="gc-lv">${this._esc(m.dept)} ${this._esc(m.level || '')}</span>` : ''}</div>`;
       return sep + `<div class="gc-m ${m.mine ? 'me' : ''} ${m.role === 'admin' ? 'adm' : ''}" data-id="${m.id}">${who}<div class="gc-bub">${this._linkify(m.body)}<time>${new Date(m.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Lagos' })}</time></div></div>`;
     }).join('');
-    box.innerHTML = html || '<div class="gc-empty">No messages yet. Be the first to say hello.</div>';
+    if (!html) {
+      const alone = (d.members || 0) <= 1;
+      box.innerHTML = `<div class="gc-start"><b>Start the conversation</b>
+        <p>Type below and press the send arrow, or tap one of these to get it going:</p>
+        <div class="gc-chips">${this._starters(d.kind).map(t => `<button type="button" data-start="${this._esc(t)}">${this._esc(t)}</button>`).join('')}</div>
+        ${alone ? `<p class="gc-alone">You are the only one from this room on the app so far. Invite classmates so someone can reply.</p>` : ''}
+        <button type="button" class="gc-invite" data-invite="${this._esc(this._room)}">Invite classmates</button></div>`;
+      box.querySelectorAll('[data-start]').forEach(b => b.addEventListener('click', () => { const i = document.getElementById('gc-input'); i.value = b.dataset.start; i.dispatchEvent(new Event('input')); i.focus(); }));
+      box.querySelectorAll('[data-invite]').forEach(b => b.addEventListener('click', () => this.invite(b.dataset.invite)));
+    } else box.innerHTML = html;
     if (first || nearBottom) box.scrollTop = box.scrollHeight;
     const lastId = d.messages.length ? d.messages[d.messages.length - 1].id : 0;
     this._markSeen(this._room, lastId);
