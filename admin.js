@@ -619,6 +619,7 @@ const AdminApp = {
       case 'submissions':   this.renderSubmissions(); break;
       case 'devices':       if (typeof DeviceRequestsAdmin !== 'undefined') DeviceRequestsAdmin.render(); break;
       case 'chats':         if (typeof ChatAdmin !== 'undefined') ChatAdmin.render(); break;
+      case 'readiness':     if (typeof ReadinessAdmin !== 'undefined') ReadinessAdmin.render(); break;
     }
   },
 
@@ -688,7 +689,7 @@ const AdminApp = {
         const diff = Math.ceil((new Date(settings.examDate) - new Date()) / 86400000);
         cdEl.innerHTML = diff <= 0
           ? `<span style="color:var(--a-red);font-weight:700">Exam day is today or has passed!</span>`
-          : `<span style="font-size:28px;font-weight:800;color:var(--a-navy);font-family:'Sora',sans-serif">${diff}</span><span style="color:var(--a-text-2);margin-left:8px">days until ${settings.semester} ${AcademicYear.current(settings.sessionEndMD)} Exam</span>`;
+          : `<span style="font-size:1.75rem;font-weight:800;color:var(--a-navy);font-family:'Sora',sans-serif">${diff}</span><span style="color:var(--a-text-2);margin-left:8px">days until ${settings.semester} ${AcademicYear.current(settings.sessionEndMD)} Exam</span>`;
       } else {
         cdEl.innerHTML = `<span style="color:var(--a-text-3)">No exam date set. Use the field below.</span>`;
       }
@@ -703,7 +704,7 @@ const AdminApp = {
     if (actEl) {
       const logEntries = Object.entries(todayLog).filter(([,d]) => d === today);
       if (!logEntries.length) {
-        actEl.innerHTML = `<div style="color:var(--a-text-3);font-size:13px">No logins recorded today.</div>`;
+        actEl.innerHTML = `<div style="color:var(--a-text-3);font-size:0.8125rem">No logins recorded today.</div>`;
       } else {
         actEl.innerHTML = logEntries.slice(0, 8).map(([code]) => {
           const u = users.find(x => x.code === code);
@@ -761,7 +762,7 @@ const AdminApp = {
     const host = tbody.closest('table')?.parentElement;
     if (host) {
       let pg = document.getElementById('student-pager');
-      if (!pg) { pg = document.createElement('div'); pg.id = 'student-pager'; pg.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:12px;padding:10px;font-size:12px;color:var(--a-text-2)'; host.insertAdjacentElement('afterend', pg); }
+      if (!pg) { pg = document.createElement('div'); pg.id = 'student-pager'; pg.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:12px;padding:10px;font-size:0.75rem;color:var(--a-text-2)'; host.insertAdjacentElement('afterend', pg); }
       pg.innerHTML = all.length > PS ? `<button class="a-btn a-btn-sm a-btn-outline" ${this._stPage<=0?'disabled':''} onclick="AdminApp.studentPage(-1)">← Previous</button><span>Page ${this._stPage+1} of ${pages} · ${all.length} students</span><button class="a-btn a-btn-sm a-btn-outline" ${this._stPage>=pages-1?'disabled':''} onclick="AdminApp.studentPage(1)">Next →</button>` : '';
     }
     if (!list.length) {
@@ -878,7 +879,7 @@ const AdminApp = {
   /* One failing block must never stop a whole panel from opening — show the error in its place instead. */
   _safe(fn, label) {
     try { return fn(); }
-    catch (e) { console.error('[Admin] ' + label + ' block failed:', e); return `<div style="border-top:1px solid var(--a-border);padding:12px 0;font-size:12px;color:var(--a-red)">⚠ ${_esc(label)} could not load: ${_esc(e && e.message || String(e))}</div>`; }
+    catch (e) { console.error('[Admin] ' + label + ' block failed:', e); return `<div style="border-top:1px solid var(--a-border);padding:12px 0;font-size:0.75rem;color:var(--a-red)">⚠ ${_esc(label)} could not load: ${_esc(e && e.message || String(e))}</div>`; }
   },
 
   openStudentPanel(code) {
@@ -956,8 +957,8 @@ const AdminApp = {
           <button class="a-btn a-btn-gold" onclick="AdminApp.saveStudentPanel('${_esc(code)}')" ${disAttr}>💾 Save Changes</button>
           <button class="a-btn a-btn-outline" onclick="AdminApp.resetDevicesFor('${_esc(code)}')">📱 Reset Devices (${devCount}/${u.maxDevices||1})</button>
         </div>
-        <div id="sp-devices-list" style="margin-top:10px;font-size:12px;color:var(--a-text-3)">Loading devices…</div>
-        ${u.createdAt ? `<div style="margin-top:6px;font-size:11px;color:var(--a-text-3)">Code created ${_esc(String(u.createdAt).slice(0,10))}</div>` : ''}
+        <div id="sp-devices-list" style="margin-top:10px;font-size:0.75rem;color:var(--a-text-3)">Loading devices…</div>
+        ${u.createdAt ? `<div style="margin-top:6px;font-size:0.6875rem;color:var(--a-text-3)">Code created ${_esc(String(u.createdAt).slice(0,10))}</div>` : ''}
       </div>
       <div style="border-top:1px solid var(--a-border);padding-top:14px;margin-bottom:14px">
         <div class="a-form-label" style="margin-bottom:8px">Status</div>
@@ -970,7 +971,7 @@ const AdminApp = {
       ${this._safe(() => this._renderStudentCoursesSection(code, u, disAttr), 'Courses')}
       <div style="border-top:1px solid var(--a-border);padding-top:14px;margin-bottom:14px">
         <div class="a-form-label" style="margin-bottom:8px">Badges (${badges.length})</div>
-        <div style="margin-bottom:8px">${badges.length?badges.map(b=>`<span class="a-badge a-badge-gold" style="margin:2px 3px">${b}</span>`).join(''):'<span style="color:var(--a-text-3);font-size:12px">No badges assigned.</span>'}</div>
+        <div style="margin-bottom:8px">${badges.length?badges.map(b=>`<span class="a-badge a-badge-gold" style="margin:2px 3px">${b}</span>`).join(''):'<span style="color:var(--a-text-3);font-size:0.75rem">No badges assigned.</span>'}</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <select class="a-sel" id="sp-badge-sel" style="flex:1">
             ${A.BADGE_OPTS.map(b=>`<option>${b}</option>`).join('')}
@@ -982,7 +983,7 @@ const AdminApp = {
       ${this._role==='full'?`
       <div style="border-top:1px solid var(--a-border);padding-top:14px">
         <div class="a-form-label" style="margin-bottom:8px;color:var(--a-red)">Retire this code</div>
-        <div style="font-size:12px;color:var(--a-text-3);margin-bottom:8px">The code stops working at once and moves to the archive (record, scores and course list are kept — you can restore it in Lifecycle).</div>
+        <div style="font-size:0.75rem;color:var(--a-text-3);margin-bottom:8px">The code stops working at once and moves to the archive (record, scores and course list are kept — you can restore it in Lifecycle).</div>
         <button class="a-btn a-btn-red a-btn-sm" onclick="AdminApp.deleteStudent('${_esc(code)}')">
           🎓 Retire &amp; Archive Code
         </button>
@@ -1037,8 +1038,8 @@ const AdminApp = {
     this._sp = { code, dept, base: new Set(baseList), checked: new Set(dept==='ALL' ? all.map(c=>c.code) : effective), all, dis: disAttr };
     return `<div style="border-top:1px solid var(--a-border);padding-top:14px;margin-bottom:14px">
       <div class="a-form-label" style="margin-bottom:6px" id="sp-course-title">📚 Courses (${this._sp.checked.size} assigned)</div>
-      <div style="font-size:11px;color:var(--a-text-3);margin-bottom:8px">${dept==='ALL'?'This student sees every course (department set to ALL).':'Showing what this student sees now: <b>'+_esc(u.level||'their level')+'</b> · <b>'+(u.bothSems?'both semesters':_esc((_normSem((LS.getSettings()||{}).semester)||'First')+' semester only'))+'</b>. "default" = normally included for '+_esc(dept)+'. Search to add a course from another level or semester just for this student — it applies instantly.'}</div>
-      ${dept==='ALL' ? '' : `<input class="a-inp" placeholder="Search all ${all.length} courses to add one…" style="margin-bottom:8px;font-size:12px;padding:6px 10px" oninput="AdminApp.filterStudentCourses(this)">
+      <div style="font-size:0.6875rem;color:var(--a-text-3);margin-bottom:8px">${dept==='ALL'?'This student sees every course (department set to ALL).':'Showing what this student sees now: <b>'+_esc(u.level||'their level')+'</b> · <b>'+(u.bothSems?'both semesters':_esc((_normSem((LS.getSettings()||{}).semester)||'First')+' semester only'))+'</b>. "default" = normally included for '+_esc(dept)+'. Search to add a course from another level or semester just for this student — it applies instantly.'}</div>
+      ${dept==='ALL' ? '' : `<input class="a-inp" placeholder="Search all ${all.length} courses to add one…" style="margin-bottom:8px;font-size:0.75rem;padding:6px 10px" oninput="AdminApp.filterStudentCourses(this)">
       <div id="sp-course-rows" style="max-height:220px;overflow-y:auto;border:1px solid var(--a-border);border-radius:8px;padding:6px 8px">${this._spRows('')}</div>
       <div style="display:flex;gap:8px;margin-top:8px">
         <button class="a-btn a-btn-gold a-btn-sm" onclick="AdminApp.saveStudentCourses('${_esc(code)}')" ${disAttr}>💾 Save Course List</button>
@@ -1056,11 +1057,11 @@ const AdminApp = {
     } else {
       list = sp.all.filter(c => sp.base.has(c.code) || sp.checked.has(c.code));
     }
-    if (!list.length) return `<div style="font-size:12px;color:var(--a-text-3);padding:8px 2px">${q ? 'No course matches.' : 'No courses assigned yet — search above to add one.'}</div>`;
+    if (!list.length) return `<div style="font-size:0.75rem;color:var(--a-text-3);padding:8px 2px">${q ? 'No course matches.' : 'No courses assigned yet — search above to add one.'}</div>`;
     return list.map(c => {
       const on = sp.checked.has(c.code);
-      const tag = sp.base.has(c.code) ? '<span style="font-size:10px;color:var(--a-text-3)">default</span>' : (on ? '<span style="font-size:10px;color:var(--a-gold,#E9A915)">extra</span>' : '');
-      return `<label class="sp-course-row" style="display:flex;align-items:center;gap:8px;padding:5px 2px;font-size:12px;cursor:pointer">
+      const tag = sp.base.has(c.code) ? '<span style="font-size:0.625rem;color:var(--a-text-3)">default</span>' : (on ? '<span style="font-size:0.625rem;color:var(--a-gold,#E9A915)">extra</span>' : '');
+      return `<label class="sp-course-row" style="display:flex;align-items:center;gap:8px;padding:5px 2px;font-size:0.75rem;cursor:pointer">
         <input type="checkbox" data-code="${_esc(c.code)}" ${on?'checked':''} ${sp.dis} onchange="AdminApp._spToggle(this)">
         <span class="a-badge a-badge-gray" style="min-width:70px;text-align:center">${_esc(c.code)}</span>
         <span style="flex:1">${_esc(c.name||c.code)}</span>
@@ -1120,7 +1121,7 @@ const AdminApp = {
       const daysLeft = Math.max(0, Math.ceil((u.aiPlanExpiresAt - now) / 86400000));
       return `<div style="border-top:1px solid var(--a-border);padding-top:14px;margin-bottom:14px">
         <div class="a-form-label" style="margin-bottom:8px">🤖 AI Study Assistant</div>
-        <div style="font-size:12px;color:#ff6b81;margin-bottom:8px">🔥 Exam Pass active — ${daysLeft} day${daysLeft!==1?'s':''} left, unlimited uses (expires ${new Date(u.aiPlanExpiresAt).toLocaleDateString('en-NG')})</div>
+        <div style="font-size:0.75rem;color:#ff6b81;margin-bottom:8px">🔥 Exam Pass active — ${daysLeft} day${daysLeft!==1?'s':''} left, unlimited uses (expires ${new Date(u.aiPlanExpiresAt).toLocaleDateString('en-NG')})</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           ${examPassBtn}
           <button class="a-btn a-btn-red a-btn-sm" onclick="AdminApp.revertToFree('${_esc(code)}')" ${disAttr}>Revert to Free</button>
@@ -1131,18 +1132,18 @@ const AdminApp = {
       const daysLeft = Math.max(0, Math.ceil((u.aiPlanExpiresAt - now) / 86400000));
       return `<div style="border-top:1px solid var(--a-border);padding-top:14px;margin-bottom:14px">
         <div class="a-form-label" style="margin-bottom:8px">🤖 AI Study Assistant</div>
-        <div style="font-size:12px;color:var(--a-gold,#E9A915);margin-bottom:8px">💎 Plus active — ${daysLeft} day${daysLeft!==1?'s':''} left (expires ${new Date(u.aiPlanExpiresAt).toLocaleDateString('en-NG')})</div>
+        <div style="font-size:0.75rem;color:var(--a-gold,#E9A915);margin-bottom:8px">💎 Plus active — ${daysLeft} day${daysLeft!==1?'s':''} left (expires ${new Date(u.aiPlanExpiresAt).toLocaleDateString('en-NG')})</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="a-btn a-btn-gold a-btn-sm" onclick="AdminApp.upgradeToPlus('${_esc(code)}')" ${disAttr}>+30 Days</button>
           ${examPassBtn}
           <button class="a-btn a-btn-red a-btn-sm" onclick="AdminApp.revertToFree('${_esc(code)}')" ${disAttr}>Revert to Free</button>
         </div>
-        <div style="font-size:10.5px;color:var(--a-text-3);margin-top:6px">⚠ Activating Exam Pass will replace this Plus period — remaining Plus days are not preserved once Exam Pass expires (student falls back to Badge/Free).</div>
+        <div style="font-size:0.6562rem;color:var(--a-text-3);margin-top:6px">⚠ Activating Exam Pass will replace this Plus period — remaining Plus days are not preserved once Exam Pass expires (student falls back to Badge/Free).</div>
       </div>`;
     }
     return `<div style="border-top:1px solid var(--a-border);padding-top:14px;margin-bottom:14px">
       <div class="a-form-label" style="margin-bottom:8px">🤖 AI Study Assistant</div>
-      <div style="font-size:12px;color:var(--a-text-3);margin-bottom:8px">Currently: ${LS.getBadges(code).length>0?'⭐ Badge Holder (3 uses/day)':'🆓 Free (1 use/day)'}</div>
+      <div style="font-size:0.75rem;color:var(--a-text-3);margin-bottom:8px">Currently: ${LS.getBadges(code).length>0?'⭐ Badge Holder (3 uses/day)':'🆓 Free (1 use/day)'}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="a-btn a-btn-gold a-btn-sm" onclick="AdminApp.upgradeToPlus('${_esc(code)}')" ${disAttr}>💎 Upgrade to Plus (30 days, 10/day)</button>
         ${examPassBtn}
@@ -1292,7 +1293,7 @@ const AdminApp = {
     if (this._lc.cohort && !groups[this._lc.cohort]) this._lc.cohort = null;
     const chip = k => `<button class="a-btn a-btn-sm ${this._lc.cohort === k ? 'a-btn-gold' : 'a-btn-outline'}" onclick="AdminApp.lcPick(this.dataset.k)" data-k="${_esc(k)}">${_esc(k)} · ${groups[k].length}</button>`;
     let html = `<div class="a-card"><div class="a-card-title">Cohorts (active codes)</div>
-      <div style="font-size:12px;color:var(--a-text-3);margin-bottom:10px">A cohort is the session a student was admitted. Pick one, tick the students who have graduated or left, and retire them. Retired codes stop working immediately and are kept in the archive — they can be restored. A code is never retired automatically, and a student signing out never retires or frees anything.</div>
+      <div style="font-size:0.75rem;color:var(--a-text-3);margin-bottom:10px">A cohort is the session a student was admitted. Pick one, tick the students who have graduated or left, and retire them. Retired codes stop working immediately and are kept in the archive — they can be restored. A code is never retired automatically, and a student signing out never retires or frees anything.</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">${keys.length ? keys.map(chip).join('') : '<span style="color:var(--a-text-3)">No active codes.</span>'}</div></div>`;
     const cur = this._lc.cohort;
     if (cur) {
@@ -1304,10 +1305,10 @@ const AdminApp = {
           <select class="a-sel" onchange="AdminApp.lcLevel(this.value)" style="max-width:120px"><option value="">All levels</option>${['100L','200L','300L','400L','500L','ALL'].map(l => `<option ${lvl === l ? 'selected' : ''}>${l}</option>`).join('')}</select>
           <button class="a-btn a-btn-sm a-btn-outline" onclick="AdminApp.lcSelectAll(true)">Select all shown</button>
           <button class="a-btn a-btn-sm a-btn-outline" onclick="AdminApp.lcSelectAll(false)">Clear</button>
-          <span style="font-size:12px;color:var(--a-text-3)">${sel.size} selected</span>
+          <span style="font-size:0.75rem;color:var(--a-text-3)">${sel.size} selected</span>
         </div>
         <div style="max-height:340px;overflow:auto;border:1px solid var(--a-border);border-radius:10px">
-          ${list.map(u => `<label style="display:flex;gap:10px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--a-border);cursor:pointer;font-size:13px">
+          ${list.map(u => `<label style="display:flex;gap:10px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--a-border);cursor:pointer;font-size:0.8125rem">
             <input type="checkbox" ${sel.has(u.code) ? 'checked' : ''} onchange="AdminApp.lcToggle(this.dataset.c,this.checked)" data-c="${_esc(u.code)}">
             <span style="font-weight:600">${_esc(u.code)}</span><span style="flex:1;color:var(--a-text-2)">${_esc(u.name || 'Not yet activated')}</span>
             <span class="a-badge a-badge-blue">${_esc(u.dept)}</span><span>${_esc(u.level)}</span></label>`).join('') || '<div style="padding:14px;color:var(--a-text-3)">No students match.</div>'}
@@ -1318,17 +1319,17 @@ const AdminApp = {
           <button class="a-btn a-btn-red" onclick="AdminApp.lcRetire()">🎓 Retire selected</button></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">
           <input class="a-inp" id="lc-setcohort" placeholder="Set cohort for selected, e.g. 2022/2023" maxlength="20" style="flex:1;min-width:200px">
-          <button class="a-btn a-btn-outline" onclick="AdminApp.lcSetCohort()">Set cohort</button></div>` : '<div style="margin-top:10px;font-size:12px;color:var(--a-text-3)">Viewer access: read only.</div>'}
+          <button class="a-btn a-btn-outline" onclick="AdminApp.lcSetCohort()">Set cohort</button></div>` : '<div style="margin-top:10px;font-size:0.75rem;color:var(--a-text-3)">Viewer access: read only.</div>'}
       </div>`;
     }
-    html += `<div class="a-card"><div class="a-card-title">Archive (retired codes)</div><div id="lc-archive" style="font-size:13px;color:var(--a-text-3)">Loading…</div></div>`;
+    html += `<div class="a-card"><div class="a-card-title">Archive (retired codes)</div><div id="lc-archive" style="font-size:0.8125rem;color:var(--a-text-3)">Loading…</div></div>`;
     host.innerHTML = html;
     const arch = await this._ensureArchive(true);
     const el = document.getElementById('lc-archive'); if (!el) return;
     if (!arch || !arch.length) { el.textContent = 'Nothing archived yet.'; return; }
     el.innerHTML = arch.map(a => `<div style="display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--a-border);flex-wrap:wrap">
         <span style="font-weight:600">${_esc(a.code)}</span><span style="flex:1;min-width:120px;color:var(--a-text-2)">${_esc(a.name || 'Not yet activated')} · ${_esc(a.dept || '')} ${_esc(a.level || '')}</span>
-        <span class="a-badge a-badge-gray">${_esc(a.reason || 'Retired')}</span><span style="font-size:11px">${_esc(String(a.retired_at || '').slice(0, 10))}</span>
+        <span class="a-badge a-badge-gray">${_esc(a.reason || 'Retired')}</span><span style="font-size:0.6875rem">${_esc(String(a.retired_at || '').slice(0, 10))}</span>
         ${full ? `<button class="a-btn a-btn-sm a-btn-green" data-c="${_esc(a.code)}" onclick="AdminApp.lcRestore(this.dataset.c)">Restore</button>` : ''}</div>`).join('');
   },
   lcPick(k) { this._lc.cohort = this._lc.cohort === k ? null : k; this._lc.sel = new Set(); this.renderLifecycle(); },
@@ -1444,9 +1445,9 @@ const AdminApp = {
     if (!el) return;
     /* "show more" (created once, under the list) */
     let pg = document.getElementById('course-pager');
-    if (!pg) { pg = document.createElement('div'); pg.id = 'course-pager'; pg.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:12px;padding:10px;font-size:12px;color:var(--a-text-2)'; el.insertAdjacentElement('afterend', pg); }
+    if (!pg) { pg = document.createElement('div'); pg.id = 'course-pager'; pg.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:12px;padding:10px;font-size:0.75rem;color:var(--a-text-2)'; el.insertAdjacentElement('afterend', pg); }
     pg.innerHTML = total > slice.length ? `<span>Showing ${slice.length} of ${total} — type to narrow</span><button class="a-btn a-btn-sm a-btn-outline" onclick="AdminApp.courseMore()">Show ${this._CRS_PS} more</button>` : (total ? `<span>${total} shown</span>` : '');
-    if (!total) { el.innerHTML = '<div style="color:var(--a-text-3);font-size:13px;padding:20px">No courses match your search.</div>'; return; }
+    if (!total) { el.innerHTML = '<div style="color:var(--a-text-3);font-size:0.8125rem;padding:20px">No courses match your search.</div>'; return; }
     el.innerHTML = slice.map(c => { const k = _esc(c.code); return `
       <div class="a-course-row">
         <div class="a-course-code" style="cursor:pointer" title="Edit icon, color, or rename code"
@@ -1456,8 +1457,8 @@ const AdminApp = {
         <input class="a-course-inp" value="${_esc(Array.isArray(c.dept)?c.dept.join(','):c.dept||'')}"
           placeholder="Depts e.g. ECN,ACC" style="text-transform:uppercase"
           ${isViewer?'disabled':''} onchange="AdminApp.updateCourseField('${k}','dept',this.value.toUpperCase())">
-        <div style="font-size:11px;color:var(--a-text-3)">${_codeLevel(c.code)}</div>
-        <select class="a-sel" style="font-size:11px;padding:4px 6px" ${isViewer?'disabled':''} onchange="AdminApp.updateCourseField('${k}','semester',this.value)">
+        <div style="font-size:0.6875rem;color:var(--a-text-3)">${_codeLevel(c.code)}</div>
+        <select class="a-sel" style="font-size:0.6875rem;padding:4px 6px" ${isViewer?'disabled':''} onchange="AdminApp.updateCourseField('${k}','semester',this.value)">
           <option value="" ${!c.semester?'selected':''}>—</option>
           <option value="First" ${c.semester==='First'?'selected':''}>First</option>
           <option value="Second" ${c.semester==='Second'?'selected':''}>Second</option>
@@ -1597,14 +1598,14 @@ const AdminApp = {
       </div>
 
  <div class="a-form-label" style="margin-bottom:6px">Icon <span style="font-weight:400;color:var(--a-text-3)">— paste any emoji</span></div>
-      <input id="cp-icon-custom" class="a-inp" type="text" maxlength="16" value="${_esc(this._cpIcon)}" placeholder="Type or paste any emoji…" oninput="AdminApp._typeCpIcon(this.value)" style="font-size:22px;text-align:center;margin-bottom:8px;max-width:180px" ${disAttr}>
+      <input id="cp-icon-custom" class="a-inp" type="text" maxlength="16" value="${_esc(this._cpIcon)}" placeholder="Type or paste any emoji…" oninput="AdminApp._typeCpIcon(this.value)" style="font-size:1.375rem;text-align:center;margin-bottom:8px;max-width:180px" ${disAttr}>
 
       <div class="a-form-label" style="margin-bottom:6px">Color</div>
       <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
         <input type="color" id="cp-color-input" value="${this._cpColor}" ${disAttr}
           style="width:56px;height:56px;border-radius:12px;border:2px solid var(--a-border);cursor:pointer;padding:0;background:none"
           oninput="AdminApp._pickCpColor(this.value)">
-        <div style="font-size:12px;color:var(--a-text-2)">
+        <div style="font-size:0.75rem;color:var(--a-text-2)">
           Tap the swatch to open your device's color picker — dial in any exact shade, drag the hue slider, or type a hex code directly.
           <div style="margin-top:4px;font-family:monospace;font-weight:700;color:var(--a-text-1)" id="cp-color-hex">${this._cpColor}</div>
         </div>
@@ -1615,7 +1616,7 @@ const AdminApp = {
 
       <div style="border-top:1px solid var(--a-border);padding-top:14px">
         <div class="a-form-label" style="margin-bottom:6px">Rename Course Code</div>
-        <div class="a-page-sub" style="margin-bottom:8px;font-size:11px">
+        <div class="a-page-sub" style="margin-bottom:8px;font-size:0.6875rem">
           Careful — moves this course's uploaded content (notes/textbook/questions) to the new code, then removes the old one. Typo fixes belong here, not in the name field above.
         </div>
         <div style="display:flex;gap:8px">
@@ -2063,12 +2064,12 @@ const AdminApp = {
   renderActivityLog() {
     const el = document.getElementById('activity-log-list'); if (!el) return;
     const log = LS.getActivity();
-    if (!log.length) { el.innerHTML = '<div style="color:var(--a-text-3);font-size:12.5px;padding:10px 0">No activity recorded yet.</div>'; return; }
+    if (!log.length) { el.innerHTML = '<div style="color:var(--a-text-3);font-size:0.7812rem;padding:10px 0">No activity recorded yet.</div>'; return; }
     el.innerHTML = log.slice(0, 40).map(e => `
-      <div style="display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--a-border);font-size:12.5px">
+      <div style="display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--a-border);font-size:0.7812rem">
         <span class="a-badge a-badge-gold" style="flex-shrink:0">${_esc(e.user||'—')}</span>
         <span style="color:var(--a-text-1);flex:1">${_esc(e.action||'')}</span>
-        <span style="color:var(--a-text-3);font-size:11px;flex-shrink:0">${new Date(e.ts).toLocaleString()}</span>
+        <span style="color:var(--a-text-3);font-size:0.6875rem;flex-shrink:0">${new Date(e.ts).toLocaleString()}</span>
       </div>`).join('');
   },
 
@@ -2186,7 +2187,7 @@ const AdminApp = {
       });
     }
 
-    if (!deptCodes.length) { el.innerHTML = `<div style="color:var(--a-text-3);font-size:13px;padding:20px">${q?'No departments or courses match your search.':'No courses in the catalogue yet.'}</div>`; return; }
+    if (!deptCodes.length) { el.innerHTML = `<div style="color:var(--a-text-3);font-size:0.8125rem;padding:20px">${q?'No departments or courses match your search.':'No courses in the catalogue yet.'}</div>`; return; }
 
     el.innerHTML = deptCodes.map(d => {
       const dname = adminDepts[d]?.name || DEPT_NAMES[d] || d;
@@ -2197,22 +2198,22 @@ const AdminApp = {
           const list = sems[sem];
           if (!list.length) return '';
           return `<details style="margin:6px 0 6px 16px">
-            <summary style="cursor:pointer;font-size:12px;color:var(--a-text-2);padding:4px 0">${sem} Semester <span style="color:var(--a-text-3)">(${list.length})</span></summary>
+            <summary style="cursor:pointer;font-size:0.75rem;color:var(--a-text-2);padding:4px 0">${sem} Semester <span style="color:var(--a-text-3)">(${list.length})</span></summary>
             <div style="display:flex;flex-wrap:wrap;gap:6px;padding:6px 0 6px 12px">
               ${list.sort((a,b)=>a.code.localeCompare(b.code)).map(c => `<span class="a-badge a-badge-blue" style="cursor:pointer" onclick="AdminApp.jumpToEditor('${_esc(c.code)}')" title="Open in Course Editor">${_esc(c.icon||'📚')} ${_esc(c.code)} — ${_esc(c.name||'')}</span>`).join('')}
             </div>
           </details>`;
         }).join('');
         return `<details style="margin:4px 0 4px 14px" open>
-          <summary style="cursor:pointer;font-size:12.5px;font-weight:600;color:var(--a-text-1);padding:5px 0">${lv} <span style="color:var(--a-text-3);font-weight:400">(${sems.First.length+sems.Second.length})</span></summary>
+          <summary style="cursor:pointer;font-size:0.7812rem;font-weight:600;color:var(--a-text-1);padding:5px 0">${lv} <span style="color:var(--a-text-3);font-weight:400">(${sems.First.length+sems.Second.length})</span></summary>
           ${semHtml}
         </details>`;
       }).join('');
       return `<div class="a-card" style="margin-bottom:10px;padding:14px 16px">
         <details>
           <summary style="cursor:pointer;display:flex;align-items:center;gap:8px">
-            <span style="font-size:13.5px;font-weight:700;color:var(--a-navy)">🗂️ ${_esc(d)} — ${_esc(dname)}</span>
-            <span style="font-size:11px;color:var(--a-text-3);margin-left:auto">${totalCourses} course${totalCourses!==1?'s':''}</span>
+            <span style="font-size:0.8438rem;font-weight:700;color:var(--a-navy)">🗂️ ${_esc(d)} — ${_esc(dname)}</span>
+            <span style="font-size:0.6875rem;color:var(--a-text-3);margin-left:auto">${totalCourses} course${totalCourses!==1?'s':''}</span>
           </summary>
           ${levelsHtml}
         </details>
@@ -2246,7 +2247,7 @@ const AdminApp = {
         return dept.toLowerCase().includes(q) || dname.includes(q);
       });
     }
-    if (!entries.length) { el.innerHTML = '<div style="color:var(--a-text-3);font-size:13px;padding:20px">No departments match your search.</div>'; return; }
+    if (!entries.length) { el.innerHTML = '<div style="color:var(--a-text-3);font-size:0.8125rem;padding:20px">No departments match your search.</div>'; return; }
 
     el.innerHTML = entries.map(([dept,codes]) => {
       const dname   = adminDepts[dept]?.name || DEPT_NAMES[dept] || dept;
@@ -2254,21 +2255,21 @@ const AdminApp = {
       return `<div class="a-card" style="margin-bottom:12px">
         <div class="a-card-title" style="margin-bottom:8px;flex-wrap:wrap;gap:6px">
           <span class="a-badge a-badge-blue">${dept}</span>
-          <span style="font-size:13px">${dname}</span>
+          <span style="font-size:0.8125rem">${dname}</span>
           ${adminDepts[dept]?.degree?`<span class="a-badge a-badge-gray">${_esc(adminDepts[dept].degree)}</span>`:''}
-          ${dfac?`<span style="font-size:11px;color:var(--a-text-3);font-weight:400"> — ${_esc(dfac)}${adminDepts[dept]?.department?' · '+_esc(adminDepts[dept].department):''}</span>`:''}
-          <span style="font-size:11px;color:var(--a-text-3);margin-left:auto">${codes.length} courses</span>
+          ${dfac?`<span style="font-size:0.6875rem;color:var(--a-text-3);font-weight:400"> — ${_esc(dfac)}${adminDepts[dept]?.department?' · '+_esc(adminDepts[dept].department):''}</span>`:''}
+          <span style="font-size:0.6875rem;color:var(--a-text-3);margin-left:auto">${codes.length} courses</span>
           ${adminDepts[dept]?`<button class="a-btn a-btn-outline a-btn-sm" onclick="AdminApp.editDept('${_esc(dept)}')">✏ Edit</button>`:''}
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">
           ${codes.map(code => `<span class="a-badge a-badge-gray" style="cursor:pointer" onclick="AdminApp.jumpToEditor('${code}')" title="Click to edit content for ${code}">${code}</span>`).join('')}
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <input class="a-inp" id="addtodept-${dept}" placeholder="Add course code" style="max-width:180px;padding:6px 10px;font-size:12px" oninput="this.value=this.value.toUpperCase()">
+          <input class="a-inp" id="addtodept-${dept}" placeholder="Add course code" style="max-width:180px;padding:6px 10px;font-size:0.75rem" oninput="this.value=this.value.toUpperCase()">
           <button class="a-btn a-btn-gold a-btn-sm" onclick="AdminApp.addCourseToDept('${dept}')">+ Add</button>
         </div>
       </div>`;
-    }).join('') || '<div style="color:var(--a-text-3);font-size:13px;padding:20px">No courses in catalogue yet. Add courses via the Courses tab first.</div>';
+    }).join('') || '<div style="color:var(--a-text-3);font-size:0.8125rem;padding:20px">No courses in catalogue yet. Add courses via the Courses tab first.</div>';
   },
 
   openAddDept()  {
@@ -2301,13 +2302,13 @@ const AdminApp = {
     const from = (document.getElementById('sh-from')?.value || '').trim().toUpperCase();
     const to   = (document.getElementById('sh-to')?.value || '').trim().toUpperCase();
     const box = document.getElementById('sh-list'); if (!box) return;
-    if (!from || !to || from === to) { box.innerHTML = '<div style="color:var(--a-red);font-size:13px">Enter two different department codes.</div>'; return; }
+    if (!from || !to || from === to) { box.innerHTML = '<div style="color:var(--a-red);font-size:0.8125rem">Enter two different department codes.</div>'; return; }
     const list = getLiveCourses().filter(c => (Array.isArray(c.dept) ? c.dept : [c.dept]).includes(from))
       .sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
-    if (!list.length) { box.innerHTML = `<div style="color:var(--a-text-3);font-size:13px">${_esc(from)} has no courses yet.</div>`; return; }
+    if (!list.length) { box.innerHTML = `<div style="color:var(--a-text-3);font-size:0.8125rem">${_esc(from)} has no courses yet.</div>`; return; }
     box.innerHTML = `<div style="max-height:320px;overflow:auto;border:1px solid var(--a-border);border-radius:10px;padding:6px">` + list.map(c => {
       const has = (Array.isArray(c.dept) ? c.dept : [c.dept]).includes(to);
-      return `<label style="display:flex;gap:10px;align-items:center;padding:7px 8px;font-size:13px;${has ? 'opacity:.55' : ''}"><input type="checkbox" class="sh-chk" value="${_esc(c.code)}" ${has ? 'checked disabled' : ''} style="width:18px;height:18px"><b>${_esc(c.code)}</b> ${_esc(c.name || '')} ${has ? `<span class="a-badge a-badge-gray">already in ${_esc(to)}</span>` : ''}</label>`;
+      return `<label style="display:flex;gap:10px;align-items:center;padding:7px 8px;font-size:0.8125rem;${has ? 'opacity:.55' : ''}"><input type="checkbox" class="sh-chk" value="${_esc(c.code)}" ${has ? 'checked disabled' : ''} style="width:18px;height:18px"><b>${_esc(c.code)}</b> ${_esc(c.name || '')} ${has ? `<span class="a-badge a-badge-gray">already in ${_esc(to)}</span>` : ''}</label>`;
     }).join('') + '</div>';
   },
   shareTick(on) { document.querySelectorAll('#sh-list .sh-chk:not(:disabled)').forEach(c => { c.checked = on; }); },
@@ -2522,7 +2523,7 @@ const AdminApp = {
         (l.faculty||'').toLowerCase().includes(q));
     }
 
-    if (!lookups.length) { el.innerHTML = '<div style="color:var(--a-text-3);font-size:13px;padding:20px">No lookups recorded yet.</div>'; return; }
+    if (!lookups.length) { el.innerHTML = '<div style="color:var(--a-text-3);font-size:0.8125rem;padding:20px">No lookups recorded yet.</div>'; return; }
 
     el.innerHTML = `
       <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
@@ -2532,9 +2533,9 @@ const AdminApp = {
       <div class="a-card" style="margin-bottom:8px;padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
         <span class="a-badge ${l.found?'a-badge-green':'a-badge-red'}">${l.found?'✓ Found':'✗ Not available'}</span>
         <span class="a-badge a-badge-gold">${_esc(l.code||'—')}</span>
-        <span style="font-size:12.5px;color:var(--a-text-1)">${_esc(l.dept||'—')}</span>
-        ${l.faculty ? `<span style="font-size:11.5px;color:var(--a-text-3)">· ${_esc(l.faculty)}</span>` : ''}
-        <span style="font-size:11px;color:var(--a-text-3);margin-left:auto">${new Date(l.ts).toLocaleString()}</span>
+        <span style="font-size:0.7812rem;color:var(--a-text-1)">${_esc(l.dept||'—')}</span>
+        ${l.faculty ? `<span style="font-size:0.7188rem;color:var(--a-text-3)">· ${_esc(l.faculty)}</span>` : ''}
+        <span style="font-size:0.6875rem;color:var(--a-text-3);margin-left:auto">${new Date(l.ts).toLocaleString()}</span>
         <button class="a-btn a-btn-red a-btn-sm" onclick="AdminApp.deleteLookup('${l.id}')">✕</button>
       </div>`).join('');
   },
@@ -2632,22 +2633,22 @@ const AdminApp = {
         .map(d => `<option value="${_esc(d.code)}">${_esc(d.code)} — ${_esc(d.name)}</option>`).join('');
       return `<div class="a-card" style="margin-bottom:12px">
         <div class="a-card-title" style="margin-bottom:8px;flex-wrap:wrap;gap:6px">
-          <span style="font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px">🏢 ${_esc(fac)}</span>
-          <span style="font-size:11px;color:var(--a-text-3)">${depts.length} department${depts.length===1?'':'s'}</span>
+          <span style="font-size:0.875rem;font-weight:600;display:inline-flex;align-items:center;gap:6px">🏢 ${_esc(fac)}</span>
+          <span style="font-size:0.6875rem;color:var(--a-text-3)">${depts.length} department${depts.length===1?'':'s'}</span>
           <div style="margin-left:auto;display:flex;gap:6px">
             <button class="a-btn a-btn-outline a-btn-sm" onclick="AdminApp.renameFaculty('${_esc(fac)}')">✏ Rename</button>
             <button class="a-btn a-btn-outline a-btn-sm" onclick="AdminApp.deleteFaculty('${_esc(fac)}')">🗑 Delete</button>
           </div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">
-          ${depts.length ? depts.map(d => { const hdr = (d.acad && d.acad !== _lastAcad) ? `<div style="flex-basis:100%;font-size:11px;font-weight:600;color:var(--a-text-3);margin-top:6px">${_esc(d.acad)}</div>` : ''; _lastAcad = d.acad || _lastAcad; return hdr + `
+          ${depts.length ? depts.map(d => { const hdr = (d.acad && d.acad !== _lastAcad) ? `<div style="flex-basis:100%;font-size:0.6875rem;font-weight:600;color:var(--a-text-3);margin-top:6px">${_esc(d.acad)}</div>` : ''; _lastAcad = d.acad || _lastAcad; return hdr + `
             <span class="a-badge a-badge-blue" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer" onclick="AdminApp.viewDeptCourses('${_esc(d.code)}')" title="View/edit courses in ${_esc(d.code)}">
               ${_esc(d.code)} · ${_esc(d.name)}${d.degree ? ' · ' + _esc(d.degree) : ''} (${d.count})
               <span title="Remove from faculty" style="opacity:.7" onclick="event.stopPropagation();AdminApp.removeDeptFromFaculty('${_esc(d.code)}')">✕</span>
-            </span>`; }).join('') : '<span style="font-size:12px;color:var(--a-text-3)">No departments assigned yet.</span>'}
+            </span>`; }).join('') : '<span style="font-size:0.75rem;color:var(--a-text-3)">No departments assigned yet.</span>'}
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-          <select class="a-inp" id="assign-dept-${_esc(fac)}" style="max-width:220px;padding:6px 10px;font-size:12px" ${deptOptions?'':'disabled'}>
+          <select class="a-inp" id="assign-dept-${_esc(fac)}" style="max-width:220px;padding:6px 10px;font-size:0.75rem" ${deptOptions?'':'disabled'}>
             <option value="">${deptOptions ? 'Assign existing department…' : 'No unassigned departments'}</option>
             ${deptOptions}
           </select>
@@ -2662,12 +2663,12 @@ const AdminApp = {
         <div style="display:flex;flex-wrap:wrap;gap:6px">
           ${unassigned.sort((a,b)=>a.code.localeCompare(b.code)).map(d=>`<span class="a-badge a-badge-gray">${_esc(d.code)} · ${_esc(d.name)} (${d.count})</span>`).join('')}
         </div>
-        <div style="font-size:12px;color:var(--a-text-3);margin-top:8px">Use the "Assign existing department" dropdown on any faculty card above to place these.</div>
+        <div style="font-size:0.75rem;color:var(--a-text-3);margin-top:8px">Use the "Assign existing department" dropdown on any faculty card above to place these.</div>
       </div>` : '';
 
     el.innerHTML = (cards + unassignedCard) || (q
-      ? '<div style="color:var(--a-text-3);font-size:13px;padding:20px">No faculties match your search.</div>'
-      : '<div style="color:var(--a-text-3);font-size:13px;padding:20px">No faculties yet. Click "New Faculty" to create one.</div>');
+      ? '<div style="color:var(--a-text-3);font-size:0.8125rem;padding:20px">No faculties match your search.</div>'
+      : '<div style="color:var(--a-text-3);font-size:0.8125rem;padding:20px">No faculties yet. Click "New Faculty" to create one.</div>');
   },
 
   openAddFaculty()  { const f=document.getElementById('add-faculty-form'); if(f) f.style.display='block'; },
@@ -2831,14 +2832,14 @@ const AdminApp = {
         (s.details||'').toLowerCase().includes(q));
     }
     if (!el) return;
-    if (!subs.length) { el.innerHTML = `<div style="color:var(--a-text-3);font-size:13px;padding:20px">${q ? 'No submissions match your search.' : 'No submissions yet. This fills up automatically when a student uses the "Submit missing course/notes" form on the portal.'}</div>`; return; }
+    if (!subs.length) { el.innerHTML = `<div style="color:var(--a-text-3);font-size:0.8125rem;padding:20px">${q ? 'No submissions match your search.' : 'No submissions yet. This fills up automatically when a student uses the "Submit missing course/notes" form on the portal.'}</div>`; return; }
 
     el.innerHTML = subs.map(s => {
       if (this._editingSubId === s.id) {
         return `<div class="a-card" style="margin-bottom:12px;border-color:var(--a-gold-bdr)">
           <div class="a-card-title" style="flex-wrap:wrap;gap:6px">
             <span class="a-badge a-badge-gold">${_esc(s.code||'No code')}</span>
-            <span style="font-size:13px;font-weight:600">${_esc(s.name||'Unnamed student')}</span>
+            <span style="font-size:0.8125rem;font-weight:600">${_esc(s.name||'Unnamed student')}</span>
           </div>
           <div class="a-form-row" style="margin-bottom:8px">
             <input class="a-inp" id="sub-edit-dept-${s.id}" value="${_esc(s.dept||'')}" placeholder="Department" style="flex:1">
@@ -2855,14 +2856,14 @@ const AdminApp = {
       <div class="a-card" style="margin-bottom:12px;${s.status==='done'?'opacity:.6':''}">
         <div class="a-card-title" style="flex-wrap:wrap;gap:6px">
           <span class="a-badge a-badge-gold">${_esc(s.code||'No code')}</span>
-          <span style="font-size:13px;font-weight:600">${_esc(s.name||'Unnamed student')}</span>
-          <span style="font-size:11px;color:var(--a-text-3);margin-left:auto">${new Date(s.ts).toLocaleString()}</span>
+          <span style="font-size:0.8125rem;font-weight:600">${_esc(s.name||'Unnamed student')}</span>
+          <span style="font-size:0.6875rem;color:var(--a-text-3);margin-left:auto">${new Date(s.ts).toLocaleString()}</span>
         </div>
-        <div style="font-size:12px;color:var(--a-text-2);margin-bottom:8px">
+        <div style="font-size:0.75rem;color:var(--a-text-2);margin-bottom:8px">
           <span class="a-badge a-badge-blue">${_esc(s.dept||'—')}</span>
           ${s.faculty ? `<span class="a-badge a-badge-gray">${_esc(s.faculty)}</span>` : ''}
         </div>
-        <div style="font-size:13px;color:var(--a-text-1);white-space:pre-wrap;margin-bottom:10px">${_esc(s.details||'')}</div>
+        <div style="font-size:0.8125rem;color:var(--a-text-1);white-space:pre-wrap;margin-bottom:10px">${_esc(s.details||'')}</div>
         ${s.fileURL ? (
           s.fileType && s.fileType.startsWith('image/')
             ? `<div style="margin-bottom:10px"><img src="${s.fileURL}" alt="attachment" style="max-width:180px;max-height:180px;border-radius:8px;border:1px solid var(--a-border);cursor:pointer" onclick="window.open('${s.fileURL}','_blank')"></div>`

@@ -9,28 +9,29 @@ const SelfServe = {
   _style: `
     #ss-ov{position:fixed;inset:0;z-index:9800;background:rgba(3,8,18,.78);display:flex;align-items:flex-start;justify-content:center;padding:18px 12px;overflow:auto;font-family:'Inter',system-ui,sans-serif;color:#fff}
     #ss-card{width:100%;max-width:420px;background:linear-gradient(160deg,#0f2347,#071226);border:1px solid rgba(255,204,0,.22);border-radius:18px;padding:22px 20px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
-    #ss-card h2{margin:0 0 4px;font:800 18px 'Sora',sans-serif;color:#FFD866}
-    #ss-card p{margin:0 0 14px;font-size:12.5px;line-height:1.5;color:rgba(255,255,255,.72)}
-    #ss-card label{display:block;font-size:10.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:rgba(255,255,255,.6);margin:12px 0 5px}
-    #ss-card select,#ss-card input{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font:600 14px 'Inter',sans-serif}
+    #ss-card h2{margin:0 0 4px;font:800 1.125rem 'Sora',sans-serif;color:#FFD866}
+    #ss-card p{margin:0 0 14px;font-size:0.7812rem;line-height:1.5;color:rgba(255,255,255,.72)}
+    #ss-card label{display:block;font-size:0.6562rem;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:rgba(255,255,255,.6);margin:12px 0 5px}
+    #ss-card select,#ss-card input{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font:600 0.875rem 'Inter',sans-serif}
     #ss-card select option{background:#0f2347;color:#fff}
     .ss-plans{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
     .ss-plan{border:1.5px solid rgba(255,255,255,.14);border-radius:12px;padding:11px 10px;text-align:center;cursor:pointer;background:rgba(255,255,255,.04)}
     .ss-plan.on{border-color:#FFCC00;background:rgba(255,204,0,.12)}
-    .ss-plan b{display:block;font:800 14px 'Sora',sans-serif;color:#fff}
-    .ss-plan span{display:block;font-size:11px;color:rgba(255,255,255,.6);margin-top:3px}
-    .ss-plan em{display:block;font:800 15px 'Sora',sans-serif;color:#FFD866;font-style:normal;margin-top:5px}
-    #ss-go{width:100%;margin-top:16px;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#FFCC00,#FFD740);color:#1a1300;font:800 15px 'Sora',sans-serif;cursor:pointer}
+    .ss-plan b{display:block;font:800 0.875rem 'Sora',sans-serif;color:#fff}
+    .ss-plan span{display:block;font-size:0.6875rem;color:rgba(255,255,255,.6);margin-top:3px}
+    .ss-plan em{display:block;font:800 0.9375rem 'Sora',sans-serif;color:#FFD866;font-style:normal;margin-top:5px}
+    #ss-go{width:100%;margin-top:16px;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#FFCC00,#FFD740);color:#1a1300;font:800 0.9375rem 'Sora',sans-serif;cursor:pointer}
     #ss-go:disabled{opacity:.5;cursor:default}
-    #ss-msg{min-height:18px;margin-top:10px;font-size:12.5px;color:#ffb3b3;text-align:center}
-    #ss-close{float:right;background:none;border:none;color:rgba(255,255,255,.7);font-size:22px;cursor:pointer;line-height:1}
-    .ss-code{font:800 26px 'Sora',monospace;letter-spacing:1.5px;color:#FFD866;background:rgba(0,0,0,.35);border:1px dashed rgba(255,204,0,.5);border-radius:12px;padding:14px;text-align:center;margin:14px 0;user-select:all}
+    #ss-msg{min-height:18px;margin-top:10px;font-size:0.7812rem;color:#ffb3b3;text-align:center}
+    #ss-close{float:right;background:none;border:none;color:rgba(255,255,255,.7);font-size:1.375rem;cursor:pointer;line-height:1}
+    .ss-code{font:800 1.625rem 'Sora',monospace;letter-spacing:1.5px;color:#FFD866;background:rgba(0,0,0,.35);border:1px dashed rgba(255,204,0,.5);border-radius:12px;padding:14px;text-align:center;margin:14px 0;user-select:all}
     .ss-code-row{display:flex;gap:8px;align-items:stretch;margin:14px 0}
-    .ss-code-row .ss-code{flex:1;margin:0;font-size:22px}
-    .ss-copy{flex:none;padding:0 16px;border-radius:12px;border:1px solid rgba(255,204,0,.5);background:rgba(255,204,0,.12);color:#FFD866;font:800 13px 'Sora',sans-serif;cursor:pointer}
+    .ss-code-row .ss-code{flex:1;margin:0;font-size:1.375rem}
+    .ss-copy{flex:none;padding:0 16px;border-radius:12px;border:1px solid rgba(255,204,0,.5);background:rgba(255,204,0,.12);color:#FFD866;font:800 0.8125rem 'Sora',sans-serif;cursor:pointer}
     .ss-copy:active{transform:scale(.96)}
-    .ss-link{background:none;border:none;color:#FFD866;font:700 12.5px 'Inter',sans-serif;text-decoration:underline;cursor:pointer;padding:6px 0;display:block;margin:10px auto 0}
-    .ss-hint{font-size:11.5px;color:rgba(255,255,255,.55);margin-top:8px}
+    .ss-link{background:none;border:none;color:#FFD866;font:700 0.7812rem 'Inter',sans-serif;text-decoration:underline;cursor:pointer;padding:6px 0;display:block;margin:10px auto 0}
+    .ss-hint{font-size:0.7188rem;color:rgba(255,255,255,.55);margin-top:8px}
+    .ss-hint.ss-warn{color:#FFB020;font-weight:600}
     .ss-spin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,204,0,.2);border-top-color:#FFCC00;margin:18px auto;animation:ssSpin .9s linear infinite}
     @keyframes ssSpin{to{transform:rotate(360deg)}}`,
 
@@ -130,18 +131,31 @@ const SelfServe = {
         <div class="ss-plan on" data-plan="semester"><b>Semester</b><span>Current semester only</span><em>${this._naira(p.semester)}</em></div>
         <div class="ss-plan" data-plan="session"><b>Full session</b><span>Both semesters · to ${this._esc(q.sessionEnd || '')}</span><em>${this._naira(p.session)}</em></div>
       </div>
-      <p class="ss-hint">Your courses are set automatically for your department and level.</p>
+      <p class="ss-hint" id="ss-ready">Your courses are set automatically for your department and level.</p>
       <button id="ss-go" type="button">Continue to payment →</button>
       <button id="ss-lost" type="button" class="ss-link">Lost your access code?</button>`;
 
     let plan = 'semester';
-    const refreshOption = () => this._drawOption(q);
+    const ready = q.ready || {};
+    const isReady = (d, l) => Array.isArray(ready[d]) && ready[d].includes(l);
+    const refreshOption = () => {
+      this._drawOption(q);
+      /* v2.15.0: levels without uploaded courses cannot be bought */
+      const d = dept.value;
+      [...level.options].forEach(o => { if (!o.value) return; const ok = !d || isReady(d, o.value); o.disabled = !ok; o.textContent = o.value + (ok ? '' : ' · courses coming soon'); });
+      if (level.value && d && !isReady(d, level.value)) level.value = '';
+      const hint = document.getElementById('ss-ready'), go = document.getElementById('ss-go');
+      const none = d && !['100L','200L','300L','400L','500L'].some(l => isReady(d, l));
+      hint.textContent = none ? 'Courses for this department are not uploaded yet, so payment is closed for it. Please check back soon.' : 'Your courses are set automatically for your department and level.';
+      hint.classList.toggle('ss-warn', !!none);
+      go.disabled = !!none;
+    };
     const fac = document.getElementById('ss-fac');
     const dept = document.getElementById('ss-dept');
     const level = document.getElementById('ss-level');
     fac.onchange = () => {
       dept.innerHTML = '<option value="">Choose a department</option>' + list.filter(d => d.faculty === fac.value)
-        .map(d => `<option value="${this._esc(d.code)}">${this._esc(d.name)}</option>`).join('');
+        .map(d => `<option value="${this._esc(d.code)}">${this._esc(d.name)}${Array.isArray(ready[d.code]) && ready[d.code].length ? '' : ' · coming soon'}</option>`).join('');
       refreshOption();
     };
     dept.onchange = refreshOption;
@@ -164,6 +178,7 @@ const SelfServe = {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg.textContent = 'Enter a valid email address.'; return; }
       if (!faculty || !deptVal) { msg.textContent = 'Choose your faculty and department.'; return; }
       if (!levelVal) { msg.textContent = 'Choose your level.'; return; }
+      if (!isReady(deptVal, levelVal)) { msg.textContent = this._errText('no_courses'); return; }
       const optEl = document.getElementById('ss-opt');
       const option = optEl ? optEl.value : '';
       if (optEl && !option) { msg.textContent = 'Choose your stream.'; return; }
@@ -209,7 +224,7 @@ const SelfServe = {
       bad_email: 'That email address does not look right.', bad_department: 'Choose a department from the list.',
       bad_level: 'Choose a level.', bad_plan: 'Choose a plan.', sales_off: 'Online sales are closed right now.',
       sales_closed: 'Sales for this session have closed.', payment_unavailable: 'Payment could not start. Try again in a moment.',
-      pick_option: 'Choose your stream.', bad_option: 'That stream is not offered for this department.',
+      pick_option: 'Choose your stream.', no_courses: 'Courses for this department and level are not uploaded yet, so payment is closed for it. Please check back soon.', bad_option: 'That stream is not offered for this department.',
     })[code] || 'Something went wrong. Try again.';
   },
 

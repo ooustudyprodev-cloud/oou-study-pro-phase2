@@ -16,11 +16,12 @@ Everything the app needs on the Supabase side lives here, so you can set up anot
 2. `20261224120000_device_reset_requests.sql`: the device reset request button and the admin approval list.
 3. `20261225090000_group_chats.sql`: faculty and class group chats, group tags, class rep and assistant rep, pins, mutes and bans, reports, the 30-second slow mode and the 4-month clean-up.
 4. `20261225091000_admin_sales_daily.sql`: daily sales for the admin Command Center chart.
+5. `20261225100000_rep_claims_and_sales_ready.sql`: class rep claims (a student nominates themself, 5 to 10 classmates confirm, the admin approves) and sales readiness (payment only opens for a department and level whose courses have content). Not in the snapshot yet: run it after `schema_snapshot.sql`.
 
 ## Setting up a new Supabase account
 
-1. Open SQL Editor, paste all of `schema_snapshot.sql` and run it.
-2. If the account already has the older OOU Study Pro tables, skip the snapshot and run the four migrations above one by one instead. Run each one only once.
+1. Open SQL Editor, paste all of `schema_snapshot.sql` and run it, then run migration 5.
+2. If the account already has the older OOU Study Pro tables, skip the snapshot and run the five migrations above one by one instead. Run each one only once.
 3. Make yourself an admin: sign up once on the login page, then run
    `insert into admins (user_id, role, display_name) select id, 'full', 'Admin' from auth.users where email = 'YOUR_EMAIL';`
 

@@ -19,12 +19,16 @@ const CommandCenter = {
       <div class="a-card">
         <div class="cc-head"><div class="a-card-title">Sales · last 14 days</div><small>self-serve · Paystack</small></div>
         <div class="cc-kpis"><div><small>Today</small><b class="g" id="cc-today">—</b></div><div><small>Last 7 days</small><b id="cc-week">—</b></div><div><small>Codes today</small><b id="cc-codes">—</b></div></div>
-        <div class="cc-chart" id="cc-chart"><div style="font-size:12px;color:var(--a-text-3);padding:40px 0;text-align:center">Loading…</div></div>
+        <div class="cc-chart" id="cc-chart"><div style="font-size:0.75rem;color:var(--a-text-3);padding:40px 0;text-align:center">Loading…</div></div>
       </div>
       <div class="cc-side">
         <div class="a-card">
           <div class="cc-head"><div class="a-card-title">Device requests</div><button class="cc-link" type="button" onclick="AdminApp.goTab('devices')">Open</button></div>
           <div id="cc-devices"><div class="cc-sub">Loading…</div></div>
+        </div>
+        <div class="a-card">
+          <div class="cc-head"><div class="a-card-title">Payment readiness</div><button class="cc-link" type="button" onclick="AdminApp.goTab('readiness')">Open</button></div>
+          <div id="cc-ready"><div class="cc-sub">Loading…</div></div>
         </div>
         <div class="a-card">
           <div class="cc-head"><div class="a-card-title">Group chats</div><button class="cc-link" type="button" onclick="AdminApp.goTab('chats')">Open</button></div>
@@ -37,13 +41,13 @@ const CommandCenter = {
 
   async render() {
     if (!document.getElementById('cc-row')) this.mount();
-    await Promise.all([this.sales(), this.devices(), this.chats()]);
+    await Promise.all([this.sales(), this.devices(), this.chats(), this.ready()]);
   },
 
   async sales() {
     const r = await CloudSync._adminRpc('admin_sales_daily', { p_days: 14 });
     const el = document.getElementById('cc-chart'); if (!el) return;
-    if (!r.ok || !Array.isArray(r.data)) { el.innerHTML = '<div style="font-size:12px;color:var(--a-text-3);padding:40px 0;text-align:center">Sales need a full admin sign-in.</div>'; return; }
+    if (!r.ok || !Array.isArray(r.data)) { el.innerHTML = '<div style="font-size:0.75rem;color:var(--a-text-3);padding:40px 0;text-align:center">Sales need a full admin sign-in.</div>'; return; }
     const d = r.data, today = d[d.length - 1] || { kobo: 0, count: 0 };
     document.getElementById('cc-today').textContent = this._naira(today.kobo);
     document.getElementById('cc-week').textContent = this._naira(d.slice(-7).reduce((a, x) => a + Number(x.kobo || 0), 0));
@@ -71,6 +75,14 @@ const CommandCenter = {
       p.slice(0, 3).map(x => `<div class="cc-dr"><span>${this._esc(x.name || x.code)}<small>${this._esc(x.code)} · ${this._esc(x.label || 'new device')}</small></span></div>`).join('');
   },
 
+  async ready() {
+    const el = document.getElementById('cc-ready'); if (!el) return;
+    if (typeof ReadinessAdmin === 'undefined' || !(await ReadinessAdmin.refresh())) { el.innerHTML = '<div class="cc-sub">Could not load.</div>'; return; }
+    const s = ReadinessAdmin.summary();
+    el.innerHTML = `<div class="cc-big">${s.open}</div><div class="cc-sub">class levels open for payment</div>` +
+      (s.emptyPaid ? `<div class="cc-sub" style="margin-top:8px"><b style="color:var(--a-red)">${s.emptyPaid} level${s.emptyPaid > 1 ? 's have' : ' has'} students but no course content</b></div>` : '<div class="cc-sub" style="margin-top:8px">Levels without uploaded courses cannot be bought.</div>');
+  },
+
   async chats() {
     const el = document.getElementById('cc-chats'); if (!el) return;
     const s = typeof ChatAdmin !== 'undefined' ? await ChatAdmin.refreshBadge() : null;
@@ -79,6 +91,6 @@ const CommandCenter = {
     el.innerHTML = `<div class="cc-big">${Number(s.today).toLocaleString('en-NG')}</div>
       <div class="cc-sub">messages today · ${s.rooms} active rooms this week</div>
       <div class="cc-meter"><i style="width:${pct}%"></i></div>
-      <div class="cc-sub" style="margin-top:8px">${s.reports ? `<b style="color:var(--a-red)">${s.reports} report${s.reports > 1 ? 's' : ''} to review</b>` : 'No reports waiting'}${s.restricted ? ` · ${s.restricted} muted or banned` : ''}</div>`;
+      <div class="cc-sub" style="margin-top:8px">${s.claimsReady ? `<b style="color:var(--a-gold)">${s.claimsReady} class rep request${s.claimsReady > 1 ? 's' : ''} ready to approve</b> · ` : ''}${s.reports ? `<b style="color:var(--a-red)">${s.reports} report${s.reports > 1 ? 's' : ''} to review</b>` : 'No reports waiting'}${s.restricted ? ` · ${s.restricted} muted or banned` : ''}</div>`;
   },
 };

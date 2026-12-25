@@ -4,7 +4,8 @@
      • the faculty room (every department and level in the faculty)
      • the class room (own department and own level only)
    Text only. Real name always shows; a group tag (alias) per room is optional.
-   Class Rep and Assistant Rep (picked by the admin) can pin and remove messages in
+   Class Rep and Assistant Rep (asked for by the student, confirmed by 5-10 classmates,
+   approved by the admin) can pin and remove messages in
    their class room and are not slowed down. Slow mode: 30 seconds.
    The server keeps messages for 4 months. Everything goes through chat_* RPCs.
    ════════════════════════════════════════════════════════════════════════ */
@@ -30,7 +31,7 @@ const GroupChat = {
   _markSeen(room, id) { if (!id) return; const s = this._seen(); if ((s[room] || 0) < id) { s[room] = id; localStorage.setItem(this.SEEN_KEY, JSON.stringify(s)); } },
   _time(at) {
     const d = new Date(at), now = new Date();
-    if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Lagos' });
     const y = new Date(now); y.setDate(now.getDate() - 1);
     if (d.toDateString() === y.toDateString()) return 'Yesterday';
     return d.toLocaleDateString([], { day: 'numeric', month: 'short' });
@@ -63,6 +64,7 @@ const GroupChat = {
       <div class="gc-list" id="gc-list"><div class="gc-empty">Loading your rooms…</div></div>
       <div class="gc-room" id="gc-room" hidden>
         <div class="gc-pin" id="gc-pin" hidden></div>
+        <div class="gc-claims" id="gc-claims" hidden></div>
         <div class="gc-msgs" id="gc-msgs"></div>
         <div class="gc-compose" id="gc-compose">
           <div class="gc-slow" id="gc-slow" hidden></div>
@@ -84,7 +86,20 @@ const GroupChat = {
     el.querySelectorAll('.bn-btn[data-target]').forEach(b => b.addEventListener('click', () => Router.go(b.dataset.target)));
     document.getElementById('gc-back').addEventListener('click', () => this.closeRoom());
     document.getElementById('gc-info').addEventListener('click', () => this.openTagSheet());
-    document.getElementById('gc-send').addEventListener('click', () => this.send());
+    const sendBtn = document.getElementById('gc-send');
+    sendBtn.addEventListener('click', () => this.send());
+    /* keep the keyboard open when Send is tapped (the box keeps focus) */
+    sendBtn.addEventListener('pointerdown', e => e.preventDefault());
+    sendBtn.addEventListener('mousedown', e => e.preventDefault());
+    /* the room height follows the visible area, so the phone keyboard never hides the message box */
+    if (window.visualViewport) {
+      const fit = () => {
+        const sc = document.getElementById('s-chat'); if (!sc) return;
+        sc.style.setProperty('--gc-h', Math.round(window.visualViewport.height) + 'px');
+        if (this._room) { const box = document.getElementById('gc-msgs'); if (box && document.activeElement && document.activeElement.id === 'gc-input') box.scrollTop = box.scrollHeight; }
+      };
+      window.visualViewport.addEventListener('resize', fit); fit();
+    }
     const inp = document.getElementById('gc-input');
     inp.addEventListener('input', () => { inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, 120) + 'px'; });
     inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(min-width:700px)').matches) { e.preventDefault(); this.send(); } });
@@ -142,7 +157,7 @@ const GroupChat = {
 
   /* ── inside a room ── */
   async openRoom(room) {
-    this._room = room; this._sig = ''; this._data = null;
+    this._room = room; this._sig = ''; this._csig = ''; this._data = null;
     const r = this._rooms.find(x => x.room === room) || {};
     document.getElementById('gc-list').hidden = true;
     document.getElementById('gc-room').hidden = false;
@@ -181,6 +196,8 @@ const GroupChat = {
     if (r.error) { if (first) document.getElementById('gc-msgs').innerHTML = `<div class="gc-empty">${this._esc(this._errText(r.error))}</div>`; return; }
     this._data = r.data;
     const sig = JSON.stringify([r.data.messages.map(m => [m.id, m.removed, m.alias]), r.data.pin && r.data.pin.id, r.data.muted]);
+    const csig = JSON.stringify([r.data.claims, r.data.reps, r.data.myRole]);
+    if (csig !== this._csig) { this._csig = csig; this.renderClaims(); }
     if (sig !== this._sig) { this._sig = sig; this.renderRoom(first); }
     if (!this._wait || first) this.setWait(r.data.slowWait || 0);
   },
@@ -199,7 +216,7 @@ const GroupChat = {
       const sep = day !== lastDay ? `<div class="gc-day">${this._dayLabel(m.at)}</div>` : ''; lastDay = day;
       if (m.removed) return sep + `<div class="gc-m removed ${m.mine ? 'me' : ''}" data-id="${m.id}"><div class="gc-bub"><i>Message removed</i></div></div>`;
       const who = m.mine ? '' : `<div class="gc-who"><b>${this._esc(m.name)}</b>${m.alias ? `<span class="gc-alias">~ ${this._esc(m.alias)}</span>` : ''}${this._roleTag(m.role)}${faculty && m.dept ? `<span class="gc-lv">${this._esc(m.dept)} ${this._esc(m.level || '')}</span>` : ''}</div>`;
-      return sep + `<div class="gc-m ${m.mine ? 'me' : ''} ${m.role === 'admin' ? 'adm' : ''}" data-id="${m.id}">${who}<div class="gc-bub">${this._linkify(m.body)}<time>${new Date(m.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</time></div></div>`;
+      return sep + `<div class="gc-m ${m.mine ? 'me' : ''} ${m.role === 'admin' ? 'adm' : ''}" data-id="${m.id}">${who}<div class="gc-bub">${this._linkify(m.body)}<time>${new Date(m.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Lagos' })}</time></div></div>`;
     }).join('');
     box.innerHTML = html || '<div class="gc-empty">No messages yet. Be the first to say hello.</div>';
     if (first || nearBottom) box.scrollTop = box.scrollHeight;
@@ -293,7 +310,9 @@ const GroupChat = {
     const me = this._me || {}, reps = d.reps || {};
     this._sheet(`<h4>${this._esc(d.title)}</h4>
       <p class="gc-sh-p">${d.kind === 'faculty' ? 'Faculty room for every department and level in your faculty.' : 'Class room for your department and level only.'} Messages are kept for 4 months. Slow mode is 30 seconds.</p>
-      ${d.kind === 'class' ? `<div class="gc-reps"><div><small>Class Rep</small><b>${this._esc(reps.rep || 'Not chosen yet')}</b></div><div><small>Assistant Rep</small><b>${this._esc(reps.asst || 'Not chosen yet')}</b></div></div>` : ''}
+      ${d.kind === 'class' ? `<div class="gc-reps"><div><small>Class Rep</small><b>${this._esc(reps.rep || 'Not chosen yet')}</b></div><div><small>Assistant Rep</small><b>${this._esc(reps.asst || 'Not chosen yet')}</b></div></div>
+      ${this._canClaim() ? `<p class="gc-sh-p">Are you the real representative of this class? Ask for the seat. ${this._need()} classmates must confirm it here, then the admin approves.</p>
+      <div class="gc-acts"><button data-a="claim-rep">I am the Class Rep</button><button data-a="claim-asst">I am the Asst. Rep</button></div>` : ''}` : ''}
       <div class="gc-field"><small>Real name (from your code)</small><div>${this._esc(me.name || 'Student')}</div></div>
       <label class="gc-field on"><small>Group tag (optional)</small><input id="gc-alias" maxlength="24" value="${this._esc(d.alias || '')}" placeholder="e.g. Tolu"></label>
       <p class="gc-sh-p">Like WhatsApp: your tag shows next to your real name, as <b>${this._esc(me.name || 'Student')} ~ ${this._esc(d.alias || 'Tolu')}</b>. Your real name never disappears.</p>
@@ -307,6 +326,53 @@ const GroupChat = {
     };
     q('[data-a="save"]').onclick = () => save(document.getElementById('gc-alias').value.trim());
     if (q('[data-a="rm"]')) q('[data-a="rm"]').onclick = () => save('');
+    ['rep', 'asst'].forEach(role => { const b = q(`[data-a="claim-${role}"]`); if (b) b.onclick = () => this.openClaimSheet(role); });
+  },
+
+  /* ── class rep claims: nominate yourself, classmates confirm, the admin approves ── */
+  _need() { const n = (this._data && this._data.members) || 0; return Math.min(10, Math.max(5, Math.ceil(n * 0.2))); },
+  _canClaim() { const d = this._data; return !!d && d.kind === 'class' && !(d.claims || []).some(c => c.mine) && d.myRole !== 'rep'; },
+  openClaimSheet(role) {
+    const label = role === 'rep' ? 'Class Rep' : 'Assistant Rep';
+    this._sheet(`<h4>Ask to be ${label}</h4>
+      <p class="gc-sh-p">Your classmates will see your request in this chat. When ${this._need()} of them confirm that you are the real ${label}, the admin checks and approves it. Only then does the ${label} label show next to your name.</p>
+      <label class="gc-field on"><small>Short note to your class (optional)</small><input id="gc-claim-note" maxlength="140" placeholder="e.g. Elected in our first class meeting"></label>
+      <div class="gc-acts"><button data-a="go" class="pri">Send request</button><button data-a="x">Cancel</button></div>`);
+    const q = s => document.querySelector('#gc-sheet ' + s);
+    q('[data-a="x"]').onclick = () => this.closeSheet();
+    q('[data-a="go"]').onclick = async () => {
+      const r = await this._rpc('chat_rep_claim', { p_code: this._code(), p_room: this._room, p_role: role, p_note: document.getElementById('gc-claim-note').value.trim() });
+      const d = r.data || {};
+      if (d.ok) { showToast('Request sent. Your classmates can now confirm it.', 2600); this.closeSheet(); this.refresh(); }
+      else showToast(d.error === 'open_claim' ? 'You already have a request open in this class.' : d.error === 'already' ? `You are already the ${label}.` : 'Could not send the request.', 2800);
+    };
+  },
+  renderClaims() {
+    const el = document.getElementById('gc-claims'), d = this._data; if (!el) return;
+    const list = (d && d.kind === 'class' && d.claims) || [];
+    if (!list.length) { el.hidden = true; el.innerHTML = ''; return; }
+    el.hidden = false;
+    el.innerHTML = list.map(c => {
+      const seat = c.role === 'rep' ? 'Class Rep' : 'Asst. Rep', pct = Math.min(100, Math.round(c.votes / c.need * 100));
+      const state = c.status === 'ready' ? 'Confirmed by the class · waiting for the admin' : `${c.votes} of ${c.need} classmates confirmed`;
+      let act = '';
+      if (c.mine) act = `<button type="button" data-cw="${c.id}">Withdraw</button>`;
+      else if (c.iVoted) act = `<button type="button" class="done" data-cu="${c.id}">Confirmed · undo</button>`;
+      else if (c.iVotedOther) act = `<span class="gc-cl-x">You confirmed someone else</span>`;
+      else act = `<button type="button" class="pri" data-cv="${c.id}">Confirm</button>`;
+      return `<div class="gc-cl"><div class="gc-cl-t"><b>${c.mine ? 'You' : this._esc(c.name)}</b> ${c.mine ? 'asked' : 'says they are'} to be your <span class="gc-role ${c.role}">${seat}</span>${c.note ? `<i>"${this._esc(c.note)}"</i>` : ''}</div>
+        <div class="gc-cl-m"><i style="width:${pct}%"></i></div>
+        <div class="gc-cl-f"><span>${state}</span>${act}</div></div>`;
+    }).join('') + (d.members < 6 ? `<div class="gc-cl-n">Your class has ${d.members} member${d.members === 1 ? '' : 's'} on the app so far. At least 5 classmates must confirm.</div>` : '');
+    const call = async (fn, id, ok) => {
+      const r = await this._rpc(fn, { p_code: this._code(), p_claim: Number(id) });
+      const x = r.data || {};
+      if (x.ok) { if (ok) showToast(ok, 2200); this.refresh(); }
+      else showToast(x.error === 'voted_other' ? 'You already confirmed someone else for this seat. Undo that first.' : 'Could not update. Try again.', 2800);
+    };
+    el.querySelectorAll('[data-cv]').forEach(b => b.onclick = () => { if (confirm('Confirm that this classmate is your real representative?')) call('chat_rep_vote', b.dataset.cv, 'Thanks. Your confirmation counts.'); });
+    el.querySelectorAll('[data-cu]').forEach(b => b.onclick = () => call('chat_rep_unvote', b.dataset.cu, 'Confirmation removed'));
+    el.querySelectorAll('[data-cw]').forEach(b => b.onclick = () => { if (confirm('Withdraw your request?')) call('chat_rep_withdraw', b.dataset.cw, 'Request withdrawn'); });
   },
 
   reset() { clearInterval(this._poll); clearInterval(this._listPoll); this._room = null; this._rooms = []; this._data = null; },

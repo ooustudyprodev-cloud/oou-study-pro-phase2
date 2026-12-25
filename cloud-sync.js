@@ -47,7 +47,7 @@ const CloudSync = {
       const show = () => {
         if (document.getElementById('sb-missing')) return;
         const d = document.createElement('div'); d.id = 'sb-missing';
-        d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99999;background:#b91c1c;color:#fff;padding:10px 14px;font:600 13px system-ui;text-align:center';
+        d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99999;background:#b91c1c;color:#fff;padding:10px 14px;font:600 0.8125rem system-ui;text-align:center';
         d.textContent = '⚠ Supabase is not set up yet — open supabase-config.js and paste your Project URL and anon key.';
         document.body.appendChild(d);
       };
@@ -129,7 +129,7 @@ const CloudSync = {
     if (!document.body) return;
     if (!el) {
       el = document.createElement('div'); el.id = 'sync-pill';
-      el.style.cssText = 'position:fixed;left:12px;bottom:84px;z-index:9000;padding:7px 12px;border-radius:999px;font:700 11.5px system-ui;background:rgba(15,23,42,.92);color:#fde68a;border:1px solid rgba(253,230,138,.35);box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none';
+      el.style.cssText = 'position:fixed;left:12px;bottom:84px;z-index:9000;padding:7px 12px;border-radius:999px;font:700 0.7188rem system-ui;background:rgba(15,23,42,.92);color:#fde68a;border:1px solid rgba(253,230,138,.35);box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none';
       document.body.appendChild(el);
     }
     el.textContent = off ? `📴 Offline — your saved content still works${n ? ` · ${n} change${n > 1 ? 's' : ''} will sync later` : ''}` : (this._flushing ? '⟳ Syncing…' : `⟳ ${n} change${n > 1 ? 's' : ''} waiting to sync`);

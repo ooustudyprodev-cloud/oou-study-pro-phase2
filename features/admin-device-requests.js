@@ -10,12 +10,12 @@ const DeviceRequestsAdmin = {
     .dr-list{display:flex;flex-direction:column;gap:10px}
     .dr-item{border:1px solid var(--a-border);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
     .dr-main{min-width:220px;flex:1}
-    .dr-name{font-weight:800;font-size:14px}
-    .dr-code{font-family:monospace;font-size:12px;color:var(--a-text-2)}
-    .dr-meta{font-size:12px;color:var(--a-text-3);margin-top:4px;line-height:1.5}
-    .dr-note{font-size:12.5px;margin-top:6px;padding:6px 8px;border-radius:8px;background:var(--a-bg-2, rgba(127,127,127,.08))}
+    .dr-name{font-weight:800;font-size:0.875rem}
+    .dr-code{font-family:monospace;font-size:0.75rem;color:var(--a-text-2)}
+    .dr-meta{font-size:0.75rem;color:var(--a-text-3);margin-top:4px;line-height:1.5}
+    .dr-note{font-size:0.7812rem;margin-top:6px;padding:6px 8px;border-radius:8px;background:var(--a-bg-2, rgba(127,127,127,.08))}
     .dr-actions{display:flex;gap:8px;align-items:center}
-    .dr-st{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.4px}
+    .dr-st{font-size:0.6875rem;font-weight:800;text-transform:uppercase;letter-spacing:.4px}
     .dr-st.approved{color:var(--a-green)} .dr-st.dismissed{color:var(--a-text-3)}`,
 
   _ensureStyle() { if (!document.getElementById('dr-style')) { const s = document.createElement('style'); s.id = 'dr-style'; s.textContent = this._style; document.head.appendChild(s); } },
@@ -41,8 +41,8 @@ const DeviceRequestsAdmin = {
   async render() {
     this._ensureStyle();
     const host = document.getElementById('dr-body'); if (!host) return;
-    host.innerHTML = '<div class="a-card"><div style="font-size:12px;color:var(--a-text-3)">Loading…</div></div>';
-    if (!(await this.refresh())) { host.innerHTML = '<div class="a-card"><div style="font-size:12px;color:var(--a-red)">Could not load device requests. Check your connection and try again.</div></div>'; return; }
+    host.innerHTML = '<div class="a-card"><div style="font-size:0.75rem;color:var(--a-text-3)">Loading…</div></div>';
+    if (!(await this.refresh())) { host.innerHTML = '<div class="a-card"><div style="font-size:0.75rem;color:var(--a-red)">Could not load device requests. Check your connection and try again.</div></div>'; return; }
     const full = (typeof AdminApp !== 'undefined' && AdminApp._role === 'full');
     const pending = this._rows.filter(x => x.status === 'pending'), done = this._rows.filter(x => x.status !== 'pending');
     const item = (x) => {
@@ -60,8 +60,8 @@ const DeviceRequestsAdmin = {
     };
     host.innerHTML = `
       <div class="a-card"><div class="a-card-title">Waiting (${pending.length})</div>
-        <div style="font-size:12px;color:var(--a-text-3);margin-bottom:10px">Approving moves the seat to the new device and signs the old one out. If a request looks wrong (someone sharing a code), dismiss it.</div>
-        <div class="dr-list">${pending.map(item).join('') || '<div style="font-size:13px;color:var(--a-text-3)">No requests right now.</div>'}</div></div>
+        <div style="font-size:0.75rem;color:var(--a-text-3);margin-bottom:10px">Approving moves the seat to the new device and signs the old one out. If a request looks wrong (someone sharing a code), dismiss it.</div>
+        <div class="dr-list">${pending.map(item).join('') || '<div style="font-size:0.8125rem;color:var(--a-text-3)">No requests right now.</div>'}</div></div>
       ${done.length ? `<div class="a-card"><div class="a-card-title">Decided in the last 7 days</div><div class="dr-list">${done.map(item).join('')}</div></div>` : ''}`;
     host.querySelectorAll('[data-dr]').forEach(btn => btn.onclick = () => this.resolve(Number(btn.dataset.id), btn.dataset.dr, btn));
   },

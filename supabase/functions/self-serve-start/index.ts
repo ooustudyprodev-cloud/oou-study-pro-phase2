@@ -301,6 +301,10 @@ Deno.serve(async (req) => {
   if (!deptRow) return json({ error: "bad_department" }, 400);
   if (!LEVELS.includes(level)) return json({ error: "bad_level" }, 400);
   if (plan !== "semester" && plan !== "session") return json({ error: "bad_plan" }, 400);
+  // v2.15.0: never take money for a department + level that has no course with content uploaded
+  const { data: ready, error: readyErr } = await db.rpc("sales_ready", { p_dept: dept, p_level: level });
+  if (readyErr) return json({ error: "payment_unavailable" }, 503);
+  if (ready !== true) return json({ error: "no_courses" }, 409);
   const COURSE_RE = /^[A-Z0-9-]{3,16}$/;
   const opt = checkOption(cfg.options, dept, level, String(body.option ?? ""));
   if (opt.error) return json({ error: opt.error }, 400);

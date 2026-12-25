@@ -970,11 +970,11 @@ const Options = {
     ov.style.cssText = 'position:fixed;inset:0;z-index:99998;display:flex;align-items:center;justify-content:center;padding:18px;background:#0b1424;overflow:auto';
     const esc = x => String(x).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     ov.innerHTML = `<div style="width:min(460px,100%);background:#13213a;border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:22px;color:#fff;font-family:inherit">
-      <div style="font-size:20px;font-weight:800;margin-bottom:6px">Choose your field</div>
-      <div style="font-size:13px;opacity:.8;line-height:1.5;margin-bottom:14px">${esc(_deptInfo(u.dept).name || u.dept)} has different fields. Pick the one you are studying — you will only see the courses for your field. You can pick <b>once</b>; ask your admin if you choose wrongly.</div>
-      <div id="opt-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">${opts.map(o => `<button type="button" data-o="${esc(o)}" style="text-align:left;padding:13px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#fff;font-size:14px;font-weight:600;cursor:pointer">${esc(o)}</button>`).join('')}</div>
-      <button id="opt-ok" type="button" disabled style="width:100%;padding:13px;border-radius:10px;border:0;background:#FFCC00;color:#1E160C;font-weight:800;font-size:15px;opacity:.5;cursor:pointer">Confirm my field</button>
-      <div style="text-align:center;margin-top:12px"><a id="opt-skip" href="#" style="color:#9fb4d8;font-size:12px">Skip for now (I will choose later)</a></div>
+      <div style="font-size:1.25rem;font-weight:800;margin-bottom:6px">Choose your field</div>
+      <div style="font-size:0.8125rem;opacity:.8;line-height:1.5;margin-bottom:14px">${esc(_deptInfo(u.dept).name || u.dept)} has different fields. Pick the one you are studying — you will only see the courses for your field. You can pick <b>once</b>; ask your admin if you choose wrongly.</div>
+      <div id="opt-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">${opts.map(o => `<button type="button" data-o="${esc(o)}" style="text-align:left;padding:13px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#fff;font-size:0.875rem;font-weight:600;cursor:pointer">${esc(o)}</button>`).join('')}</div>
+      <button id="opt-ok" type="button" disabled style="width:100%;padding:13px;border-radius:10px;border:0;background:#FFCC00;color:#1E160C;font-weight:800;font-size:0.9375rem;opacity:.5;cursor:pointer">Confirm my field</button>
+      <div style="text-align:center;margin-top:12px"><a id="opt-skip" href="#" style="color:#9fb4d8;font-size:0.75rem">Skip for now (I will choose later)</a></div>
     </div>`;
     document.body.appendChild(ov);
     const ok = ov.querySelector('#opt-ok');
@@ -1161,7 +1161,7 @@ const Dashboard = {
         <div class="c-icon">${c.icon||'📚'}</div>
         <div class="c-code">${c.code}</div>
         <div class="c-name">${displayName}</div>
-        <div class="c-foot"><span class="c-meta">${count}${tag}</span><span style="font-size:12px;color:var(--cc)">→</span></div>
+        <div class="c-foot"><span class="c-meta">${count}${tag}</span><span style="font-size:0.75rem;color:var(--cc)">→</span></div>
       </div>`;
     }).join('');
     grid.querySelectorAll('.c-card').forEach(card=>{
@@ -1299,7 +1299,7 @@ const CourseScreen = {
         <div class="acc-body">
           ${this._noteBlocks(wk.content||[])}
           <button class="week-quiz-btn" data-week="${i+1}" type="button"
-            style="margin-top:14px;width:100%;padding:10px 14px;background:rgba(255,183,3,0.07);border:1.5px solid rgba(255,183,3,0.2);border-radius:8px;color:var(--gold-400,#FFB703);font-family:Sora,sans-serif;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background 0.2s ease">
+            style="margin-top:14px;width:100%;padding:10px 14px;background:rgba(255,183,3,0.07);border:1.5px solid rgba(255,183,3,0.2);border-radius:8px;color:var(--gold-400,#FFB703);font-family:Sora,sans-serif;font-size:0.75rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background 0.2s ease">
             🧠 Quick Check — Week ${i+1} Knowledge Test
           </button>
         </div>
@@ -1492,7 +1492,7 @@ const QuizEngine = {
     const isResearch=item.type==='research';
     const isDeptQ=item.dept&&item.dept.length;
     if($('q-text')) $('q-text').innerHTML=
-      (isResearch?'<span style="display:inline-block;padding:2px 8px;border-radius:12px;background:rgba(123,47,190,0.15);color:#B57BFF;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">🔬 Broader Scope</span><br>':'')+
+      (isResearch?'<span style="display:inline-block;padding:2px 8px;border-radius:12px;background:rgba(123,47,190,0.15);color:#B57BFF;font-size:0.625rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">🔬 Broader Scope</span><br>':'')+
       renderWithImages((item.q||'').replace(/\n/g,'<br>'));
     const fb=$('q-feedback'); if(fb){fb.style.display='none';fb.className='q-feedback';fb.innerHTML='';}
     const nb=$('btn-next'), pb=$('btn-prev');
@@ -1507,10 +1507,10 @@ const QuizEngine = {
       /* Replace old theory container with proper keyword-scoring UI */
       optsEl.innerHTML=`
         <div style="margin-bottom:10px">
-          <div style="font-size:11px;color:var(--text-300);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;font-weight:700">Your Answer:</div>
+          <div style="font-size:0.6875rem;color:var(--text-300);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;font-weight:700">Your Answer:</div>
           <textarea id="theory-ta" class="theory-answer-area" placeholder="Write your answer here. Be as detailed as possible — cover definitions, examples, and key concepts…" rows="5"></textarea>
         </div>
-        <button id="theory-submit-btn" type="button" style="width:100%;padding:12px;background:linear-gradient(135deg,var(--gold-500,#FFB703),var(--gold-400,#E9A915));color:#1a0a00;border:none;border-radius:10px;font-family:Sora,sans-serif;font-weight:800;font-size:14px;cursor:pointer;opacity:0.4" disabled>
+        <button id="theory-submit-btn" type="button" style="width:100%;padding:12px;background:linear-gradient(135deg,var(--gold-500,#FFB703),var(--gold-400,#E9A915));color:#1a0a00;border:none;border-radius:10px;font-family:Sora,sans-serif;font-weight:800;font-size:0.875rem;cursor:pointer;opacity:0.4" disabled>
           ✓ Submit & Get Score
         </button>`;
       const ta=optsEl.querySelector('#theory-ta');
@@ -1536,14 +1536,14 @@ const QuizEngine = {
         fb.innerHTML=`<div class="theory-score-card">
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
             <div class="theory-score-num" style="color:${passed?'#00D68F':'#FF4757'}">${result.score}/10</div>
-            <div><div style="font-weight:700;font-size:14px">${passed?'✅ Good Answer':'⚠ Needs More Depth'}</div>
-            <div style="font-size:11px;opacity:0.6">You covered ${result.hits.length}/${result.keywords.length} key concepts</div></div>
+            <div><div style="font-weight:700;font-size:0.875rem">${passed?'✅ Good Answer':'⚠ Needs More Depth'}</div>
+            <div style="font-size:0.6875rem;opacity:0.6">You covered ${result.hits.length}/${result.keywords.length} key concepts</div></div>
           </div>
-          ${hitChips?`<div style="margin-bottom:8px"><div style="font-size:10px;opacity:0.5;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;font-weight:700">You covered:</div>${hitChips}</div>`:''}
-          ${missChips?`<div style="margin-bottom:10px"><div style="font-size:10px;opacity:0.5;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;font-weight:700">Missed concepts:</div>${missChips}</div>`:''}
+          ${hitChips?`<div style="margin-bottom:8px"><div style="font-size:0.625rem;opacity:0.5;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;font-weight:700">You covered:</div>${hitChips}</div>`:''}
+          ${missChips?`<div style="margin-bottom:10px"><div style="font-size:0.625rem;opacity:0.5;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;font-weight:700">Missed concepts:</div>${missChips}</div>`:''}
           <div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:10px;margin-top:4px">
-            <div style="font-size:11px;opacity:0.5;font-weight:700;margin-bottom:5px">📝 Model Answer:</div>
-            <div style="font-size:13px;opacity:0.8;line-height:1.65">${item.why||''}</div>
+            <div style="font-size:0.6875rem;opacity:0.5;font-weight:700;margin-bottom:5px">📝 Model Answer:</div>
+            <div style="font-size:0.8125rem;opacity:0.8;line-height:1.65">${item.why||''}</div>
           </div></div>`;
         fb.style.display='block';
         const nb=document.getElementById('btn-next'); if(nb){nb.textContent=q2.current===q2.pool.length-1?'See Results ✓':'Next →';nb.style.display='inline-flex';nb.disabled=false;}
@@ -1890,7 +1890,7 @@ const QuizEngine = {
     const corrText=nq.ans.map(ci=>this.OPTS[ci]+'. '+(nq.opts[ci]||'')).join(' OR ');
     const yourText=nq.chosen>=0?this.OPTS[nq.chosen]+'. '+(nq.opts[nq.chosen]||''):'Not answered';
     return `<div class="rev-item"><div class="rev-q">Q${i+1}. ${renderWithImages(nq.q)}</div><div class="rev-line">${nq.correct?'✅':'❌'} <span><strong>Your answer:</strong> ${yourText}</span></div>${!nq.correct&&nq.chosen>=0?`<div class="rev-line">✅ <span><strong>Correct:</strong> ${corrText}</span></div>`:''}<div class="rev-why"><strong>Explanation:</strong> ${renderWithImages(nq.why||'')}</div>
-      <button class="explain-more-btn" data-qi="${i}" type="button" style="margin-top:10px;padding:7px 13px;background:rgba(107,143,113,0.1);border:1.5px solid rgba(107,143,113,0.3);border-radius:8px;color:#8FB996;font-family:Sora,sans-serif;font-size:11.5px;font-weight:700;cursor:pointer">✨ Explain More</button>
+      <button class="explain-more-btn" data-qi="${i}" type="button" style="margin-top:10px;padding:7px 13px;background:rgba(107,143,113,0.1);border:1.5px solid rgba(107,143,113,0.3);border-radius:8px;color:#8FB996;font-family:Sora,sans-serif;font-size:0.7188rem;font-weight:700;cursor:pointer">✨ Explain More</button>
       <div class="explain-more-out" id="explain-more-${i}"></div>
     </div>`;
   },
@@ -2140,8 +2140,8 @@ const Progress = {
     const courses=liveCourses.filter(c=>{if(!allowedCodes.includes(c.code))return false;if(_codeLevel(c.code)!==level)return false;if(seen.has(c.code))return false;seen.add(c.code);return true;});
     const all=Store.getScores(uid);
     const bars=document.getElementById('prog-bars'); const hist=document.getElementById('prog-hist');
-    if(bars) bars.innerHTML=courses.map(c=>{const best=Store.getBestScore(uid,c.code);const pct=best||0;return `<div class="prog-row"><span class="prog-cname">${c.icon||'📚'} ${c.code}</span><div class="prog-bar-bg"><div class="prog-bar-fill" style="width:${pct}%"></div></div><span class="prog-pct">${best!==null?best+'%':'—'}</span></div>`;}).join('')||'<p style="color:var(--text-300);font-size:12px">No courses.</p>';
-    if(hist) hist.innerHTML=!all.length?'<p style="font-size:12px;color:var(--text-300)">No quiz history yet.</p>':all.slice(0,15).map(s=>{const g=_grade(s.pct);return `<div class="hist-row"><span>${s.code}</span><span>${_fmtDate(s.date)}</span><span>${s.score}/${s.total} • ${s.pct}%</span><span class="grade-badge ${g}">${g}</span></div>`;}).join('');
+    if(bars) bars.innerHTML=courses.map(c=>{const best=Store.getBestScore(uid,c.code);const pct=best||0;return `<div class="prog-row"><span class="prog-cname">${c.icon||'📚'} ${c.code}</span><div class="prog-bar-bg"><div class="prog-bar-fill" style="width:${pct}%"></div></div><span class="prog-pct">${best!==null?best+'%':'—'}</span></div>`;}).join('')||'<p style="color:var(--text-300);font-size:0.75rem">No courses.</p>';
+    if(hist) hist.innerHTML=!all.length?'<p style="font-size:0.75rem;color:var(--text-300)">No quiz history yet.</p>':all.slice(0,15).map(s=>{const g=_grade(s.pct);return `<div class="hist-row"><span>${s.code}</span><span>${_fmtDate(s.date)}</span><span>${s.score}/${s.total} • ${s.pct}%</span><span class="grade-badge ${g}">${g}</span></div>`;}).join('');
   },
 };
 
@@ -2580,6 +2580,8 @@ function _hexFade(hex,alpha){ try{const r=parseInt(hex.slice(1,3),16),g=parseInt
 /* DOM ready */
 document.addEventListener('DOMContentLoaded',()=>{
   App.init();
+  /* v2.15.0: when a new version takes over, reload once so the page and its code files are all the same version */
+  if('serviceWorker' in navigator && navigator.serviceWorker.controller){ let _swReloaded=false; navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(_swReloaded) return; _swReloaded=true; const typing=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName); if(typing){ try{showToast('App updated — reopen to use the newest version');}catch(e){} } else location.reload(); }); }
   if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').then(r=>console.log('[SW] Registered, scope:',r.scope)).catch(e=>console.warn('[SW] Registration failed:',e)); }
 });
 

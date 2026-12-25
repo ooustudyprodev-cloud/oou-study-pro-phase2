@@ -291,7 +291,9 @@ Deno.serve(async (req) => {
 
   const q = new URL(req.url).searchParams;
   if (q.get("quote")) {
+    const { data: ready } = await db.rpc("sales_ready_map");
     return json({
+      ready: ready ?? {},
       enabled: !!cfg.enabled && !salesClosed(lagosDate(new Date()), cfg.sessionEnd),
       prices: cfg.prices ?? {}, session: cfg.session ?? "", sessionEnd: cfg.sessionEnd ?? "", currentSemester: cfg.currentSemester ?? "First", options: cfg.options ?? {},
     });

@@ -128,8 +128,8 @@ const CGPACalc = {
     const targetClass=document.getElementById('pred-target-class')?.value||'3.50';
     const creditLeft=parseInt(document.getElementById('pred-credits-left')?.value||0);
     const out=document.getElementById('pred-result'); if(!out) return;
-    if(!creditsDone){out.innerHTML='<p style="color:var(--orange);font-size:13px;padding:10px 0">Save at least one semester\'s GPA above first — the predictor needs real data to work from, not a guess.</p>';return;}
-    if(!creditLeft){out.innerHTML='<p style="color:var(--orange);font-size:13px;padding:10px 0">Enter how many credit units you still have left to do.</p>';return;}
+    if(!creditsDone){out.innerHTML='<p style="color:var(--orange);font-size:0.8125rem;padding:10px 0">Save at least one semester\'s GPA above first — the predictor needs real data to work from, not a guess.</p>';return;}
+    if(!creditLeft){out.innerHTML='<p style="color:var(--orange);font-size:0.8125rem;padding:10px 0">Enter how many credit units you still have left to do.</p>';return;}
     const targetCGPA=parseFloat(targetClass);
     const totalCU=creditsDone+creditLeft;
     const currentQP=currentCGPA*creditsDone;
@@ -172,7 +172,7 @@ const CGPACalc = {
     out.innerHTML=`<div class="pred-result-card">
       <div class="pred-target-lbl">Target: <strong style="color:${resultColor}">${cls.cl}</strong> &nbsp;|&nbsp; Current: <strong style="color:${currentCls.color}">${currentCGPA>0?currentCls.cl:'Not set'}</strong></div>
       <div class="pred-needed" style="margin-top:10px">You need: <strong style="color:${resultColor}">${gradeNeed}</strong></div>
-      <div style="font-size:12px;color:var(--text-300);margin-top:6px">Required GP average: <strong style="color:var(--gold-400)">${Math.min(neededGPA,5).toFixed(2)}/unit</strong> over ${creditLeft} remaining credits</div>
+      <div style="font-size:0.75rem;color:var(--text-300);margin-top:6px">Required GP average: <strong style="color:var(--gold-400)">${Math.min(neededGPA,5).toFixed(2)}/unit</strong> over ${creditLeft} remaining credits</div>
       ${honestNote?`<div class="pred-honest-note">💡 ${honestNote}</div>`:''}
     </div>`;
   },

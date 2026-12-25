@@ -68,11 +68,11 @@ const WeekQuiz = {
     const prev = this._answers[this._current];
     const prevChosen = prev ? prev.chosen : -1;
     body.innerHTML = `
-      <div style="font-size:10px;font-weight:700;color:var(--text-300,rgba(255,255,255,0.45));text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px">
+      <div style="font-size:0.625rem;font-weight:700;color:var(--text-300,rgba(255,255,255,0.45));text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px">
         Q ${this._current+1} / ${this._pool.length}
-        ${item.type==='research'?'<span style="margin-left:8px;padding:2px 7px;border-radius:10px;background:rgba(123,47,190,0.15);color:#B57BFF;font-size:10px">🔬 Broader Scope</span>':''}
+        ${item.type==='research'?'<span style="margin-left:8px;padding:2px 7px;border-radius:10px;background:rgba(123,47,190,0.15);color:#B57BFF;font-size:0.625rem">🔬 Broader Scope</span>':''}
       </div>
-      <div style="font-size:14px;line-height:1.65;color:var(--text-100,rgba(255,255,255,0.95));margin-bottom:16px">${renderWithImages(item.q||'')}</div>
+      <div style="font-size:0.875rem;line-height:1.65;color:var(--text-100,rgba(255,255,255,0.95));margin-bottom:16px">${renderWithImages(item.q||'')}</div>
       <div id="wq-opts">${opts.map((opt,i)=>`
         <button class="q-opt${i===prevChosen?' q-opt-selected':''}" data-i="${i}" type="button" style="width:100%;text-align:left;margin-bottom:7px">
           <span class="opt-letter">${['A','B','C','D'][i]||i}</span><span>${_safe(opt)}</span>
@@ -151,12 +151,12 @@ const WeekQuiz = {
     const g   = _grade(pct);
     if (body) body.innerHTML = `
       <div style="text-align:center;padding:24px 0">
-        <div style="font-size:58px;font-family:Sora,sans-serif;font-weight:800;color:${_gradeColor(g)}">${pct}%</div>
-        <div style="font-size:17px;font-weight:700;color:var(--text-100,rgba(255,255,255,0.95));margin:8px 0">${this._score}/${this._pool.length} correct</div>
-        <div style="font-size:13px;color:var(--text-300,rgba(255,255,255,0.45));margin-bottom:20px">${_gradeMsg(g)}</div>
+        <div style="font-size:3.625rem;font-family:Sora,sans-serif;font-weight:800;color:${_gradeColor(g)}">${pct}%</div>
+        <div style="font-size:1.0625rem;font-weight:700;color:var(--text-100,rgba(255,255,255,0.95));margin:8px 0">${this._score}/${this._pool.length} correct</div>
+        <div style="font-size:0.8125rem;color:var(--text-300,rgba(255,255,255,0.45));margin-bottom:20px">${_gradeMsg(g)}</div>
         <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-          <button onclick="WeekQuiz.toggleReview()" id="wq-review-btn" style="padding:12px 24px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);color:var(--text-100,rgba(255,255,255,0.95));border-radius:10px;font-family:Sora,sans-serif;font-weight:700;font-size:13px;cursor:pointer">👁 Review Answers</button>
-          <button onclick="WeekQuiz.close()" style="padding:12px 32px;background:linear-gradient(135deg,var(--gold-500,#FFB703),var(--gold-400,#E9A915));color:var(--navy-900,#040D1A);border:none;border-radius:10px;font-family:Sora,sans-serif;font-weight:800;font-size:14px;cursor:pointer">Done ✓</button>
+          <button onclick="WeekQuiz.toggleReview()" id="wq-review-btn" style="padding:12px 24px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);color:var(--text-100,rgba(255,255,255,0.95));border-radius:10px;font-family:Sora,sans-serif;font-weight:700;font-size:0.8125rem;cursor:pointer">👁 Review Answers</button>
+          <button onclick="WeekQuiz.close()" style="padding:12px 32px;background:linear-gradient(135deg,var(--gold-500,#FFB703),var(--gold-400,#E9A915));color:var(--navy-900,#040D1A);border:none;border-radius:10px;font-family:Sora,sans-serif;font-weight:800;font-size:0.875rem;cursor:pointer">Done ✓</button>
         </div>
         <div id="wq-review-list" style="display:none;text-align:left;margin-top:18px"></div>
       </div>`;
@@ -176,16 +176,16 @@ const WeekQuiz = {
       const correctIdx = (item._wqAns && item._wqAns[0] !== undefined) ? item._wqAns[0] : -1;
       const letters = ['A','B','C','D','E','F'];
       return `<div style="border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:12px;margin-bottom:10px">
-        <div style="font-size:12.5px;font-weight:700;color:var(--text-100,rgba(255,255,255,0.95));margin-bottom:8px">${ans.correct?'✅':'❌'} Q${i+1}. ${renderWithImages(item.q||'')}</div>
+        <div style="font-size:0.7812rem;font-weight:700;color:var(--text-100,rgba(255,255,255,0.95));margin-bottom:8px">${ans.correct?'✅':'❌'} Q${i+1}. ${renderWithImages(item.q||'')}</div>
         ${opts.map((o,oi) => {
           const isChosen = oi===ans.chosen, isCorrect = oi===correctIdx;
-          let style = 'padding:6px 10px;border-radius:6px;font-size:12px;margin-bottom:4px;';
+          let style = 'padding:6px 10px;border-radius:6px;font-size:0.75rem;margin-bottom:4px;';
           if (isCorrect) style += 'background:rgba(0,214,143,0.15);color:#00D68F;';
           else if (isChosen) style += 'background:rgba(240,85,76,0.15);color:#F0554C;';
           else style += 'color:var(--text-300,rgba(255,255,255,0.45));';
           return `<div style="${style}">${letters[oi]||oi+1}. ${_safe(o)}${isCorrect?' ✓ Correct answer':''}${isChosen&&!isCorrect?' (your answer)':''}</div>`;
         }).join('')}
-        ${item.why ? `<div style="font-size:11.5px;color:var(--text-300,rgba(255,255,255,0.45));margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.08)"><strong>Why:</strong> ${renderWithImages(item.why)}</div>` : ''}
+        ${item.why ? `<div style="font-size:0.7188rem;color:var(--text-300,rgba(255,255,255,0.45));margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.08)"><strong>Why:</strong> ${renderWithImages(item.why)}</div>` : ''}
       </div>`;
     }).join('');
     list.style.display = 'block';

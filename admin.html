@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <title>OOU Study Pro — Admin</title>
 <link rel="icon" type="image/svg+xml" href="icons/icon-512.svg">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -117,13 +117,13 @@ html,body{overflow-x:hidden;max-width:100vw}
 .a-logo-seal{
   width:34px;height:34px;background:linear-gradient(135deg,var(--a-navy),var(--a-navy3));
   border-radius:8px;display:flex;align-items:center;justify-content:center;
-  font-family:'Sora',sans-serif;font-weight:800;font-size:12px;color:#fff;letter-spacing:-0.5px;flex-shrink:0;
+  font-family:'Sora',sans-serif;font-weight:800;font-size:0.75rem;color:#fff;letter-spacing:-0.5px;flex-shrink:0;
 }
-.a-logo-name{font-family:'Sora',sans-serif;font-weight:800;font-size:15px;color:var(--a-navy);white-space:nowrap}
+.a-logo-name{font-family:'Sora',sans-serif;font-weight:800;font-size:0.9375rem;color:var(--a-navy);white-space:nowrap}
 .a-logo-name em{color:var(--a-gold);font-style:normal}
 .a-role-chip{
   padding:3px 10px;background:var(--a-gold-bg);border:1px solid var(--a-gold-bdr);
-  border-radius:20px;font-size:11px;font-weight:700;color:var(--a-gold);white-space:nowrap;flex-shrink:0;
+  border-radius:20px;font-size:0.6875rem;font-weight:700;color:var(--a-gold);white-space:nowrap;flex-shrink:0;
 }
 .a-topbar-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
 /* On narrow phones, the topbar's fixed row (logo + title + role chip +
@@ -137,14 +137,14 @@ html,body{overflow-x:hidden;max-width:100vw}
   .a-topbar-left{gap:6px}
   .a-topbar-right{gap:5px}
   .a-topbar-time{display:none}
-  .a-role-chip{padding:2px 7px;font-size:9.5px}
-  .a-logo-name{font-size:12.5px}
-  #a-theme-toggle{padding:5px 8px;font-size:11px}
+  .a-role-chip{padding:2px 7px;font-size:0.5938rem}
+  .a-logo-name{font-size:0.7812rem}
+  #a-theme-toggle{padding:5px 8px;font-size:0.6875rem}
 }
 @media (max-width:360px){
   .a-logo-name{display:none} /* keep just the seal icon + role chip on the smallest phones */
 }
-.a-topbar-time{font-size:12px;color:var(--a-text-3);font-variant-numeric:tabular-nums}
+.a-topbar-time{font-size:0.75rem;color:var(--a-text-3);font-variant-numeric:tabular-nums}
 .a-ham{
   display:none;flex-direction:column;gap:5px;padding:8px;
   background:none;border:1px solid var(--a-border);border-radius:var(--r-sm);cursor:pointer;
@@ -153,7 +153,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .a-btn-back{
   display:flex;align-items:center;gap:6px;padding:7px 14px;
   background:var(--a-warm);border:1px solid var(--a-border);border-radius:var(--r-sm);
-  font-size:12px;font-weight:600;color:var(--a-text-2);cursor:pointer;text-decoration:none;transition:var(--ease);
+  font-size:0.75rem;font-weight:600;color:var(--a-text-2);cursor:pointer;text-decoration:none;transition:var(--ease);
 }
 .a-btn-back:hover{background:var(--a-warm2);color:var(--a-text-1)}
 
@@ -177,13 +177,13 @@ html,body{overflow-x:hidden;max-width:100vw}
 }
 .a-sidebar-section{
   padding:6px 12px 2px;
-  font-size:9.5px;font-weight:700;color:var(--a-text-3);
+  font-size:0.5938rem;font-weight:700;color:var(--a-text-3);
   text-transform:uppercase;letter-spacing:1px;margin-top:8px;
 }
 .a-nav-item{
   display:flex;align-items:center;gap:10px;
   padding:10px 14px;margin:1px 8px;border-radius:var(--r-sm);
-  font-size:13px;font-weight:500;color:var(--a-text-2);
+  font-size:0.8125rem;font-weight:500;color:var(--a-text-2);
   cursor:pointer;transition:var(--ease);border:none;background:none;width:calc(100% - 16px);text-align:left;
   position:relative;
 }
@@ -191,15 +191,15 @@ html,body{overflow-x:hidden;max-width:100vw}
 .a-nav-item.active{background:var(--a-gold-bg);color:var(--a-gold);font-weight:600}
 .a-nav-item.active::before{content:'';position:absolute;left:-8px;top:50%;transform:translateY(-50%);
   width:3px;height:60%;background:var(--a-gold);border-radius:0 2px 2px 0}
-.a-nav-icon{font-size:16px;width:20px;text-align:center;flex-shrink:0}
+.a-nav-icon{font-size:1rem;width:20px;text-align:center;flex-shrink:0}
 .a-nav-badge{
-  margin-left:auto;font-size:10px;font-weight:700;
+  margin-left:auto;font-size:0.625rem;font-weight:700;
   background:var(--a-red-bg);color:var(--a-red);
   padding:2px 7px;border-radius:10px;
 }
 .a-sidebar-footer{
   margin-top:auto;padding:14px;border-top:1px solid var(--a-border);
-  font-size:11px;color:var(--a-text-3);text-align:center;
+  font-size:0.6875rem;color:var(--a-text-3);text-align:center;
 }
 
 /* ══ MAIN CONTENT ══ */
@@ -212,13 +212,13 @@ html,body{overflow-x:hidden;max-width:100vw}
 .a-tab.active{display:block}
 
 /* ══ COMMON COMPONENTS ══ */
-.a-page-title{font-family:'Sora',sans-serif;font-size:20px;font-weight:800;color:var(--a-navy);margin-bottom:4px}
-.a-page-sub{font-size:13px;color:var(--a-text-2);margin-bottom:20px}
+.a-page-title{font-family:'Sora',sans-serif;font-size:1.25rem;font-weight:800;color:var(--a-navy);margin-bottom:4px}
+.a-page-sub{font-size:0.8125rem;color:var(--a-text-2);margin-bottom:20px}
 .a-card{
   background:var(--a-glass-bg-2);
   border:1px solid var(--a-glass-border);border-radius:var(--r-lg);padding:20px;box-shadow:var(--a-shadow);margin-bottom:16px;
 }
-.a-card-title{font-family:'Sora',sans-serif;font-size:14px;font-weight:700;color:var(--a-navy);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.a-card-title{font-family:'Sora',sans-serif;font-size:0.875rem;font-weight:700;color:var(--a-navy);margin-bottom:14px;display:flex;align-items:center;gap:8px}
 .a-stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:20px}
 .a-stat-card{
   background:var(--a-glass-bg-2);
@@ -226,9 +226,9 @@ html,body{overflow-x:hidden;max-width:100vw}
   padding:16px;box-shadow:var(--a-shadow);
   display:flex;flex-direction:column;gap:4px;
 }
-.a-stat-label{font-size:11px;color:var(--a-text-3);font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
-.a-stat-value{font-family:'Sora',sans-serif;font-size:26px;font-weight:800;color:var(--a-navy)}
-.a-stat-sub{font-size:11px;color:var(--a-text-2)}
+.a-stat-label{font-size:0.6875rem;color:var(--a-text-3);font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
+.a-stat-value{font-family:'Sora',sans-serif;font-size:1.625rem;font-weight:800;color:var(--a-navy)}
+.a-stat-sub{font-size:0.6875rem;color:var(--a-text-2)}
 .a-stat-card.gold .a-stat-value{color:var(--a-gold)}
 .a-stat-card.blue .a-stat-value{color:var(--a-blue)}
 .a-stat-card.green .a-stat-value{color:var(--a-green)}
@@ -236,7 +236,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .a-inp{
   width:100%;padding:9px 12px;
   background:var(--a-warm);border:1.5px solid var(--a-border);
-  border-radius:var(--r-sm);font-size:13px;color:var(--a-text-1);
+  border-radius:var(--r-sm);font-size:0.8125rem;color:var(--a-text-1);
   font-family:'Inter',sans-serif;outline:none;transition:var(--ease);
 }
 .a-inp:focus{border-color:var(--a-gold);background:var(--a-surface);box-shadow:0 0 0 3px rgba(200,134,10,0.10)}
@@ -244,17 +244,17 @@ html,body{overflow-x:hidden;max-width:100vw}
 .a-sel{
   width:100%;padding:9px 12px;
   background:var(--a-warm);border:1.5px solid var(--a-border);
-  border-radius:var(--r-sm);font-size:13px;color:var(--a-text-1);
+  border-radius:var(--r-sm);font-size:0.8125rem;color:var(--a-text-1);
   font-family:'Inter',sans-serif;outline:none;cursor:pointer;transition:var(--ease);
 }
 .a-sel:focus{border-color:var(--a-gold)}
 .a-form-group{display:flex;flex-direction:column;gap:5px;flex:1;min-width:120px}
-.a-form-label{font-size:11px;font-weight:700;color:var(--a-text-2);text-transform:uppercase;letter-spacing:0.5px}
+.a-form-label{font-size:0.6875rem;font-weight:700;color:var(--a-text-2);text-transform:uppercase;letter-spacing:0.5px}
 .a-form-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
 /* Buttons */
 .a-btn{
   padding:9px 18px;border-radius:var(--r-sm);font-family:'Sora',sans-serif;
-  font-size:12px;font-weight:700;cursor:pointer;border:none;transition:var(--ease);
+  font-size:0.75rem;font-weight:700;cursor:pointer;border:none;transition:var(--ease);
   display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
 }
 .a-btn:disabled{opacity:0.4;cursor:not-allowed}
@@ -268,16 +268,16 @@ html,body{overflow-x:hidden;max-width:100vw}
 .a-btn-red{background:var(--a-red-bg);color:var(--a-red);border:1px solid rgba(220,38,38,0.2)!important}
 .a-btn-red:hover:not(:disabled){background:rgba(220,38,38,0.15)}
 .a-btn-green{background:var(--a-green-bg);color:var(--a-green);border:1px solid rgba(22,163,74,0.2)!important}
-.a-btn-sm{padding:6px 12px;font-size:11px}
+.a-btn-sm{padding:6px 12px;font-size:0.6875rem}
 /* Table */
-.a-table{width:100%;border-collapse:collapse;font-size:12.5px}
-.a-table th{text-align:left;padding:9px 10px;font-size:10px;font-weight:700;color:var(--a-text-3);text-transform:uppercase;letter-spacing:0.5px;border-bottom:1.5px solid var(--a-border)}
+.a-table{width:100%;border-collapse:collapse;font-size:0.7812rem}
+.a-table th{text-align:left;padding:9px 10px;font-size:0.625rem;font-weight:700;color:var(--a-text-3);text-transform:uppercase;letter-spacing:0.5px;border-bottom:1.5px solid var(--a-border)}
 .a-table td{padding:10px;border-bottom:1px solid rgba(30,45,74,0.07);vertical-align:middle}
 .a-table tr:hover td{background:var(--a-warm)}
 .a-table-wrap{overflow-x:auto;margin:-4px}
 .a-badge{
   display:inline-block;padding:3px 9px;border-radius:20px;
-  font-size:10.5px;font-weight:700;
+  font-size:0.6562rem;font-weight:700;
 }
 .a-badge-gold{background:var(--a-gold-bg);color:var(--a-gold);border:1px solid var(--a-gold-bdr)}
 .a-badge-green{background:var(--a-green-bg);color:var(--a-green)}
@@ -287,14 +287,14 @@ html,body{overflow-x:hidden;max-width:100vw}
 /* Search */
 .a-search-wrap{position:relative;margin-bottom:14px}
 .a-search-wrap input{padding-left:36px}
-.a-search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:14px;pointer-events:none;color:var(--a-text-3)}
+.a-search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:0.875rem;pointer-events:none;color:var(--a-text-3)}
 /* Section header */
 .a-section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px}
 /* Toast */
 #a-toast{
   position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
   background:var(--a-navy);color:#fff;padding:10px 20px;border-radius:var(--r);
-  font-size:13px;font-weight:600;z-index:9999;opacity:0;transition:all 0.3s ease;
+  font-size:0.8125rem;font-weight:600;z-index:9999;opacity:0;transition:all 0.3s ease;
   pointer-events:none;white-space:nowrap;box-shadow:var(--a-shadow-lg);
 }
 #a-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -315,9 +315,9 @@ html,body{overflow-x:hidden;max-width:100vw}
   padding:16px 20px;border-bottom:1px solid var(--a-border);
   display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
 }
-.a-slide-title{font-family:'Sora',sans-serif;font-weight:700;font-size:15px;color:var(--a-navy)}
+.a-slide-title{font-family:'Sora',sans-serif;font-weight:700;font-size:0.9375rem;color:var(--a-navy)}
 .a-slide-body{flex:1;overflow-y:auto;padding:20px}
-.a-slide-close{background:none;border:1px solid var(--a-border);border-radius:6px;width:28px;height:28px;font-size:14px;cursor:pointer;color:var(--a-text-2)}
+.a-slide-close{background:none;border:1px solid var(--a-border);border-radius:6px;width:28px;height:28px;font-size:0.875rem;cursor:pointer;color:var(--a-text-2)}
 .a-slide-overlay{
   display:none;position:fixed;inset:0;background:rgba(0,0,0,0.25);z-index:599;
   opacity:0;transition:opacity 0.25s ease;pointer-events:none;
@@ -330,18 +330,18 @@ html,body{overflow-x:hidden;max-width:100vw}
   background:var(--a-glass-bg);
   border:1.5px solid var(--a-glass-border);border-radius:var(--r-lg);
   text-align:center;cursor:pointer;transition:var(--ease);
-  font-family:'Sora',sans-serif;font-size:12px;font-weight:700;color:var(--a-navy);
+  font-family:'Sora',sans-serif;font-size:0.75rem;font-weight:700;color:var(--a-navy);
 }
 .a-qa-btn:hover{border-color:var(--a-gold);background:var(--a-gold-bg);color:var(--a-gold);transform:translateY(-2px);box-shadow:var(--a-shadow)}
-.a-qa-icon{font-size:22px;display:block;margin-bottom:6px}
+.a-qa-icon{font-size:1.375rem;display:block;margin-bottom:6px}
 .a-two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media(max-width:640px){.a-two-col{grid-template-columns:1fr}}
 /* Today's activity list */
 .a-activity-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(30,45,74,0.06)}
 .a-activity-item:last-child{border:none}
 .a-activity-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
-.a-activity-text{font-size:12.5px;color:var(--a-text-1)}
-.a-activity-time{font-size:11px;color:var(--a-text-3);margin-left:auto;white-space:nowrap}
+.a-activity-text{font-size:0.7812rem;color:var(--a-text-1)}
+.a-activity-time{font-size:0.6875rem;color:var(--a-text-3);margin-left:auto;white-space:nowrap}
 
 
 /* ══ TAB 2: STUDENTS ══ */
@@ -351,17 +351,17 @@ html,body{overflow-x:hidden;max-width:100vw}
   width:30px;height:30px;border-radius:50%;
   background:linear-gradient(135deg,var(--a-navy),var(--a-navy3));
   display:inline-flex;align-items:center;justify-content:center;
-  font-family:'Sora',sans-serif;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;
+  font-family:'Sora',sans-serif;font-size:0.6875rem;font-weight:700;color:#fff;flex-shrink:0;
 }
 .a-suspended{opacity:0.45;text-decoration:line-through}
 
 /* ══ TAB 3: COURSES ══ */
 .a-course-row{display:grid;grid-template-columns:70px 1fr 1fr 70px 80px 80px 100px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(30,45,74,0.06)}
 .a-course-row:last-child{border:none}
-.a-course-code{font-family:'Sora',sans-serif;font-weight:800;font-size:12px;color:var(--a-navy)}
+.a-course-code{font-family:'Sora',sans-serif;font-weight:800;font-size:0.75rem;color:var(--a-navy)}
 .a-course-inp{
   padding:5px 8px;background:var(--a-warm);border:1px solid var(--a-border);
-  border-radius:6px;font-size:12px;color:var(--a-text-1);outline:none;
+  border-radius:6px;font-size:0.75rem;color:var(--a-text-1);outline:none;
   font-family:'Inter',sans-serif;width:100%;transition:border-color 0.2s ease;
 }
 .a-course-inp:focus{border-color:var(--a-gold);background:var(--a-surface)}
@@ -377,12 +377,12 @@ html,body{overflow-x:hidden;max-width:100vw}
 }
 .vsc-tab{
   display:flex;align-items:center;gap:6px;padding:0 14px;height:35px;
-  font-family:'JetBrains Mono',monospace;font-size:12px;
+  font-family:'JetBrains Mono',monospace;font-size:0.75rem;
   background:#1E1E1E;color:#CCC;border-right:1px solid #333;cursor:pointer;
 }
 .vsc-tab.active{background:#1E1E1E;color:#fff;border-top:1px solid #C8860A}
 .vsc-window-btns{display:flex;gap:0;margin-right:-6px}
-.vsc-wb{width:42px;height:35px;border:0;background:transparent;color:#CCC;font-size:14px;line-height:1;cursor:pointer;font-family:'Segoe UI Symbol','Segoe UI',system-ui,sans-serif;transition:background .12s,color .12s}
+.vsc-wb{width:42px;height:35px;border:0;background:transparent;color:#CCC;font-size:0.875rem;line-height:1;cursor:pointer;font-family:'Segoe UI Symbol','Segoe UI',system-ui,sans-serif;transition:background .12s,color .12s}
 .vsc-wb:hover{background:rgba(255,255,255,.14);color:#fff}
 .vsc-wb-close:hover{background:#E81123;color:#fff}
 
@@ -391,41 +391,41 @@ html,body{overflow-x:hidden;max-width:100vw}
 .vsc-code-area{flex:1;position:relative;height:100%;min-width:0;overflow:hidden}
 #vsc-cm{height:100%}
 #vsc-cm .cm-editor{height:100%}
-.vsc-loading{padding:18px;color:#9d9d9d;font:12px 'JetBrains Mono',monospace}
+.vsc-loading{padding:18px;color:#9d9d9d;font:0.75rem 'JetBrains Mono',monospace}
 /* plain-textarea safety net, only used if the editor file cannot load */
 .vsc-fallback{width:100%;height:100%;box-sizing:border-box;border:none;outline:none;resize:none;background:#1E1E1E;color:#D4D4D4;
-  font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.6;padding:12px 16px;tab-size:2;white-space:pre-wrap;overflow-wrap:break-word}
+  font-family:'JetBrains Mono',monospace;font-size:0.7812rem;line-height:1.6;padding:12px 16px;tab-size:2;white-space:pre-wrap;overflow-wrap:break-word}
 /* toolbar buttons in the title bar: undo / redo / find */
 .vsc-tools{display:flex;align-items:center;gap:2px;margin-left:8px}
-.vsc-tool{width:34px;height:28px;border:0;border-radius:5px;background:transparent;color:#CCC;font-size:15px;line-height:1;cursor:pointer}
+.vsc-tool{width:34px;height:28px;border:0;border-radius:5px;background:transparent;color:#CCC;font-size:0.9375rem;line-height:1;cursor:pointer}
 .vsc-tool:hover,.vsc-tool:active{background:rgba(255,255,255,.14);color:#fff}
 /* ⚠ problems button: floats over the editor, shows only when something is wrong — no space used */
 .vsc-prob-btn{display:none;position:absolute;top:8px;right:14px;z-index:6;align-items:center;gap:5px;height:32px;padding:0 11px;border:0;border-radius:16px;
-  background:#C42B2B;color:#fff;font:700 12px 'JetBrains Mono',monospace;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.45)}
-.vsc-prob-btn span{font-size:14px;line-height:1}
+  background:#C42B2B;color:#fff;font:700 0.75rem 'JetBrains Mono',monospace;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+.vsc-prob-btn span{font-size:0.875rem;line-height:1}
 .vsc-prob-btn:active{transform:scale(.96)}
 .vsc-prob-pop{display:none;position:absolute;left:8px;right:8px;bottom:8px;z-index:7;max-height:55%;overflow:auto;background:#252526;border:1px solid #F44747;border-radius:10px;
   box-shadow:0 8px 28px rgba(0,0,0,.6);font-family:'JetBrains Mono',monospace}
-.vsc-prob-head{position:sticky;top:0;display:flex;align-items:center;gap:8px;padding:8px 10px;background:#2D2D30;border-bottom:1px solid #3a3a3a;color:#FF8A8A;font-size:11.5px;font-weight:700}
+.vsc-prob-head{position:sticky;top:0;display:flex;align-items:center;gap:8px;padding:8px 10px;background:#2D2D30;border-bottom:1px solid #3a3a3a;color:#FF8A8A;font-size:0.7188rem;font-weight:700}
 .vsc-prob-head #vsc-prob-title{flex:1;min-width:0}
-.vsc-prob-head button{border:0;border-radius:6px;cursor:pointer;font:700 11px 'JetBrains Mono',monospace}
+.vsc-prob-head button{border:0;border-radius:6px;cursor:pointer;font:700 0.6875rem 'JetBrains Mono',monospace}
 #vsc-prob-fix{background:#0E639C;color:#fff;padding:5px 9px}
-#vsc-prob-close{background:transparent;color:#ccc;width:26px;height:26px;font-size:13px}
-.vsc-err-item{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #333;color:#e6e6e6;font:inherit;font-size:11.5px;line-height:1.45;padding:8px 12px;cursor:pointer}
+#vsc-prob-close{background:transparent;color:#ccc;width:26px;height:26px;font-size:0.8125rem}
+.vsc-err-item{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #333;color:#e6e6e6;font:inherit;font-size:0.7188rem;line-height:1.45;padding:8px 12px;cursor:pointer}
 .vsc-err-item span{color:#F44747;font-weight:700;margin-right:6px}
 .vsc-err-item:hover,.vsc-err-item:active{background:rgba(244,71,71,.12)}
-.vsc-err-more{padding:8px 12px;color:#999;font-size:11px}
+.vsc-err-more{padding:8px 12px;color:#999;font-size:0.6875rem}
 .vsc-statusbar{
   display:flex;align-items:center;justify-content:space-between;
   background:#007ACC;padding:2px 12px;
-  font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(255,255,255,0.85);
+  font-family:'JetBrains Mono',monospace;font-size:0.6875rem;color:rgba(255,255,255,0.85);
 }
 .vsc-statusbar-right{display:flex;gap:16px}
 
 /* ══ TAB: ICONS ══ */
 .a-icon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px}
 .a-icon-btn{
-  font-size:22px;padding:10px 0;text-align:center;border-radius:var(--r-sm);
+  font-size:1.375rem;padding:10px 0;text-align:center;border-radius:var(--r-sm);
   border:1px solid var(--a-border);background:var(--a-surface);cursor:pointer;transition:var(--ease);
 }
 .a-icon-btn:hover{background:var(--a-gold-bg);border-color:var(--a-gold-bdr);transform:translateY(-1px)}
@@ -435,7 +435,7 @@ html,body{overflow-x:hidden;max-width:100vw}
   background:var(--a-surface);border:1px solid var(--a-border);border-radius:var(--r-lg);
   padding:20px;margin-bottom:14px;box-shadow:var(--a-shadow);
 }
-.a-settings-title{font-family:'Sora',sans-serif;font-size:13px;font-weight:700;color:var(--a-navy);margin-bottom:14px;
+.a-settings-title{font-family:'Sora',sans-serif;font-size:0.8125rem;font-weight:700;color:var(--a-navy);margin-bottom:14px;
   padding-bottom:10px;border-bottom:1px solid var(--a-border)}
 
 /* ══ RESPONSIVE ══ */
@@ -474,16 +474,16 @@ html,body{overflow-x:hidden;max-width:100vw}
 .a-login-logo{
   width:60px;height:60px;background:linear-gradient(135deg,#8A6A12,#E0A526);
   border-radius:50%;display:flex;align-items:center;justify-content:center;
-  font-size:26px;margin:0 auto 16px;
+  font-size:1.625rem;margin:0 auto 16px;
   box-shadow:0 0 0 4px rgba(224,165,38,0.12),0 0 24px rgba(224,165,38,0.25);
 }
-.a-login-eyebrow{font-size:10.5px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(224,165,38,0.75);margin-bottom:6px}
-.a-login-title{font-family:'Sora',sans-serif;font-size:20px;font-weight:800;color:#F1EFE9;margin-bottom:4px}
-.a-login-sub{font-size:12.5px;color:rgba(241,239,233,0.45);margin-bottom:26px;line-height:1.5}
+.a-login-eyebrow{font-size:0.6562rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(224,165,38,0.75);margin-bottom:6px}
+.a-login-title{font-family:'Sora',sans-serif;font-size:1.25rem;font-weight:800;color:#F1EFE9;margin-bottom:4px}
+.a-login-sub{font-size:0.7812rem;color:rgba(241,239,233,0.45);margin-bottom:26px;line-height:1.5}
 .a-login-inp{
   width:100%;padding:13px 14px;
   background:rgba(255,255,255,0.04);border:1.5px solid rgba(255,255,255,0.12);border-radius:10px;
-  font-size:14px;color:#F1EFE9;outline:none;font-family:'Inter',sans-serif;
+  font-size:0.875rem;color:#F1EFE9;outline:none;font-family:'Inter',sans-serif;
   text-align:center;letter-spacing:0.15em;transition:border-color 0.2s ease;margin-bottom:14px;
 }
 .a-login-inp:focus{border-color:#E0A526;background:rgba(224,165,38,0.06)}
@@ -491,13 +491,13 @@ html,body{overflow-x:hidden;max-width:100vw}
 .a-login-btn{
   width:100%;padding:13px;background:linear-gradient(135deg,#8A6A12,#E0A526);
   color:#14100A;border:none;border-radius:10px;font-family:'Sora',sans-serif;
-  font-size:15px;font-weight:800;cursor:pointer;transition:var(--ease);
+  font-size:0.9375rem;font-weight:800;cursor:pointer;transition:var(--ease);
 }
 .a-login-btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(224,165,38,0.3)}
-.a-login-err{color:#F0554C;font-size:12.5px;margin-top:8px;min-height:18px}
-.a-login-back{font-size:12px;color:rgba(241,239,233,0.35);margin-top:16px;display:block;cursor:pointer}
+.a-login-err{color:#F0554C;font-size:0.7812rem;margin-top:8px;min-height:18px}
+.a-login-back{font-size:0.75rem;color:rgba(241,239,233,0.35);margin-top:16px;display:block;cursor:pointer}
 .a-login-back:hover{color:rgba(241,239,233,0.6)}
-.a-login-step2-back{font-size:12px;color:rgba(241,239,233,0.45);margin-top:14px;display:block;cursor:pointer;background:none;border:none;width:100%}
+.a-login-step2-back{font-size:0.75rem;color:rgba(241,239,233,0.45);margin-top:14px;display:block;cursor:pointer;background:none;border:none;width:100%}
 .a-login-step2-back:hover{color:rgba(241,239,233,0.7)}
 
 /* ════ VSC WINDOW BUTTONS ════ */
@@ -622,12 +622,12 @@ body.a-dark{--a-surf:#1A1F28;
 </head>
 <body>
 
-<div id="a-cloud-loading" style="position:fixed;inset:0;z-index:9500;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#0A0D12,#151A22 60%,#0A0D12);color:rgba(241,239,233,0.75);font-family:'Inter',sans-serif;font-size:13px;flex-direction:column;gap:16px">
+<div id="a-cloud-loading" style="position:fixed;inset:0;z-index:9500;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#0A0D12,#151A22 60%,#0A0D12);color:rgba(241,239,233,0.75);font-family:'Inter',sans-serif;font-size:0.8125rem;flex-direction:column;gap:16px">
   <div style="position:relative;width:72px;height:72px;display:flex;align-items:center;justify-content:center">
     <div style="position:absolute;inset:0;border-radius:50%;border:3px solid rgba(224,165,38,0.15);border-top-color:#E0A526;animation:aCloudSpin 0.9s linear infinite"></div>
-    <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#8A6A12,#E0A526);display:flex;align-items:center;justify-content:center;font-size:20px">🛡️</div>
+    <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#8A6A12,#E0A526);display:flex;align-items:center;justify-content:center;font-size:1.25rem">🛡️</div>
   </div>
-  <div style="font-family:'Sora',sans-serif;font-weight:700;font-size:14px;color:rgba(241,239,233,0.9)">Study Pro Admin</div>
+  <div style="font-family:'Sora',sans-serif;font-weight:700;font-size:0.875rem;color:rgba(241,239,233,0.9)">Study Pro Admin</div>
 </div>
 <style>@keyframes aCloudSpin{to{transform:rotate(360deg)}}</style>
 
@@ -642,10 +642,10 @@ body.a-dark{--a-surf:#1A1F28;
     </button>
     <a href="index.html" class="a-logo">
       <div class="a-logo-seal">OOU</div>
-      <div class="a-logo-name">Study <em>Pro</em> <span style="font-size:11px;font-weight:400;color:var(--a-text-3)">Admin</span></div>
+      <div class="a-logo-name">Study <em>Pro</em> <span style="font-size:0.6875rem;font-weight:400;color:var(--a-text-3)">Admin</span></div>
     </a>
     <span class="a-role-chip" id="a-role-chip">Full Access</span>
-    <span id="a-netspeed" style="font-size:10.5px;color:var(--a-text-3);white-space:nowrap"></span>
+    <span id="a-netspeed" style="font-size:0.6562rem;color:var(--a-text-3);white-space:nowrap"></span>
   </div>
   <div class="a-topbar-right">
     <span class="a-topbar-time" id="a-clock">—</span>
@@ -706,6 +706,10 @@ body.a-dark{--a-surf:#1A1F28;
       <span class="a-nav-icon">📱</span>Device requests
       <span class="a-nav-badge" id="nav-device-count" style="display:none">0</span>
     </button>
+    <button class="a-nav-item" data-tab="readiness">
+      <span class="a-nav-icon">🧾</span>Sales readiness
+      <span class="a-nav-badge" id="nav-ready-count" style="display:none">0</span>
+    </button>
     <button class="a-nav-item" data-tab="chats">
       <span class="a-nav-icon">💬</span>Group chats
       <span class="a-nav-badge" id="nav-chat-count" style="display:none">0</span>
@@ -717,7 +721,7 @@ body.a-dark{--a-surf:#1A1F28;
       <span class="a-nav-icon">⚙️</span>Settings
     </button>
     <div class="a-sidebar-footer">
-      OOU Study Pro v2.14.0<br>
+      OOU Study Pro v2.15.0<br>
       <span id="a-sidebar-role">—</span>
     </div>
   </nav>
@@ -730,7 +734,7 @@ body.a-dark{--a-surf:#1A1F28;
       <div class="a-page-title">📊 Overview</div>
       <div class="a-page-sub" id="overview-date">Loading…</div>
 
-      <div id="ov-lock-banner" style="display:none;margin-bottom:14px;padding:12px 14px;border-radius:12px;background:var(--a-red-bg);color:var(--a-red);font-size:13px;font-weight:600;cursor:pointer;border:1px solid rgba(220,38,38,0.25)" onclick="AdminApp.goTab('settings')">🔒 Student access is LOCKED — students cannot log in. Tap to manage.</div>
+      <div id="ov-lock-banner" style="display:none;margin-bottom:14px;padding:12px 14px;border-radius:12px;background:var(--a-red-bg);color:var(--a-red);font-size:0.8125rem;font-weight:600;cursor:pointer;border:1px solid rgba(220,38,38,0.25)" onclick="AdminApp.goTab('settings')">🔒 Student access is LOCKED — students cannot log in. Tap to manage.</div>
       <div class="a-stat-grid" id="stat-grid">
         <div class="a-stat-card blue" style="cursor:pointer" onclick="AdminApp.goStudents('all')" title="View Students">
           <div class="a-stat-label">Registered Students</div>
@@ -762,11 +766,11 @@ body.a-dark{--a-surf:#1A1F28;
       <div class="a-two-col">
         <div class="a-card">
           <div class="a-card-title">🕐 Today's Activity</div>
-          <div id="overview-activity"><div style="color:var(--a-text-3);font-size:13px">No activity recorded today.</div></div>
+          <div id="overview-activity"><div style="color:var(--a-text-3);font-size:0.8125rem">No activity recorded today.</div></div>
         </div>
         <div class="a-card">
           <div class="a-card-title">📅 Exam Countdown</div>
-          <div id="overview-countdown" style="font-size:13px;color:var(--a-text-2)">No exam date set.</div>
+          <div id="overview-countdown" style="font-size:0.8125rem;color:var(--a-text-2)">No exam date set.</div>
           <div style="margin-top:12px">
             <div class="a-form-label" style="margin-bottom:6px">Quick: Set Exam Date</div>
             <div class="a-form-row">
@@ -881,6 +885,15 @@ body.a-dark{--a-surf:#1A1F28;
       <div id="dr-body"></div>
     </div>
 
+    <!-- ══════════ TAB: SALES READINESS ══════════ -->
+    <div class="a-tab" id="tab-readiness">
+      <div class="a-section-hdr">
+        <div><div class="a-page-title">🧾 Sales readiness</div><div class="a-page-sub">A department + level can only be paid for once its courses have content</div></div>
+        <button class="a-btn a-btn-outline" onclick="ReadinessAdmin.render()">↻ Refresh</button>
+      </div>
+      <div id="rd-body"></div>
+    </div>
+
     <!-- ══════════ TAB: GROUP CHATS ══════════ -->
     <div class="a-tab" id="tab-chats">
       <div class="a-section-hdr">
@@ -944,7 +957,7 @@ body.a-dark{--a-surf:#1A1F28;
 
       <div class="a-card" style="padding:0;overflow:hidden">
         <div style="padding:12px 16px;border-bottom:1px solid var(--a-border);background:var(--a-warm)">
-          <div style="display:grid;grid-template-columns:70px 1fr 1fr 70px 80px 80px 100px;gap:8px;font-size:10px;font-weight:700;color:var(--a-text-3);text-transform:uppercase;letter-spacing:0.5px">
+          <div style="display:grid;grid-template-columns:70px 1fr 1fr 70px 80px 80px 100px;gap:8px;font-size:0.625rem;font-weight:700;color:var(--a-text-3);text-transform:uppercase;letter-spacing:0.5px">
             <div>Code</div><div>Name</div><div>Departments</div><div>Level</div><div>Semester</div><div>Content</div><div>Actions</div>
           </div>
         </div>
@@ -967,7 +980,7 @@ body.a-dark{--a-surf:#1A1F28;
           <button class="a-btn a-btn-red a-btn-sm" onclick="AdminApp.editorClear()">🗑 Remove Content</button>
           <button class="a-btn a-btn-outline a-btn-sm" onclick="AdminApp.openCourseContent()">📖 course_content</button>
         </div>
-        <div id="ed-course-label" style="font-size:12px;color:var(--a-gold);font-weight:700;margin-bottom:10px;display:none"></div>
+        <div id="ed-course-label" style="font-size:0.75rem;color:var(--a-gold);font-weight:700;margin-bottom:10px;display:none"></div>
       </div>
 
       <style>
@@ -981,18 +994,18 @@ body.a-dark{--a-surf:#1A1F28;
       <!-- course_content modal: the handbook "Course Contents" text of one course (not the JSON study notes) -->
       <div id="course-content-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:999;align-items:center;justify-content:center;padding:16px">
         <div style="background:var(--a-bg,#1a1a1a);border:1px solid var(--a-border,#333);border-radius:12px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,0.5);width:min(720px,100%);max-height:90vh;overflow:auto">
-          <div style="font-weight:800;font-size:15px;margin-bottom:4px">📖 course_content</div>
-          <div id="cc-title" style="font-size:12px;color:var(--a-gold);font-weight:700;margin-bottom:10px"></div>
+          <div style="font-weight:800;font-size:0.9375rem;margin-bottom:4px">📖 course_content</div>
+          <div id="cc-title" style="font-size:0.75rem;color:var(--a-gold);font-weight:700;margin-bottom:10px"></div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center">
             <button class="a-btn a-btn-outline a-btn-sm" type="button" onclick="AdminApp.ccUndo()" title="Undo (Ctrl+Z)">↶ Undo</button>
             <button class="a-btn a-btn-outline a-btn-sm" type="button" onclick="AdminApp.ccRedo()" title="Redo (Ctrl+Y)">↷ Redo</button>
             <button class="a-btn a-btn-outline a-btn-sm" type="button" onclick="AdminApp.ccFindToggle()" title="Find (Ctrl+F)">🔍 Find</button>
           </div>
           <div id="cc-findbar" style="display:none;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
-            <input id="cc-find" class="a-inp" style="flex:1;min-width:140px;padding:6px 10px;font-size:12px" placeholder="Find…" oninput="AdminApp.ccFind(0,true)" onkeydown="if(event.key==='Enter'){event.preventDefault();AdminApp.ccFind(event.shiftKey?-1:1)}else if(event.key==='Escape'){AdminApp.ccFindToggle(false)}">
+            <input id="cc-find" class="a-inp" style="flex:1;min-width:140px;padding:6px 10px;font-size:0.75rem" placeholder="Find…" oninput="AdminApp.ccFind(0,true)" onkeydown="if(event.key==='Enter'){event.preventDefault();AdminApp.ccFind(event.shiftKey?-1:1)}else if(event.key==='Escape'){AdminApp.ccFindToggle(false)}">
             <button class="a-btn a-btn-outline a-btn-sm" type="button" onclick="AdminApp.ccFind(-1)">▲</button>
             <button class="a-btn a-btn-outline a-btn-sm" type="button" onclick="AdminApp.ccFind(1)">▼</button>
-            <span id="cc-find-count" style="font-size:11px;color:var(--a-text-3)"></span>
+            <span id="cc-find-count" style="font-size:0.6875rem;color:var(--a-text-3)"></span>
           </div>
           <textarea id="cc-text" class="a-inp" rows="14" style="width:100%;resize:vertical" placeholder="Paste the course contents from the handbook (the syllabus paragraph for this course)…"></textarea>
           <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap">
@@ -1091,19 +1104,19 @@ body.a-dark{--a-surf:#1A1F28;
       <!-- Direct Entry -->
       <div class="a-settings-section">
         <div class="a-settings-title">🎓 Direct Entry (DE) students</div>
-        <div style="font-size:12px;color:var(--a-text-3);margin-bottom:12px">
+        <div style="font-size:0.75rem;color:var(--a-text-3);margin-bottom:12px">
           DE students join at 200L but take a few 100L-coded courses. Mark a student as <b>Direct Entry</b> (Students tab), and on a course set <b>"Direct Entry level"</b>
           (Courses tab → open a course). DE students then see that course under their 200L tab; fresh students still see it under 100L.
         </div>
         <button class="a-btn a-btn-outline" onclick="AdminApp.applyEconomicsDE()">⚡ Apply Economics DE preset</button>
-        <div style="font-size:12px;color:var(--a-text-3);margin-top:8px">Sets GST 111, GST 112, ECO 103 and ECO 104 to show at 200L for Economics DE students (those courses must already exist).</div>
+        <div style="font-size:0.75rem;color:var(--a-text-3);margin-top:8px">Sets GST 111, GST 112, ECO 103 and ECO 104 to show at 200L for Economics DE students (those courses must already exist).</div>
       </div>
 
       <!-- Website Access Control -->
       <div class="a-settings-section" id="access-control-card">
         <div class="a-settings-title">🔒 Website Access Control</div>
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
-          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:600;font-size:14px">
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:600;font-size:0.875rem">
             <input type="checkbox" id="ac-locked" style="width:20px;height:20px" onchange="AdminApp.refreshAccessBadge()"> Lock student login
           </label>
           <span id="ac-status" class="a-badge a-badge-gold">Open</span>
@@ -1113,7 +1126,7 @@ body.a-dark{--a-surf:#1A1F28;
           <input id="ac-message" class="a-inp" type="text" maxlength="200" placeholder="Student access is temporarily closed. Please check back closer to exam time.">
         </div>
         <button class="a-btn a-btn-gold" onclick="AdminApp.saveAccessControl()">💾 Save Access Control</button>
-        <div style="font-size:12px;color:var(--a-text-3);margin-top:10px">
+        <div style="font-size:0.75rem;color:var(--a-text-3);margin-top:10px">
           While locked: students cannot log in or open any page that needs a login, and students already inside are signed out within seconds.
           The course request form and other public features keep working, and admin login is never affected.
         </div>
@@ -1122,12 +1135,12 @@ body.a-dark{--a-surf:#1A1F28;
       <!-- Semester -->
       <div class="a-settings-section">
         <div class="a-settings-title">📅 Semester & Exam</div>
-        <div style="font-size:12px;color:var(--a-text-3);margin:-4px 0 12px">Courses and notes stay from year to year. The session changes by itself each year; each semester you only change <b>Current Semester</b> here — students see that semester straight away.</div>
+        <div style="font-size:0.75rem;color:var(--a-text-3);margin:-4px 0 12px">Courses and notes stay from year to year. The session changes by itself each year; each semester you only change <b>Current Semester</b> here — students see that semester straight away.</div>
         <div class="a-form-row">
           <div class="a-form-group">
             <label class="a-form-label">Academic Session</label>
             <input id="s-session" class="a-inp" type="text" readonly title="Changes by itself on 1 October, when the new session starts">
-            <div style="font-size:11px;color:var(--a-text-3);margin-top:4px">Automatic — moves to the next session on 1 October each year (First semester Oct–Feb, Second Apr–Jun). It never changes in June or July.</div>
+            <div style="font-size:0.6875rem;color:var(--a-text-3);margin-top:4px">Automatic — moves to the next session on 1 October each year (First semester Oct–Feb, Second Apr–Jun). It never changes in June or July.</div>
           </div>
           <div class="a-form-group">
             <label class="a-form-label">Current Semester</label>
@@ -1153,7 +1166,7 @@ body.a-dark{--a-surf:#1A1F28;
 
       <!-- Activity Log — every change tied to which Admin ID made it -->
       <div class="a-settings-section">
-        <div class="a-settings-title">🕓 Activity Log <span style="font-weight:400;color:var(--a-text-3);font-size:11px">— tied to your admin sign-in, not just a device</span></div>
+        <div class="a-settings-title">🕓 Activity Log <span style="font-weight:400;color:var(--a-text-3);font-size:0.6875rem">— tied to your admin sign-in, not just a device</span></div>
         <div id="activity-log-list" style="max-height:280px;overflow-y:auto"></div>
       </div>
 
@@ -1167,7 +1180,7 @@ body.a-dark{--a-surf:#1A1F28;
           <button class="a-btn a-btn-outline" onclick="document.getElementById('import-file').click()">📥 Restore from Export</button>
           <input type="file" id="import-file" accept="application/json,.json" style="display:none" onchange="AdminApp.importData(this)">
         </div>
-        <div style="font-size:12px;color:var(--a-text-3);margin-top:10px">
+        <div style="font-size:0.75rem;color:var(--a-text-3);margin-top:10px">
           Clear course content forces fresh content to be uploaded via the Content Editor.<br>
           <b>Export All Data</b> downloads ONE organized file with every table (students, courses, settings, submissions…) plus a summary page at the top — ready to load into any new database.
           <b>Students (CSV)</b> is a spreadsheet of codes you can open in Excel/Google Sheets. <b>Restore</b> loads an export file back in.
@@ -1192,7 +1205,7 @@ body.a-dark{--a-surf:#1A1F28;
       <!-- Share courses between two departments -->
       <div class="a-card" id="share-courses-form" style="display:none;border-color:var(--a-gold-bdr);background:var(--a-gold-bg)">
         <div class="a-card-title">🔗 Share courses with another department</div>
-        <div style="font-size:12px;color:var(--a-text-3);margin-bottom:10px">Example: Economics Education sits <i>some</i> Economics courses. Pick <b>Economics (ECO)</b> as the source, <b>Economics Education (ECO-ED)</b> as the target, tick only the courses they take, and press Share. The same course (same notes, same questions) then appears for both.</div>
+        <div style="font-size:0.75rem;color:var(--a-text-3);margin-bottom:10px">Example: Economics Education sits <i>some</i> Economics courses. Pick <b>Economics (ECO)</b> as the source, <b>Economics Education (ECO-ED)</b> as the target, tick only the courses they take, and press Share. The same course (same notes, same questions) then appears for both.</div>
         <div class="a-form-row">
           <div class="a-form-group"><label class="a-form-label">Take courses FROM</label><input id="sh-from" class="a-inp" type="text" placeholder="e.g. ECO" style="text-transform:uppercase" list="dept-code-suggestions"></div>
           <div class="a-form-group"><label class="a-form-label">Share them WITH</label><input id="sh-to" class="a-inp" type="text" placeholder="e.g. ECO-ED" style="text-transform:uppercase" list="dept-code-suggestions"></div>
@@ -1249,7 +1262,7 @@ body.a-dark{--a-surf:#1A1F28;
             <select id="nd-optlevel" class="a-sel"><option value="200">200L</option><option value="300">300L</option><option value="400">400L</option><option value="100">100L</option></select>
           </div>
         </div>
-        <div style="font-size:12px;color:var(--a-text-3);margin:-4px 0 10px">Every <b>Faculty of Education</b> code should end in <b>-EDU</b> (e.g. ECO-EDU). <b>Belongs to</b> is optional: courses given to that code are also seen by this programme.</div>
+        <div style="font-size:0.75rem;color:var(--a-text-3);margin:-4px 0 10px">Every <b>Faculty of Education</b> code should end in <b>-EDU</b> (e.g. ECO-EDU). <b>Belongs to</b> is optional: courses given to that code are also seen by this programme.</div>
         <div style="display:flex;gap:8px">
           <button class="a-btn a-btn-gold" id="nd-save" onclick="AdminApp.addDept()">✓ Create</button>
           <button class="a-btn a-btn-outline" onclick="AdminApp.closeAddDept()">Cancel</button>
@@ -1306,13 +1319,13 @@ body.a-dark{--a-surf:#1A1F28;
      belongs to, instead of relying on blind cursor position in raw JSON. -->
 <div id="img-insert-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:900;align-items:center;justify-content:center" onclick="if(event.target===this) AdminApp.closeImageInsertModal()">
   <div style="background:var(--a-surface);border:1px solid var(--a-border);border-radius:16px;padding:24px;width:92%;max-width:420px;max-height:85vh;overflow-y:auto">
-    <div style="font-family:'Sora',sans-serif;font-weight:800;font-size:16px;margin-bottom:4px">📷 Insert Image</div>
-    <div class="a-page-sub" style="margin-bottom:16px;font-size:12px">Pick exactly where this image should appear, then choose the file.</div>
+    <div style="font-family:'Sora',sans-serif;font-weight:800;font-size:1rem;margin-bottom:4px">📷 Insert Image</div>
+    <div class="a-page-sub" style="margin-bottom:16px;font-size:0.75rem">Pick exactly where this image should appear, then choose the file.</div>
 
     <div class="a-form-group" style="margin-bottom:12px">
       <label class="a-form-label">Insert into</label>
       <select class="a-sel" id="img-target-sel" style="width:100%"></select>
-      <div class="a-page-sub" style="font-size:11px;margin-top:4px" id="img-target-warn"></div>
+      <div class="a-page-sub" style="font-size:0.6875rem;margin-top:4px" id="img-target-warn"></div>
     </div>
     <div class="a-form-group" style="margin-bottom:12px">
       <label class="a-form-label">Image file (JPG/PNG/WEBP, max 2MB)</label>
@@ -1348,6 +1361,7 @@ body.a-dark{--a-surf:#1A1F28;
 <script src="features/admin-selfserve.js"></script>
 <script src="features/admin-device-requests.js"></script>
 <script src="features/admin-chat.js"></script>
+<script src="features/admin-readiness.js"></script>
 <script src="features/admin-command.js"></script>
 <script src="features/admin-editor.js"></script>
 <script src="vendor/cm6-json.min.js?v=2.9.1" defer></script>
