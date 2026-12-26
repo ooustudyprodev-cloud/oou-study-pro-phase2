@@ -58,7 +58,7 @@ const Config = {
   aiMaxSessionDocBytes: 900 * 1024,   // safety margin under Supabase's 1MB/doc cap
 
   /* Bug report handler WhatsApp */
-  bugReportWA: '2347011391908',
+  bugReportWA: '2347054543599',
   /* WhatsApp community group */
   waGroup: 'https://chat.whatsapp.com/DEt7nFVhLodCBzK5mYOh5N',
 

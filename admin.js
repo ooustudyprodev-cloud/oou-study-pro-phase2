@@ -81,7 +81,7 @@ function getLiveCourses() {
 const A = {
   version: '2.12.2',
   waGroup:    'https://chat.whatsapp.com/DEt7nFVhLodCBzK5mYOh5N',
-  bugWA:      '2347011391908',
+  bugWA:      '2347054543599',
   IDB_NAME:   'oou_study_pro_v5',
   IDB_STORE:  'courses',
   LS: {
