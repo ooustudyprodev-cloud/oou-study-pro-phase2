@@ -39,11 +39,11 @@ const PDFSummarizer = {
     const out=document.getElementById('pdf-output');
     if(!out) return;
     if(!history.length){out.innerHTML='<p class="pdf-placeholder">No saved summaries for this course yet.</p>';return;}
-    out.innerHTML=`<div style="font-size:12px;color:var(--gold-400);font-weight:700;margin-bottom:10px">📚 Saved Summaries — ${courseCode}</div>`+
+    out.innerHTML=`<div style="font-size:0.75rem;color:var(--gold-400);font-weight:700;margin-bottom:10px">📚 Saved Summaries — ${courseCode}</div>`+
       history.map((h,i)=>`<div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:12px;margin-bottom:10px">
-        <div style="font-size:11px;color:var(--text-300);margin-bottom:6px">${h.filename} &nbsp;•&nbsp; ${new Date(h.ts).toLocaleDateString('en-NG')}</div>
-        <div style="font-size:12.5px;color:var(--text-200);max-height:120px;overflow-y:auto;line-height:1.6">${(h.summary||'').replace(/\n/g,'<br>').slice(0,400)}${h.summary&&h.summary.length>400?'…':''}</div>
-        <button onclick="PDFSummarizer.expandHistory(${i})" style="margin-top:8px;font-size:11px;color:var(--gold-400);background:none;border:none;cursor:pointer">Read full →</button>
+        <div style="font-size:0.6875rem;color:var(--text-300);margin-bottom:6px">${h.filename} &nbsp;•&nbsp; ${new Date(h.ts).toLocaleDateString('en-NG')}</div>
+        <div style="font-size:0.7812rem;color:var(--text-200);max-height:120px;overflow-y:auto;line-height:1.6">${(h.summary||'').replace(/\n/g,'<br>').slice(0,400)}${h.summary&&h.summary.length>400?'…':''}</div>
+        <button onclick="PDFSummarizer.expandHistory(${i})" style="margin-top:8px;font-size:0.6875rem;color:var(--gold-400);background:none;border:none;cursor:pointer">Read full →</button>
       </div>`).join('');
   },
   expandHistory(i){
@@ -55,7 +55,7 @@ const PDFSummarizer = {
     if(out) out.innerHTML=`<div class="pdf-result">
       <div class="pdf-result-hdr">📋 ${h.filename}</div>
       <div class="pdf-result-body">${(h.summary||'').replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</div>
-      <button onclick="PDFSummarizer.showHistory()" style="width:100%;margin-top:10px;padding:8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:var(--text-200);font-size:12px;cursor:pointer">← Back to list</button>
+      <button onclick="PDFSummarizer.showHistory()" style="width:100%;margin-top:10px;padding:8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:var(--text-200);font-size:0.75rem;cursor:pointer">← Back to list</button>
     </div>`;
   },
 
@@ -178,7 +178,7 @@ Write in clear, direct language. Explain, do not copy.`,
     if(out) out.innerHTML='<div class="pdf-loading"><span class="spinner" style="border-top-color:var(--gold-500)"></span> Thinking… 10–20 seconds</div>';
 
     const courseCode=App.state.course||'your course';
-    const crsObj=App.state.course?AdminPanel.getLiveCourses().find(c=>c.code===App.state.course):null;
+    const crsObj=App.state.course?Catalog.getLiveCourses().find(c=>c.code===App.state.course):null;
     const courseName=crsObj?crsObj.name:courseCode;
     const prompt=this._prompts(courseCode,courseName)[action]||this._prompts(courseCode,courseName).summary;
     const fullPrompt=`${prompt}\n\n---\nSTUDY MATERIAL:\n${this._extractedText}`;
@@ -205,10 +205,10 @@ Write in clear, direct language. Explain, do not copy.`,
       const usesLeft=Store.pdfUsesLeft(uid);
       const actionLabels={full:'Full Summary',summary:'Quick Summary',lecturer:'Lecturer Explanation',cbt:'20 CBT Questions',flashcards:'Flashcards',formulas:'Key Formulas',definitions:'Important Definitions'};
       if(out) out.innerHTML=`<div class="pdf-result">
-        <div class="pdf-result-hdr">📋 ${actionLabels[action]||'Result'} — ${this._fileName} <span style="font-size:10px;opacity:0.7">${usesLeft} use${usesLeft!==1?'s':''} left today</span></div>
+        <div class="pdf-result-hdr">📋 ${actionLabels[action]||'Result'} — ${this._fileName} <span style="font-size:0.625rem;opacity:0.7">${usesLeft} use${usesLeft!==1?'s':''} left today</span></div>
         <div class="pdf-result-body">${resultHtml}</div>
         <div class="pdf-result-note">⚠ AI output is a study aid. Cross-reference with your lecturer's material.</div>
-        <button onclick="PDFSummarizer.showHistory()" style="width:100%;margin-top:10px;padding:9px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:var(--text-200);font-size:12px;cursor:pointer">📚 View Past Results for this Course</button>
+        <button onclick="PDFSummarizer.showHistory()" style="width:100%;margin-top:10px;padding:9px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:var(--text-200);font-size:0.75rem;cursor:pointer">📚 View Past Results for this Course</button>
       </div>`;
     }catch(err){
       console.error('AI request error:',err);
@@ -318,7 +318,7 @@ Keep the whole response focused and readable on a phone screen — no filler, no
       btn.style.display = 'none';
     } catch (err) {
       console.error('[ExplainMore] failed:', err);
-      out.innerHTML = `<div style="margin-top:8px;color:var(--text-300);font-size:12px">${AIErrors.explain(err)}</div>`;
+      out.innerHTML = `<div style="margin-top:8px;color:var(--text-300);font-size:0.75rem">${AIErrors.explain(err)}</div>`;
     } finally {
       this._busy = false; btn.disabled = false; btn.style.opacity = '';
     }
@@ -371,7 +371,7 @@ const StudyChat = {
 
   _courseCtx() {
     const courseCode = App.state.course || 'your course';
-    const crsObj = App.state.course ? AdminPanel.getLiveCourses().find(c=>c.code===App.state.course) : null;
+    const crsObj = App.state.course ? Catalog.getLiveCourses().find(c=>c.code===App.state.course) : null;
     return { courseCode, courseName: crsObj ? crsObj.name : courseCode };
   },
 
@@ -405,7 +405,7 @@ const StudyChat = {
   },
   _renderSidebarList() {
     const el=document.getElementById('aichat-sidebar-list'); if(!el) return;
-    if (!this._sessions.length) { el.innerHTML='<p style="font-size:12px;color:var(--text-300);padding:14px 4px">No saved summaries yet — start a conversation and it\'ll show up here.</p>'; return; }
+    if (!this._sessions.length) { el.innerHTML='<p style="font-size:0.75rem;color:var(--text-300);padding:14px 4px">No saved summaries yet — start a conversation and it\'ll show up here.</p>'; return; }
     el.innerHTML = this._sessions.map(s=>{
       const lastMsg = (s.messages||[]).slice(-1)[0];
       const snippet = (lastMsg?.text||'').replace(/\n/g,' ').slice(0,70);

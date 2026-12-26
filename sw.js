@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   SERVICE WORKER — OOU Study Pro v2.10.0  (offline support)
+   SERVICE WORKER — OOU Study Pro v2.16.0  (offline support)
 
    WHAT IT DOES
    1. App files (index.html, app.js …): network-first with a short timeout, so
@@ -11,17 +11,18 @@
    4. Never touched: the admin pages, Supabase data/API calls, and Gemini calls.
       (Course data itself is saved on the device by cloud-sync.js, not here.)
 ═══════════════════════════════════════════════════════════════ */
-const CACHE_VERSION = 'v2.12.2';
+const CACHE_VERSION = 'v2.16.0';
 const CACHE_NAME = `oou-study-pro-${CACHE_VERSION}`;
 const LIB_CACHE = 'oou-libs-v1';   /* survives app updates — these URLs are version-pinned */
 const NET_TIMEOUT_MS = 4000;
 
 const PRECACHE_URLS = [
-  './', './index.html', './app.js', './cloud-sync.js', './supabase-config.js',
+  './', './index.html', './academic-year.js', './themes.css', './features/group-chat.js', './features/group-chat.css', './features/admin-chat.js', './features/admin-readiness.js', './features/admin-command.js', './features/admin-command.css', './app.js', './cloud-sync.js', './supabase-config.js',
   './ai-config.js', './ai-client.js', './manifest.json',
   './features/calculator.js', './features/cgpa.js', './features/week-quiz.js', './features/ai-tools.js',
   './features/self-serve.js',
   './features/admin-selfserve.js',
+  './features/admin-device-requests.js',
   './icons/icon-192.svg', './icons/icon-512.svg',
 ];
 const LIB_URLS = [
@@ -58,7 +59,7 @@ async function networkFirst(request) {
   const cache = await caches.open(CACHE_NAME);
   try {
     const res = await Promise.race([
-      fetch(request),
+      fetch(request, { cache: 'no-cache' }),   /* v2.15.0: always ask the server (cheap check), never an old browser copy */
       new Promise((_, rej) => setTimeout(() => rej(new Error('slow')), NET_TIMEOUT_MS)),
     ]);
     if (res && res.ok) cache.put(request, res.clone());
